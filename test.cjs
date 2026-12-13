@@ -1,0 +1,128 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert')
+const ids=new Set(Array.from(fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[0].matchAll(/\bid="([^"]+)"/g),m=>m[1]))
+const els={}
+const document={getElementById(id){if(!ids.has(id))return null;return els[id]??={hidden:true,style:{},classList:{toggle(){}},blur(){}}},querySelector:()=>({getContext:()=>({scale(){}})})}
+const src=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('window.addEventListener')[0]
+for(let technique=-1;technique<3;technique++)vm.runInNewContext(src+`
+loaded=true;audio=false;document.getElementById("panel").hidden=true
+let runSeed=348;Math.random=()=>((runSeed=(Math.imul(runSeed,1664525)+1013904223)>>>0)/4294967296)
+function advance(ms){for(let j=0;j<ms;j+=10)tick(10)}
+function key(code='Space',repeat=false){onkeydown({code,repeat,preventDefault(){}})}
+function up(code='Space'){onkeyup({code})}
+function state(){return [hp,eh,risk,rage,turn,hits,inputs,mode]}
+advance(60000);assert.equal(hits,0)
+key();advance(1450);assert(risk>0)
+const before=state()
+for(let i=0;i<6000;i++){key('Space',i%2===0);tick(10)}
+assert.deepEqual(before,state());up()
+if(technique===-1){
+ const n=risk;guard=cap=3;
+ key();up();advance(1450);assert.equal(hp,100-n)
+ const s=state();advance(60000);assert.deepEqual(s,state())
+ gold=15;$('heal').onclick();assert(hp===100&&gold===0&&hits===2)
+ console.log('60s idle, pending attack, held input, damage and potion OK')
+}else{
+ const enemyBefore=eh
+ key('KeyQ');up('KeyQ');advance(170)
+ assert(act.caught&&!act.hit&&freeze>0&&hp===100&&eh===enemyBefore&&hits===1)
+ const stop=act.age;assert.equal(freeze,295);advance(270);assert.equal(act.age,stop)
+ key('Space');up('Space');advance(150);assert(!act.hit&&eh===enemyBefore&&hits===1)
+ advance(100);assert(!act.hit&&act.swing&&eh===enemyBefore);tick(77);assert(!act.hit);tick(1);assert(act.hit&&eh<enemyBefore&&freeze===175);tick(174);assert.equal(freeze,1);tick(1);assert.equal(freeze,0);tick(201);assert(!unlocked());tick(1);assert(unlocked());assert(hp===100&&rage===3&&hits===2)
+ for(let i=0;i<150&&mode!=='end';i++){
+ if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='level'){choice=technique;add=[2,1,1,1];accept()}
+ if(active()){
+ assert.strictEqual($('one').disabled,false,'Faustschlag Welle '+w)
+ assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
+ if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()
+ const code=risk&&!shoulderCD&&guard===2?'KeyE':risk&&guard===3&&rage===3?'KeyB':canCounter()&&guard>1?'KeyQ':skill>=0&&rage===3?'Digit2':'Digit1'
+ const start=inputs
+ if(!turn&&technique===1)$('one').onpointerdown({isPrimary:true,button:0,preventDefault(){}})
+ else{key(code);up(code)}
+ advance(1450);assert.equal(inputs,start+1)
+ assert.equal(inputs,hits)
+ if(active()){const s=state();advance(2500);assert.deepEqual(s,state())}
+ }else advance(2400)
+ }
+ console.log(technique,w,lv,hp,eh,mode,inputs,hits)
+ assert(mode==='end'&&inputs===hits&&(hp===0||w===10&&eh===0))
+}
+`,{technique,assert,Image:class{},window:{},document,performance,console})
+
+vm.runInNewContext(src+`
+loaded=true;audio=false;document.getElementById("panel").hidden=true;w=10;mx=eh=5000;hp=1000;prepare();rage=3
+function step(i){strike(i);for(let n=0;n<145;n++)tick(10)}
+step(4);assert.equal(guard,2);assert.equal(rage,0)
+step(3);assert.equal(broken,1);assert.equal(shoulderCD,3)
+step(3);assert.equal(hits,2);assert.equal(shoulderCD,3)
+step(0);assert.equal(broken,0);assert.equal(guard,5);assert.equal(shoulderCD,2)
+step(0);step(0);assert.equal(shoulderCD,0);assert.equal(guard,3)
+step(3);assert.equal(guard,1);assert.equal(hits,6)
+console.log('Wutschlag, Schulterstoß und Deckung OK')
+`,{assert,Image:class{},window:{},document,performance,console})
+
+const store=new Map(),localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}
+function load(code){return vm.runInNewContext(src+';loaded=true;audio=false;document.getElementById("panel").hidden=true;restore();'+code,{assert,Image:class{},window:{},document,performance,console,localStorage})}
+let initial=load("gold=20;eh=0;reward();reroll();JSON.stringify(offers)")
+assert.equal(load("assert(mode==='loot'&&rolls===1);JSON.stringify(offers)"),initial)
+load("equip(0);choice=1;add=[2,2,1,0];level()")
+load("assert(mode==='level'&&choice===1&&add[0]===2);accept();assert(w===2&&gear.filter(Boolean).length===1);strike(0);for(let i=0;i<115;i++)tick(10)")
+load("assert(w===2&&hits===1&&mode==='run'&&skill===1);w=10;mx=600;eh=301;prepare();strike(0);for(let i=0;i<115;i++)tick(10);assert(phase===2&&cap===6)")
+load("assert(w===10&&phase===2&&cap===6);finish(true)")
+load("assert(mode==='end'&&stash===2)")
+console.log('Loot, reroll, level, gear, phase II and result restored')
+
+
+
+store.clear()
+load("gear=[roll(0,1),null,null];persist()")
+store.set('nachtkloster-xxx-run-1',store.get('outlevel-god-run-1'));store.delete('outlevel-god-run-1')
+load("assert(gear[0]&&gear.length===8);for(let z=1;z<8;z++){newOffers();const [a,b]=offers;assert(!gear[a.slot]&&a.slot!==b.slot);gear[a.slot]=a}assert(gear.every(Boolean));persist()")
+load("assert(gear.every(Boolean));plan='heal';risk=0;mx=200;eh=80;guard=3;gear=slots.map(()=>null);ring=0;persist()")
+load("assert.equal(plan,'heal');strike(0);for(let n=0;n<145;n++)tick(10);assert.equal(eh,96-peak);assert.equal(turn,1)")
+load("plan='heal';guard=2;eh=100;peak=0;risk=0;strike(3);for(let n=0;n<145;n++)tick(10);assert.equal(eh,100-peak);assert.equal(broken,1)")
+load("plan='block';guard=2;broken=0;eh=100;peak=0;risk=0;strike(0);for(let n=0;n<145;n++)tick(10);assert(peak<=17);assert.equal(eh,100-peak)")
+load("plan='smash';risk=27;hp=100;guard=3;strike(0);for(let n=0;n<145;n++)tick(10);assert.equal(hp,73)")
+console.log("Save upgrade, 8 slots, healing, interrupt, block, heavy hit OK")
+
+
+
+store.clear()
+load("tal=[1,0,1];skill=0;editor();pending=2;closeEditor(false);assert.equal(skill,0);editor();pending=2;closeEditor(true);assert.equal(skill,2);assert.equal(turn,0)")
+load("assert.equal(skill,2);plan='attack';risk=14;guard=2;strike(2);for(let n=0;n<145;n++)tick(10);assert(peak>=10&&peak<=14);assert.equal(hp,100);assert.equal(rage,2);assert.equal(combo,turn);Math.random=()=>0;reward();assert.equal(profit,11)")
+console.log("Technique swap, counter range, flawless bonus OK")
+
+for(const hz of [30,60,120,144])for(const move of ['attack'])for(const noise of [0,100]){
+ vm.runInNewContext(src+`
+ loaded=true;audio=false;let seq=27;Math.random=()=>((seq=(Math.imul(seq,1664525)+1013904223)>>>0)/4294967296)
+ prepare();plan=move;risk=20;eh=mx=200;strike(2)
+ let t=0
+ function until(target){while(target-t>1e-8){const dt=Math.min(1000/hz,target-t);for(let n=0;n<noise;n++)visualRandom();tick(dt);t+=dt}}
+ const block=move==='attack'?165:215,stop=move==='attack'?300:380,end=block+stop+303
+ until(block-.01);assert(!act.caught);until(block+.01);assert(act.caught)
+ until(end-.01);assert(!act.hit);until(end+.01);assert(act.hit)
+ until(end+376.99);assert(!unlocked());until(end+377.01);assert(unlocked())
+ assert.equal(hits,1);assert.equal(hp,100);assert.equal(rage,2)
+ const key=JSON.stringify([eh,plan,risk,gearPool()]);if(saved.key)assert.equal(key,saved.key);else saved.key=key
+ `,{hz,move,noise,saved:els,Image:class{},window:{},document,performance,console,assert})
+}
+console.log("Timing & RNG across 30/60/120/144 Hz OK")
+ 
+store.clear()
+load("eh=mx=1000;plan='smash';risk=21;guard=cap=6;hud();assert($('parry').disabled);strike(2);assert(!act&&!turn&&!inputs);plan='attack';hud();assert(!$('parry').disabled);strike(2);tick(1500);assert.equal(counterCD,2);plan='attack';risk=14;hud();assert($('parry').disabled)")
+load("assert.equal(counterCD,2);tick(30000);openBag();openBag();strike(2);assert(!act&&turn===1&&counterCD===2);strike(0);tick(1500);assert.equal(counterCD,1);plan='attack';risk=14;strike(2);assert(!act);strike(3);tick(1500);assert.equal(counterCD,0);plan='attack';risk=14;hud();assert(!$('parry').disabled);strike(2);tick(1500);assert.equal(counterCD,2);next();assert.equal(counterCD,2)")
+console.log("Heavy lock, two actions, persistence and wave change OK")
+
+store.clear()
+load("gold=60;hp=20;eh=mx=1000;strike(3);tick(1600);assert.equal(shoulderCD,3);$('heal').onclick();assert.equal(hp,50);assert.equal(gold,45);persist()")
+load("assert.equal(shoulderCD,3);$('heal').onclick();assert.equal(gold,45);tick(30000);strike(3);assert(!act);next();assert.equal(shoulderCD,3);$('heal').onclick();assert.equal(gold,30);assert.equal(shoulderCD,3)")
+console.log("Shoulder CD, potion limit and wave persistence OK")
+
+
+store.clear()
+load("tal=[1,0,1];skill=0;editor();chooseSlot(1);chooseSlot(3);pending=2;assert.equal(keyOf(1),'2');closeEditor(false);assert.equal(skill,0);assert.equal(keyOf(1),'2');editor();chooseSlot(1);chooseSlot(3);pending=2;closeEditor(true);assert.equal(skill,2);assert.equal(keyOf(1),'E');assert.equal(turn,0)")
+load("assert.equal(skill,2);assert.equal(keyOf(1),'E');rage=3;onkeydown({code:'KeyE',preventDefault(){}});assert.equal(act.id,1);tick(1500);assert.equal(hits,1);assert.equal(rage,0)")
+console.log("Slot swap, cancel, save, restore, hotkey OK")
+
+store.clear()
+load("tal=[1,0,1];skill=0;editor();filterBook(2);assert.equal(pages().join(), '1');inspectPage(1);assert.equal(pending,0);filterBook(1);assert.equal(pages().join(), '0,2');inspectPage(2);assert.equal(pending,2);openBookTab(1);chooseSlot(1);chooseSlot(4);openBookTab(0);assert.equal(keyOf(1,draft),'B');closeEditor(true);assert.equal(skill,2);assert.equal(keyOf(1),'B');assert.equal(turn,0)")
+console.log("Filters, locked preview, tabs and assignment OK")
