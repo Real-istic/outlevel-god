@@ -157,3 +157,7 @@ store.clear()
 load("rageMax=4;rage=4;for(let i=0;i<5;i++)adjustRage(1);assert.equal(stake,4);assert.equal(guardLoss(4),3);assert.equal(mult(4),2.8);rage=6;rageMax=6;adjustRage(1);adjustRage(1);assert.equal(stake,5);assert.equal(mult(4),3.25);assert.equal(guardLoss(4),4);assert($('more').disabled);assert.equal(inputs,0);assert.equal(rage,6);guard=cap=6;eh=mx=1000;persist()")
 load("assert.equal(stake,5);strike(4);tick(1800);assert.equal(guard,2);assert.equal(rage,1);assert.equal(stake,1);assert.equal(hits,1)")
 console.log("Five-stage Wutschlag, cap, damage and reserve OK")
+
+store.clear()
+load("plan='smash';risk=21;hud();assert($('intent').innerHTML.includes('UNBLOCKBAR'));assert(!canCounter());plan='attack';hud();assert(!$('intent').innerHTML.includes('dangerSeal'));assert(canCounter());broken=1;hud();assert($('intent').className.startsWith('stun'))")
+console.log("Heavy warning, normal attack and stun indicators OK")

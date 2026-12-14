@@ -328,6 +328,19 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 #chargeBars .sealed{border-color:#544358;background:repeating-linear-gradient(120deg,#19111e 0 3px,#433341 3px 4px)}
 .wager.inferno{background:radial-gradient(ellipse at top,#823610,#28111d 85%);box-shadow:0 0 1.1cqw #f8522299;border-color:#ffe584}
 .inferno #more:disabled{opacity:1;color:#ffdd83}
+#intent.attack .sigil{animation:none}
+#intent.smash{width:6.25cqw;isolation:isolate;translate:0 -1.65cqw}
+#intent.smash.foe3{translate:0 -1cqw}
+#intent.smash .sigil{position:absolute;inset:0;filter:drop-shadow(0 .15cqw .15cqw #220410) drop-shadow(0 0 .45cqw #ff361e);animation:heavyBeat 1.65s ease-out infinite}
+#intent.smash:before{content:"";position:absolute;inset:-28%;background:radial-gradient(ellipse,#230312 27%,#770b1ace 42%,#e20b152b 56%,transparent 71%);z-index:-2}
+.dangerSeal,.dangerWave{position:absolute;inset:11%;rotate:45deg;border:1px solid #ff7c54;box-shadow:0 0 .52cqw #ff231e,inset 0 0 .72cqw #d41712;background:linear-gradient(135deg,#610c1c,#210619 52%,#760615);z-index:-1}
+.dangerWave{background:none;animation:shockWave 1.65s ease-out infinite}
+#intent.smash strong{position:absolute;top:91%;left:50%;transform:translateX(-50%);padding:.26cqw 1.25cqw;font:bold .96cqw/1.2 "Segoe UI";letter-spacing:.105em;color:#fff4d5;background:linear-gradient(#8d141e,#430916);border-block:1px solid #ff8963;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);text-shadow:0 1px 2px #150006}
+#intent .cinder{position:absolute;top:56%;left:50%;width:.19cqw;height:.49cqw;background:#ffc668;box-shadow:0 0 .42cqw .1cqw #ff370d;animation:hotAsh 1.45s ease-out infinite;animation-delay:var(--lag);z-index:-1}
+@keyframes hotAsh{0%{opacity:0;transform:translate(var(--x),1cqw)}27%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.45),-4.1cqw) rotate(24deg) scale(.4)}}
+@keyframes heavyBeat{0%,34%,100%{transform:scale(1)}9%{transform:scale(1.16)}17%{transform:scale(.97)}23%{transform:scale(1.08)}}
+@keyframes shockWave{0%,7%{opacity:0;transform:scale(.86)}10%{opacity:.95}60%,100%{opacity:0;transform:scale(1.67)}}
+@media(prefers-reduced-motion:reduce){#intent.smash .sigil{animation:none}#intent .dangerWave,#intent .cinder{display:none}}
 </style>
 <main><canvas width="1152" height="648"></canvas><section>
 <header>
@@ -704,9 +717,11 @@ function showSign(){
  const node=$('intent'),k=broken?'stun':plan
  node.hidden=!eh||!active()||!!act
  if(node.hidden)return
- node.title=omens[k][0];node.setAttribute?.('aria-label',node.title)
- node.className=k+' foe'+kind
- node.innerHTML=sigil(k)
+ const state=k+' foe'+kind
+ if(node.className===state)return
+ node.title=omens[k][0]+(k==='smash'?' · Unblockbar':'');node.setAttribute?.('aria-label',node.title)
+ node.className=state
+ node.innerHTML=k==='smash'?'<i class="dangerSeal"></i><i class="dangerWave"></i>'+Array.from({length:10},(_,i)=>'<i class="cinder" style="--x:'+((i%2?1:-1)*(2.1+i%5*.28))+'cqw;--lag:-'+(i*.419)+'s"></i>').join('')+sigil(k)+'<strong>UNBLOCKBAR</strong>':sigil(k)
 }
 function choose(){
  if(!eh||broken){plan='stun';risk=0;return}
