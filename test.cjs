@@ -140,7 +140,7 @@ store.set(runKey,JSON.stringify(JSON.parse(store.get(runKey)).slice(0,38)))
 load("assert.equal(rageMax,3);assert.equal(rage,3);assert.equal(stake,1);strike(4);tick(1500);assert.equal(rage,2)")
 
 store.clear()
-load("rage=1;hud();assert($('more').disabled);rage=3;hud();assert(!$('more').disabled);adjustRage(1);assert($('stake').textContent.includes('+90 %'));assert($('more').innerHTML.includes('Erneut'));adjustRage(1);assert($('more').disabled);assert(!$('less').disabled);assert.equal($('chargeBars').innerHTML.match(/lit/g).length,3);assert.equal(inputs,0);assert.equal(rage,3);adjustRage(-1);assert(!$('more').disabled)")
+load("rage=1;hud();assert($('more').disabled);rage=3;hud();assert(!$('more').disabled);adjustRage(1);assert($('chargeLabel').textContent.includes('+90 %'));assert($('more').innerHTML.includes('Erneut'));adjustRage(1);assert($('more').disabled);assert(!$('less').disabled);assert.equal($('chargeBars').innerHTML.match(/lit/g).length,3);assert.equal(inputs,0);assert.equal(rage,3);adjustRage(-1);assert(!$('more').disabled)")
 console.log("Charge preview, activation and max feedback OK")
 
 store.clear()
@@ -171,3 +171,24 @@ load("assert.equal(talents.length,21);for(let t=0;t<3;t++){assert(canLearn(t));t
 store.clear()
 load("gold=20;openBag();expandRage();assert.equal(rageMax,3);openBag();expandRage();assert.equal(rageMax,4);assert.equal(inputs,0);assert.equal(gold,0)")
 console.log("21 talents, victory bonus, ascension, save and combat-only upgrade OK")
+
+store.clear()
+load("hud();assert($('chargeHalo').hidden);warcry();assert(!$('cryDetails').hidden);onkeydown({code:'Escape'});assert($('cryDetails').hidden);rage=3;adjustRage(1);assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Wutschlag +90 %');strike(4);assert($('chargeHalo').hidden);tick(1700);assert.equal(rage,1);assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Wutschlag +45 %')")
+load("const nodes=slots.map((_,i)=>({dataset:{gear:String(i)},classList:{toggle(k,v){this[k]=v}}}));document.getElementById('panel').querySelectorAll=()=>nodes;for(let i=0;i<8;i++){highlightGear(i);assert(nodes[i].classList.spotlight);assert.equal(nodes.filter(n=>n.classList.mutedSlot).length,7)}highlightGear(-1);assert(!nodes.some(n=>n.classList.spotlight||n.classList.mutedSlot))")
+delete els.panel.querySelectorAll
+console.log("Hero charge indicator, contextual warcry help and equipment glow OK")
+
+store.clear()
+load("gold=110;gear[0]={slot:0,effect:0,tier:0,value:5};openForge();smith(0);assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);assert.equal(inputs,0)")
+load("assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);openForge();smith(0);smith(0);smith(0);assert.equal(ring,8);assert.equal(gold,5);assert.equal(gear[0].rank,3);openBag();assert(unlocked())")
+store.clear()
+load("gold=19;gear[2]={slot:2,effect:2,tier:0,value:4};openForge(2);smith(2);assert.equal(gold,19);assert.equal(rageBonus(),49)")
+console.log("Forge prices, cap, affordability and storage OK")
+
+store.clear()
+load("w=5;gold=21;hp=20;gear[0]={slot:0,effect:0,value:4,tier:0};rageMax=4;stats[0]=16;next();assert.equal(w,6);gear[0].value=55;gold=99;rageMax=6;stats[0]=21;next();hp=0;finish(false)")
+load("assert.equal(mode,'end');assert($('panel').innerHTML.includes('Ab Welle 6'));retryWave();assert.equal(w,6);assert.equal(gold,21);assert.equal(gear[0].value,4);assert.equal(stats[0],16);assert.equal(hp,maxhp());assert.equal(eh,mx);assert.equal(rageMax,4);assert.equal(stash,0);assert(unlocked())")
+load("hp=0;finish(false);retryWave();assert.equal(w,6);assert.equal(stash,0);assert.equal(hp,maxhp());assert.equal(inputs,0)")
+store.clear()
+load("markWave();w=4;hp=0;finish(false);retryWave();assert.equal(w,1);assert.equal(hp,maxhp());assert(unlocked())")
+console.log("Checkpoint rollback, repeated defeat and reload OK")
