@@ -129,7 +129,7 @@ load("tal=[1,0,1];skill=0;editor();filterBook(2);assert.equal(pages().join(), '1
 console.log("Filters, locked preview, tabs and assignment OK")
 
 store.clear()
-load("gold=100;rage=3;openBag();expandRage();expandRage();expandRage();expandRage();assert.equal(rageMax,6);assert.equal(gold,10);openBag();rage=6;plan='attack';risk=0;guard=cap=6;eh=mx=1000;onkeydown({code:'KeyR',preventDefault(){}});assert.equal(stake,2);onkeydown({code:'KeyR',repeat:true,preventDefault(){}});assert.equal(stake,2);assert.equal(inputs,0);persist()")
+load("gold=100;rage=3;expandRage();expandRage();expandRage();expandRage();assert.equal(rageMax,6);assert.equal(gold,10);rage=6;plan='attack';risk=0;guard=cap=6;eh=mx=1000;onkeydown({code:'KeyR',preventDefault(){}});assert.equal(stake,2);onkeydown({code:'KeyR',repeat:true,preventDefault(){}});assert.equal(stake,2);assert.equal(inputs,0);persist()")
 load("assert.equal(rageMax,6);assert.equal(stake,2);strike(4);adjustRage(1);tick(1500);assert.equal(rage,4);assert.equal(guard,4);assert.equal(stake,1);skill=0;tal=[1,0,0];strike(1);tick(1500);assert.equal(rage,1)")
 console.log("Rage upgrades, selection, storage, spending and reserve OK")
 
@@ -150,7 +150,7 @@ load("assert(shout&&hasTalent(5));assert.equal(mult(0),1.35);assert.equal(guardL
 store.clear()
 load("mode='loot';gear[0]={slot:0,effect:0,tier:0,value:5};offers=[{slot:0,effect:2,tier:1,value:8},roll(2)];reviewLoot(0);assert.equal(bonus(0),5);assert($('panel').innerHTML.includes('Jetzt ersetzen'));showLoot();reviewLoot(0);equip(0);assert.equal(bonus(0),0);assert.equal(bonus(2),8);assert.equal(gear.filter(Boolean).length,1)")
 store.clear()
-load("gold=19;hud();assert($('expand').innerHTML.includes('Noch 1 Gold'));openBag();expandRage();assert.equal(rageMax,3);gold=20;expandRage();assert.equal(rageMax,4);assert.equal(gold,0)")
+load("gold=19;hud();assert($('expand').innerHTML.includes('Noch 1 Gold'));expandRage();assert.equal(rageMax,3);gold=20;expandRage();assert.equal(rageMax,4);assert.equal(gold,0)")
 console.log("Talent prerequisites, passive effects, warcry, gear replacement and upgrade cost OK")
 
 store.clear()
@@ -161,3 +161,13 @@ console.log("Five-stage Wutschlag, cap, damage and reserve OK")
 store.clear()
 load("plan='smash';risk=21;hud();assert($('intent').innerHTML.includes('UNBLOCKBAR'));assert(!canCounter());plan='attack';hud();assert(!$('intent').innerHTML.includes('dangerSeal'));assert(canCounter());broken=1;hud();assert($('intent').className.startsWith('stun'))")
 console.log("Heavy warning, normal attack and stun indicators OK")
+
+store.clear()
+load("w=10;lv=4;xp=100;gold=88;phase=2;rageMax=5;gear[0]=roll(0);tal=[0,3,0];learned=(1<<5)|(1<<10);skill=1;marks=2;eh=0;finish(true);ascend();assert.equal(mode,'level');assert.equal(lv,5);assert.equal(cycle,1);assert.equal(stash,2);selectTalent(16)")
+load("assert.equal(choice,16);assert.equal(treeTab,1);accept();assert.equal(w,1);assert.equal(phase,1);assert.equal(tal[1],4);assert(hasTalent(16));assert.equal(neededXP(),25);assert(maxhp()===hp&&mx>70&&eh===mx&&gear[0]&&gold===88&&rageMax===5);assert.equal(inputs,0)")
+load("assert.equal(w,1);assert.equal(cycle,1);assert.equal(stash,2);assert.equal(marks,2);assert.equal(tal[1],4);finish(false);assert.equal(stash,2)")
+store.clear()
+load("assert.equal(talents.length,21);for(let t=0;t<3;t++){assert(canLearn(t));tal[t]=1;for(let i=0;i<3;i++){const a=branches(t)[i],b=12+t*3+i;assert(canLearn(a)&&!canLearn(b));learned|=1<<a;assert(canLearn(b));assert.equal(treeOf(b),t);learned|=1<<b;assert(!canLearn(b))}}")
+store.clear()
+load("gold=20;openBag();expandRage();assert.equal(rageMax,3);openBag();expandRage();assert.equal(rageMax,4);assert.equal(inputs,0);assert.equal(gold,0)")
+console.log("21 talents, victory bonus, ascension, save and combat-only upgrade OK")

@@ -30,7 +30,7 @@ footer{position:absolute;left:0;bottom:0;width:100%;height:10.5cqw;display:grid;
 
 #coins .ico,.row>.gold .ico{clip-path:inset(5% 0 13% 0)}
 button:focus-visible{outline-offset:3px}
-#panel .dialog{animation:appear .14s ease-out}
+#panel .dialog{animation:land .14s ease-out}
 @keyframes appear{from{opacity:.7;translate:0 .55cqw}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #sound svg{width:1.35cqw;height:1.35cqw}
@@ -341,10 +341,61 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 @keyframes heavyBeat{0%,34%,100%{transform:scale(1)}9%{transform:scale(1.16)}17%{transform:scale(.97)}23%{transform:scale(1.08)}}
 @keyframes shockWave{0%,7%{opacity:0;transform:scale(.86)}10%{opacity:.95}60%,100%{opacity:0;transform:scale(1.67)}}
 @media(prefers-reduced-motion:reduce){#intent.smash .sigil{animation:none}#intent .dangerWave,#intent .cinder{display:none}}
+#panel .dialog:has(.dress){width:82cqw;gap:.8cqw;padding:1.55cqw 2cqw}
+.dress{display:grid;grid-template-columns:37cqw 1fr;gap:1.6cqw}
+.doll{display:grid;grid-template-columns:9cqw 1fr 9cqw;grid-template-rows:repeat(4,6.65cqw);grid-template-areas:"s3 . s2" "s4 . s1" "s6 . s7" "s5 . s0";gap:.55cqw;background:radial-gradient(ellipse,#44354b,#0d0a15 69%);position:relative}
+.doll .figure{position:absolute;width:25cqw;height:25cqw;left:50%;top:0;transform:translateX(-50%);pointer-events:none}
+.doll strong{position:absolute;bottom:.86cqw;left:50%;translate:-50%;color:#e5be81}
+.doll .pocket{z-index:1;align-content:center;border-color:var(--rarity)}
+.doll .pocket.target{outline:2px solid #78ffe5;outline-offset:-2px}
+.doll .pocket.filled.target{outline-color:#ffab59}
+.offers,.gearList{display:grid;gap:.6cqw}
+.gearList .row{background:#12101d;border-bottom:1px solid #43394a;padding:.4cqw .65cqw;font-size:1.01cqw;text-align:left}
+.gearList span{text-align:right}
+.offers .tile.item{height:auto;min-height:0;display:grid;grid-template-columns:6cqw 1fr;align-content:center;justify-items:start;gap:.19cqw .8cqw;padding:.7cqw;text-align:left}
+.offers .item .gearicon,.offers .item .ico{width:5.25cqw;height:5.25cqw;grid-column:1;grid-row:1/5;justify-self:center}
+.offers .item>:not(.ico,.gearicon){grid-column:2}
+.offers .prior{padding:.32cqw;font-size:1cqw}
+.offers strong{color:var(--tone)}
+#panel .dialog:has(.forest){width:75cqw}
+.forest{display:block}
+.routes,.limbs{display:grid;grid-template-columns:repeat(3,1fr);gap:.8cqw}
+.routes{margin-bottom:1cqw}
+.routes button{display:grid;grid-template-columns:4cqw auto;text-align:left;align-items:center;padding:.5cqw;background:#13111d;border:1px solid #5b5063;color:#ccc0cb}
+.routes button[aria-pressed=true]{border-color:var(--hue);background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 22%,#17121d),#1a1424);box-shadow:inset 0 -2px var(--hue)}
+.routes .ico{width:3.3cqw;grid-row:1/3}
+.routes b{font:bold 1.36cqw Georgia;color:var(--hue)}
+.routes span{font-size:1.06cqw}
+.forest .branch{height:8.42cqw;display:grid;grid-template-columns:4cqw 1fr;justify-items:start;text-align:left;gap:.1cqw .45cqw;padding:.73cqw}
+.forest .branch .ico{width:3.65cqw;grid-row:1/4}
+.forest .branch span{margin:0;font-size:1.08cqw}
+.forest>.branch{width:35cqw;margin:auto}
+.forest .fork{width:67.4%;height:1.42cqw}
+.stem{height:1.28cqw;border-left:1px solid var(--hue);margin-left:50%}
+.wager{position:relative}
+.wager #expand{top:auto;bottom:calc(100% + .81cqw);right:0;width:100%;height:2.33cqw;display:flex;align-items:center;justify-content:space-between;padding:0 .62cqw;gap:.1cqw;border-radius:.24cqw}
+.wager #expand b{font-size:1.1cqw}
+#hint{width:60cqw;left:20cqw;bottom:10.91cqw;background:linear-gradient(90deg,transparent,#080613ed 10% 90%,transparent);font-size:1.06cqw}
+#panel .dialog:has(.triumph){width:73cqw;padding:1.6cqw;background:radial-gradient(ellipse at left,#603320,#181224 56%,#0e0b15)}
+.triumph{display:grid;grid-template-columns:39% 61%;align-items:center}
+.glory{height:35cqw;position:relative;overflow:hidden;background:radial-gradient(ellipse,#ffb33199,transparent 65%)}
+.glory .figure{position:absolute;width:34cqw;height:34cqw;left:-3.35cqw;top:1cqw;filter:drop-shadow(0 0 .65cqw #ffa64199)}
+.glory i{position:absolute;bottom:0;width:.21cqw;height:.39cqw;background:#ffdd85;box-shadow:0 0 .52cqw #ff8500;animation:riseGold 5s linear infinite}
+@keyframes riseGold{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translateY(-34cqw) rotate(70deg)}}
+.laurel{display:grid;gap:.9cqw;justify-items:center;padding:1cqw}
+.laurel h2{color:#ffdc91}
+.tally{display:flex;width:100%;justify-content:space-around;padding:.9cqw 0;border-block:1px solid #906541;color:#e3ccd1}
+.tally b{display:block;font:2cqw Georgia;color:#ffdf91}
+.challenge{display:grid;gap:.64cqw;padding:1.1cqw;border:1px solid #8e653e;background:#291b24}
+.challenge b{color:#ffc474;font:bold 1.4cqw Georgia}
+@media(prefers-reduced-motion:reduce){.glory i{display:none}}
+#hint kbd{font:bold 1cqw Consolas;padding:.08cqw .38cqw;border:1px solid #d19b54;border-radius:.2cqw;background:#2c1e19;color:#ffde9e}
+#hint{white-space:normal;letter-spacing:0}
+.dress .pocket.target{transition:filter .15s}
 </style>
 <main><canvas width="1152" height="648"></canvas><section>
 <header>
-<div class="side"><div class="portrait"><div class="hero"></div></div><div class="vitals"><div class="row"><h3>Barbar</h3><span id="exp"></span><span id="lv" class="tag"></span></div><div class="bar"><span class="trail" id="hpTrail"></span><i id="hp"></i></div><div class="row"><span class="num" id="health"></span><div class="flex reserve"><span class="flex" id="rage"></span><button id="expand" onclick="openBag();pulse('capacity')" aria-label="Wutvorrat im Inventar erweitern">+</button></div></div></div></div>
+<div class="side"><div class="portrait"><div class="hero"></div></div><div class="vitals"><div class="row"><h3>Barbar</h3><span id="exp"></span><span id="lv" class="tag"></span></div><div class="bar"><span class="trail" id="hpTrail"></span><i id="hp"></i></div><div class="row"><span class="num" id="health"></span><div class="flex reserve"><span class="flex" id="rage"></span></div></div></div></div>
 <div class="place"><small id="wave" class="orn"></small><h1 id="area"></h1><div id="track"></div></div>
 <div id="enemy" class="side"><div class="vitals"><div class="row"><h3 id="name"></h3><span id="ehp" class="num"></span></div><div class="bar"><span class="trail" id="ehTrail"></span><i id="eh"></i><span id="forecast"></span></div><div class="row"><span class="flex" id="guard"></span><span class="weak" id="weak"></span></div></div><div class="portrait"><div id="foepic"></div></div></div>
 </header>
@@ -356,7 +407,7 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 <div class="flex"><button id="bag"></button><button id="sound" aria-label="Ton"></button><button id="help" aria-label="Spielhilfe">?</button></div>
 <button id="skills">Fähigkeiten <kbd>F</kbd></button></div>
 <nav id="actions" aria-label="Kampfaktionen"><button id="one" class="action"></button><button id="two" class="action"></button><button id="parry" class="action"></button><button id="elem" class="action"></button><button id="boost" class="action"></button></nav>
-<div class="wager" id="wager">
+<div class="wager" id="wager"><button id="expand" onclick="expandRage()"></button>
 <div class="row"><b id="boostTitle"></b><strong id="stake" aria-live="polite"></strong></div>
 <div id="chargeBars"></div>
 <div class="row"><button id="less" aria-label="Einsatz senken" title="Umschalt + R" onclick="adjustRage(-1)">−</button><button id="more" title="R erhöht den Einsatz um 1 Wut" onclick="adjustRage(1)"><kbd>R</kbd> Aufladen</button></div>
@@ -636,7 +687,7 @@ function sound(k,rate=1,vol=.5,delay=0){
  if(!clips[k]){let a=new Audio(sounds[k]);a.volume=vol;a.playbackRate=rate;a.play().catch(()=>{});return}
  let s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start(ac.currentTime+delay)
 }
-let learned=0,marks=0,shout=false,shoutTime=-10;let rageMax=3,stake=1;let potionWave=0;let mode='ready',w=1,lv=1,xp=0,gold=0,hp=100,eh=70,mx=70,stats=[10,6,8,3],tal=[0,0,0],ring=0,skill=-1,rage=0,turn=0,risk=0,act=null,freeze=0,shake=0,fl=0,stagger=0,death=0,time=0,parts=[],labels=[],wait=0,choice=-1,combo=0,blocked=0
+let cycle=0,treeTab=0;let learned=0,marks=0,shout=false,shoutTime=-10;let rageMax=3,stake=1;let potionWave=0;let mode='ready',w=1,lv=1,xp=0,gold=0,hp=100,eh=70,mx=70,stats=[10,6,8,3],tal=[0,0,0],ring=0,skill=-1,rage=0,turn=0,risk=0,act=null,freeze=0,shake=0,fl=0,stagger=0,death=0,time=0,parts=[],labels=[],wait=0,choice=-1,combo=0,blocked=0
 const titles=['Todesstoß','Donnerfaust','Blutrausch'],rand=n=>Math.floor(Math.random()*n),maxhp=()=>36+stats[2]*8+(hasTalent(7)?24:0)
 function txt(id,s){$(id).textContent=s}
 function bar(id,x){
@@ -729,7 +780,7 @@ function choose(){
  plan=!turn?(w===1?'block':['attack','block','attack','smash'][kind]):w===1&&turn===1?'attack':
  eh<mx*.68&&prev!=='heal'&&roll<12?'heal':roll<28&&prev!=='block'?'block':
  roll>65&&prev!=='smash'?'smash':'attack'
- const base=Math.max(3,15+w*2+(w>=5&&w<=9?3:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?6:0))
+ const base=Math.max(3,15+w*2+cycle*5-(hasTalent(11)?3:0)+(w>=5&&w<=9?3:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?6:0))
  risk=plan==='attack'?base+rand(3):plan==='smash'?round(base*1.65)+rand(4):0
 }
 
@@ -778,6 +829,18 @@ function actionBar(){
  }
  $('skills').disabled=!unlocked()
 }
+function combatTip(){
+ const key=i=>'['+keyOf(i)+'] '+moveName(i)
+ if(broken)return 'Betäubt · Dein nächster Treffer macht +'+(100+bonus(3)+(hasTalent(10)?40:0))+' % Schaden.'
+ if(!turn&&w===1&&!cycle)return key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
+ if(plan==='smash')return 'Unblockbar · '+(skill===1&&rage>=3?key(1)+' unterbricht den Angriff.':'Brich '+guard+' Deckung, um den Angriff zu stoppen.')
+ if(plan==='heal')return 'Heilung · Brich die Deckung, um die Heilung zu stoppen.'
+ if(plan==='block'&&guard<=guardLoss(3)&&!shoulderCD)return key(3)+' bricht den Block. Nächster Treffer ×2.'
+ if(plan==='block')return 'Block · Halber Schaden, solange die Deckung hält.'
+ if(canCounter())return 'Ein Schwert · '+key(2)+' wehrt den Schlag ab und gibt '+(hasTalent(6)?3:2)+' Wut.'
+ if(counterCD)return 'Konter in '+counterCD+(counterCD===1?' Aktion':' Aktionen')+' · Deckungsbruch stoppt den Gegenschlag.'
+ return 'R lädt nur den Wutschlag auf. Mit '+keyOf(4)+' schlägst du zu.'
+}
 function inspectAction(){
  const hint=$('hint'),ghost=$('forecast')
  ghost.style.width='0%'
@@ -786,7 +849,10 @@ function inspectAction(){
  if(notice&&clock<expiry){hint.textContent=notice;return}
  const i=actionIDs.indexOf(focusAction||hoverAction)
  if(i<0){
- hint.textContent=broken?'Betäubt   ·   Nächster Treffer +'+(100+bonus(3))+' % Schaden':plan==='smash'?'Schwerer Angriff   ·   Kein Konter möglich':!turn&&w===1?'Taste drücken oder Fähigkeit anklicken   ·   F zum Belegen':turn===1&&w===1&&canCounter()?keyOf(2)+' kontert das Schwert und gibt '+(hasTalent(6)?3:2)+' Wut':turn&&combo===turn?'Makellos   ·   Ohne Gegentreffer gibt es 5 Gold extra':''
+ const tip=combatTip()
+ hint.innerHTML=tip.replace(/\[([A-Z0-9])\]/g,'<kbd>$1</kbd>')
+
+
  return
  }
  const why=reason(i)
@@ -794,13 +860,13 @@ function inspectAction(){
  hint.textContent=moveName(i)+'   ·   '+(i===1&&skill<0?'Wähle beim ersten Aufstieg eine Technik.':i===2&&counterCD||i===3&&shoulderCD?'Noch '+why+' bis zum nächsten Einsatz.':i===2?'Nur ein einzelnes Schwert lässt sich kontern.':i===1?'Du brauchst 3 Wut. Faustschlag und Konter bauen Wut auf.':'Sammle Wut mit Faustschlag oder Konter.')
  return
  }
- const n=stats[0]+4+ring,loss=guardLoss(i),smash=!broken&&guard<=loss
- const f=mult(i)*(broken?2+bonus(3)/100:plan==='block'&&!smash?.5:1)
+ const n=stats[0]+4+ring+(hasTalent(9)?3:0),loss=guardLoss(i),smash=!broken&&guard<=loss
+ const f=mult(i)*(broken?2+(bonus(3)+(hasTalent(10)?40:0))/100:plan==='block'&&!smash?.5:1)
  const min=round(n*f),max=round((n+5)*f)
  ghost.style.right=(1-eh/mx)*100+'%'
  ghost.style.width=Math.min(min,eh)/mx*100+'%'
  const effect=i===2?'Wehrt den Angriff ab':smash?'Bricht die Deckung':i===1&&skill===1&&risk?'Stoppt den Gegenangriff':i===1&&skill===2?'Heilt dich':broken?'Schadensbonus aktiv':'−'+loss+' Deckung'
- hint.textContent=min+'–'+max+' Schaden   ·   '+effect+(i===2?'   ·   2 Züge Pause':i===3?'   ·   3 Züge Pause':'')
+ hint.textContent=min+'–'+max+' Schaden   ·   '+effect+(i===2?'   ·   '+(hasTalent(16)?'1 Zug':'2 Züge')+' Pause':i===3?'   ·   '+(hasTalent(15)?2:3)+' Züge Pause':'')
 }
 function editor(){
  if(!unlocked())return
@@ -872,11 +938,12 @@ function closeEditor(save){
 }
 $('skills').onclick=editor
 
+const neededXP=()=>25*Math.max(1,lv-4*cycle)
 function hud(){
  const alive=active(),willBreak=!broken&&guard===1
- txt('wave','Welle '+w+' / 10');txt('area',w>=7?'Kathedrale':'Klosterhof')
+ txt('wave',(cycle?'Sturm '+(cycle+1)+' · ':'')+'Welle '+w+' / 10');txt('area',w>=7?'Kathedrale':'Klosterhof')
  $('track').innerHTML=Array.from({length:10},(_,i)=>'<span class="pip '+(i===9?'boss ':'')+(i+1<w?'lit':i+1===w?'current':'')+'"></span>').join('')
- txt('gold',gold+' Gold');txt('lv','Stufe '+lv);txt('health',hp+' / '+maxhp()+' LP');txt('exp',xp+' / '+lv*25+' EP')
+ txt('gold',gold+' Gold');txt('lv','Stufe '+lv);txt('health',hp+' / '+maxhp()+' LP');txt('exp',lv>=22?'Alle Talente':xp+' / '+neededXP()+' EP')
  drawRage()
  txt('name',(w===7?'Spiegelgeist':foes[kind])+(kind===3?' · '+(phase===1?'I':'II'):''))
  txt('ehp',eh+' / '+mx+' LP')
@@ -886,7 +953,7 @@ function hud(){
  $('foepic').style.backgroundImage='url('+pics[[1,3,3,4][kind]].src+')'
  }
  $('enemy').hidden=!eh;$('intent').hidden=!eh
- bar('eh',eh/mx);bar('hp',hp/maxhp());bar('xp',xp/(25*lv))
+ bar('eh',eh/mx);bar('hp',hp/maxhp());bar('xp',lv>=22?1:xp/neededXP())
  $('guard').innerHTML=broken?'<b class="aqua">Betäubt</b>':'Deckung '+pips(guard,cap)
  txt('weak',broken?broken+(broken===1?' freier Treffer':' freie Treffer'):guard+' / '+cap)
  showSign()
@@ -895,7 +962,7 @@ function hud(){
  $('bag').innerHTML=glyph(8)+' Inventar <kbd>I</kbd>'
  $('bag').disabled=!unlocked();$('help').disabled=!unlocked()
  $('heal').innerHTML=glyph(9)+(potionWave===w?' Verbraucht':' Trank · 15 G')+' <kbd>H</kbd>'
- $('heal').title='Heilt 30 LP. Ein Trank pro Welle.';$('heal').disabled=!unlocked()||potionWave===w||gold<15||hp>=maxhp()
+ $('heal').title='Heilt '+(hasTalent(19)?42:30)+' LP. Ein Trank pro Welle.';$('heal').disabled=!unlocked()||potionWave===w||gold<15||hp>=maxhp()
  inspectAction()
  volume()
  if(!act)persist()
@@ -910,7 +977,7 @@ function panel(s){
  root.hidden=false
  root.querySelector('.dialog').innerHTML=s
  const buttons=[...root.querySelectorAll('button')]
- const focus=s.includes('Lauf aufgeben')?buttons.at(-1):idx>=0&&!buttons[idx]?.disabled?buttons[idx]:undefined
+ const focus=root.querySelector('.forest .selected')||(s.includes('class="routes"')?root.querySelector('.routes button[aria-pressed=true]'):null)|| (s.includes('Lauf aufgeben')?buttons.at(-1):idx>=0&&!buttons[idx]?.disabled?buttons[idx]:undefined)
  ;(focus||buttons.find(b=>b.matches(".selected"))||buttons.find((b,i)=>i>=idx&&!b.disabled)||buttons.find(b=>!b.disabled))?.focus({preventScroll:true})
 }
 
@@ -921,7 +988,7 @@ function openBag(){
  if(mode==='bag'||mode==='help'){mode='ready';$('panel').hidden=true;hud();return}
  if(!unlocked())return
  mode='bag';hud()
- panel(heading('Barbar · Stufe '+lv,'Inventar')+arts()+rageShop()+'<div class="sheet"><div class="paper"><div class="figure"></div><h3>'+hp+' / '+maxhp()+' LP</h3><small>'+gear.filter(Boolean).length+' / '+slots.length+' belegt</small></div><div class="loadout">'+gear.map((g,i)=>'<div class="equip '+(!g?'empty':'')+'" style="--tone:'+(g?tones[g.tier]:'#9892a2')+'">'+gearIcon(i)+'<div><h3>'+ (g?itemName(g):slots[i])+'</h3>'+(g?stat(g):'Nicht belegt')+'</div></div>').join('')+'</div></div><div class="row rule"><button class="minor" onclick="viewTrees()">Talentbäume</button><span>Schaden <b>'+(stats[0]+4+ring)+'–'+(stats[0]+9+ring)+'</b></span><span>Kritisch <b>'+critChance()+' %</b></span><span>Vermächtnis <b>+'+renown+' Stärke</b></span></div><div class="row"><button class="minor" onclick="abandon()">Lauf aufgeben</button><span class="dim">'+saveStatus+'</span><button class="primary" onclick="openBag()">Zurück</button></div>')
+ panel(heading('Barbar · Stufe '+lv,'Inventar')+arts()+'<div class="dress">'+paperDoll()+'<div class="gearList">'+gear.map((g,i)=>'<div class="row"><b style="color:'+(g?tones[g.tier]:'#b5acbd')+'">'+(g?itemName(g):slots[i])+'</b><span>'+(g?stat(g):'Frei')+'</span></div>').join('')+'</div></div><div class="row rule"><button class="minor" onclick="viewTrees()">Talentbäume</button><span>Schaden <b>'+(stats[0]+4+ring+(hasTalent(9)?3:0))+'–'+(stats[0]+9+ring+(hasTalent(9)?3:0))+'</b></span><span>Kritisch <b>'+critChance()+' %</b></span><span>Vermächtnis <b>+'+renown+' Stärke</b></span></div><div class="row"><button class="minor" onclick="abandon()">Lauf aufgeben</button><span class="dim">'+saveStatus+'</span><button class="primary" onclick="openBag()">Zurück</button></div>')
 }
 function abandon(){
  panel(heading('Outlevel God','Lauf aufgeben?')+'<p>Du verlierst deine Beute und den Fortschritt dieses Laufs. Dein bisheriges Vermächtnis bleibt erhalten.</p><div class="row"><button class="minor" onclick="restart()">Lauf aufgeben</button><button class="primary" onclick="openBag()">Weiterspielen</button></div>')
@@ -931,32 +998,38 @@ $('help').onclick=()=>{
  mode='help';hud()
  panel(heading('Outlevel God','Kampfregeln')+'<div class="col" style="text-align:left"><div class="legend">'+['attack','smash','block','heal'].map(k=>'<div>'+sigil(k)+'<div><b style="color:'+omens[k][1]+'">'+omens[k][0]+'</b><p>'+omens[k][2]+'</p></div></div>').join('')+'</div>'+[
  [0,keyOf(0)+' / Leertaste · Faustschlag','Gibt 1 Wut und nimmt 1 Deckung. Pro Welle kannst du einen Heiltrank trinken.'],
- [1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach musst du zweimal anders angreifen, auch über Wellen hinweg.'],
- [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß 3 andere Züge, auch über Wellen hinweg.'],
- [7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 Deckung, ab 3 Wut 3 Deckung und bei 5 Wut 4 Deckung.'],
+ [1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
+ [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
+ [7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Vorrat unten beim Wutschlag kaufen.'],
  [2,keyOf(1)+' · Technik','Kostet immer 3 Wut. Jedes Talent im Baum stärkt die Technik.'],
- [5,'T · Kriegsruf','3 Konter oder Deckungsbrüche laden ihn auf. T verstärkt den nächsten Angriff außer Konter. Erneut drücken zum Abwählen.']
+ [5,'T · Kriegsruf','Sammle 3 Ladungen durch Konter und Deckungsbrüche. T verstärkt den nächsten Angriff außer Konter. Erneut drücken zum Abwählen.']
  ].map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
-function slotStrip(selected=-1){
- return '<div class="slots">'+slots.map((name,i)=>{
+function paperDoll(selected=-1){
+ return '<div class="doll"><div class="figure"></div>'+slots.map((name,i)=>{
  const g=gear[i],target=selected<0?offers.some(o=>o.slot===i):selected===i
- return '<div class="pocket '+(g?'filled':'empty')+(target?' target':'')+'" title="'+(g?itemName(g)+' · '+stat(g):name+' frei')+'">'+gearIcon(i)+'<b>'+name+'</b><span>'+(g?'Belegt':'Frei')+'</span></div>'
- }).join('')+'</div>'
+ return '<div class="pocket '+(g?'filled':'empty')+(target?' target':'')+'" style="grid-area:s'+i+';--rarity:'+(g?tones[g.tier]:'#6c6078')+'" title="'+(g?itemName(g)+' · '+stat(g):name+' frei')+'">'+gearIcon(i)+'<b>'+name+'</b><span>'+(g?'Belegt':'Frei')+'</span></div>'
+ }).join('')+'<strong>'+gear.filter(Boolean).length+' / 8 belegt</strong></div>'
+}
+function highlightGear(slot){
+ for(const el of $('panel').querySelectorAll?.('.pocket.target')||[]){
+ const match=el.style.gridArea.split(' ')[0]==='s'+slot
+ el.style.filter=slot<0?'':match?'brightness(1.38)':'brightness(.73)'
+ }
 }
 function lootCard(g,i){
  const old=gear[g.slot]
- return '<button class="tile item" style="--tone:'+tones[g.tier]+'" onclick="reviewLoot('+i+')"><small>'+tiers[g.tier]+'</small>'+gearIcon(g.slot)+'<h3>'+itemName(g)+'</h3><b>'+stat(g)+'</b><div class="prior '+(old?'swap':'')+'">'+(old?'Belegt · '+itemName(old)+'<br>'+stat(old):slots[g.slot]+' frei<br>Du behältst alle bisherigen Boni.')+'</div><strong>'+(old?'Tausch prüfen':'Anlegen')+' →</strong></button>'
+ return '<button class="tile item" onmouseenter="highlightGear('+g.slot+')" onmouseleave="highlightGear(-1)" onfocus="highlightGear('+g.slot+')" onblur="highlightGear(-1)" style="--tone:'+tones[g.tier]+'" onclick="reviewLoot('+i+')"><small>'+tiers[g.tier]+'</small>'+gearIcon(g.slot)+'<h3>'+itemName(g)+'</h3><b>'+stat(g)+'</b><div class="prior '+(old?'swap':'')+'">'+(old?'Belegt · '+itemName(old)+'<br>'+stat(old):slots[g.slot]+' frei<br>Du behältst alle bisherigen Boni.')+'</div><strong>'+(old?'Tausch prüfen':'Anlegen')+' →</strong></button>'
 }
 function reviewLoot(i){
  if(mode!=='loot'||!offers[i])return
  const g=offers[i],old=gear[g.slot]
  if(!old){equip(i);return}
- panel(heading('Nur ein Platz · '+slots[g.slot],'Gegenstand ersetzen?')+slotStrip(g.slot)+'<div class="grid">'+[old,g].map((x,j)=>'<div class="tile item" style="--tone:'+tones[x.tier]+'"><small>'+(j?'Neu':'Geht verloren')+'</small>'+gearIcon(x.slot)+'<h3>'+itemName(x)+'</h3><b>'+stat(x)+'</b></div>').join('')+'</div><p>Beim Tausch verlierst du den alten Gegenstand und seinen Bonus.</p><div class="row"><button class="minor" onclick="showLoot()">Zurück zur Beute</button><button class="primary" onclick="equip('+i+')">Jetzt ersetzen</button></div>')
+ panel(heading('Nur ein Platz · '+slots[g.slot],'Gegenstand ersetzen?')+'<div class="dress">'+paperDoll(g.slot)+'<div class="offers">'+[old,g].map((x,j)=>'<div class="tile item" style="--tone:'+tones[x.tier]+'"><small>'+(j?'Neu':'Geht verloren')+'</small>'+gearIcon(x.slot)+'<h3>'+itemName(x)+'</h3><b>'+stat(x)+'</b></div>').join('')+'</div></div><p>Beim Tausch verlierst du den alten Gegenstand und seinen Bonus.</p><div class="row"><button class="minor" onclick="showLoot()">Zurück zur Beute</button><button class="primary" onclick="equip('+i+')">Jetzt ersetzen</button></div>')
  $('panel').querySelector?.('.minor')?.focus()
 }
 function showLoot(){
- panel(heading('Welle '+w+' geschafft · +25 EP · +'+profit+' Gold'+(combo===turn?' (inkl. 5 für Makellos)':''),'Wähle deine Beute')+'<div class="row"><b>'+gear.filter(Boolean).length+' von '+slots.length+' Plätzen belegt</b><span>Ein Gegenstand pro Platz · Du kannst nur einen Fund behalten.</span></div>'+slotStrip()+'<div class="grid">'+offers.map(lootCard).join('')+'</div><div class="row rule"><button class="minor" onclick="reroll()" '+(gold<10||rolls?'disabled':'')+'>'+(rolls?'Neu gewürfelt':'Neu würfeln · 10 G')+'</button><span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="equip(-1)">Beute verkaufen · +12 G</button></div>')
+ panel(heading('Welle '+w+' geschafft · +25 EP · +'+profit+' Gold'+(combo===turn?' (inkl. 5 für Makellos)':''),'Wähle deine Beute') +'<div class="dress">'+paperDoll()+'<div class="offers"><b>Wähle einen Fund. Jeder Platz fasst nur ein Teil.</b>'+offers.map(lootCard).join('')+'</div></div><div class="row rule"><button class="minor" onclick="reroll()" '+(gold<10||rolls?'disabled':'')+'>'+(rolls?'Neu gewürfelt':'Neu würfeln · 10 G')+'</button><span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="equip(-1)">Beute verkaufen · +12 G</button></div>')
  persist()
 }
 const paths=['Berserker','Sturmbrecher','Blutpakt']
@@ -967,21 +1040,40 @@ const talents=[
  ['Rammbock',4,'Schulterstoß nimmt 1 Deckung mehr.'],
  ['Vergeltung',1,'Konter gibt 1 Wut mehr.'],
  ['Eisenhaut',13,'+24 maximale LP.'],
- ['Blutdurst',9,'Jeder Konter heilt 8 LP.']
+ ['Blutdurst',9,'Jeder Konter heilt 8 LP.'],
+ ['Prankenhieb',4,'+3 Grundschaden.'],
+ ['Nachbeben',5,'+40 % Schaden gegen Betäubte.'],
+ ['Steinhaut',1,'Du erleidest 3 Schaden weniger.'],
+ ['Richturteil',15,'Kritische Treffer verursachen 225 % statt 175 % Schaden.'],
+ ['Brandmal',7,'+15 % Schaden pro Wut beim Wutschlag.'],
+ ['Jagdtrieb',0,'Jeder Sieg gibt 2 Wut.'],
+ ['Ansturm',7,'Schulterstoß ist einen Zug früher bereit.'],
+ ['Reflex',2,'Konter ist einen Zug früher bereit.'],
+ ['Schlachtruf',5,'Deckungsbruch gibt 2 Kriegsrufladungen.'],
+ ['Zähigkeit',13,'Nach einem Sieg heilst du 16 LP zusätzlich.'],
+ ['Elixier',9,'Ein Trank heilt 42 statt 30 LP.'],
+ ['Letzter Wille',3,'Bei halben LP oder weniger +25 % Schaden.']
 ]
 const hasTalent=i=>i<3?!!tal[i]:!!(learned&(1<<i))
-const treeOf=i=>i<3?i:Math.floor((i-3)/2)
-const canLearn=i=>Number.isInteger(i)&&i>=0&&i<9&&!hasTalent(i)&&(i<3||hasTalent(treeOf(i)))
+const branches=i=>[3+i*2,9+i,4+i*2]
+const treeOf=i=>i<3?i:i<9?Math.floor((i-3)/2):i<12?i-9:Math.floor((i-12)/3)
+const parentOf=i=>i<12?treeOf(i):branches(treeOf(i))[(i-12)%3]
+const canLearn=i=>Number.isInteger(i)&&i>=0&&i<talents.length&&!hasTalent(i)&&(i<3||hasTalent(parentOf(i)))
+function switchTree(i){
+ treeTab=i
+ if(mode==='level'){if(choice>=0&&treeOf(choice)!==i)choice=-1;level()}else viewTrees()
+}
 function selectTalent(i){
  if(mode!=='level'||!canLearn(i))return
- choice=i;level();sound('Frostring',1.25,.25)
+ treeTab=treeOf(i);choice=i;level();sound('Frostring',1.25,.25)
 }
 function talentNode(i,preview){
  const [name,icon,desc]=talents[i],owned=hasTalent(i),pick=!preview&&choice===i,open=canLearn(i)&&!preview
- return '<button class="branch '+(owned?'owned':pick?'selected':open?'open':'locked')+'" '+(open?'onclick="selectTalent('+i+')"':'disabled')+' aria-pressed="'+pick+'">'+glyph(icon)+'<b>'+name+'</b><span>'+desc+'</span><em>'+(owned?'✓ Gelernt':pick?'◆ Gewählt':open?i<3?'Technik · 3 Wut':'Passiv lernen':preview?'Nicht gelernt':'Erst '+titles[treeOf(i)])+'</em></button>'
+ return '<button class="branch '+(owned?'owned':pick?'selected':open?'open':'locked')+'" '+(open?'onclick="selectTalent('+i+')"':'disabled')+' aria-pressed="'+pick+'">'+glyph(icon)+'<b>'+name+'</b><span>'+desc+'</span><em>'+(owned?'✓ Gelernt':pick?'◆ Gewählt':open?i<3?'Technik · 3 Wut':'Passiv lernen':preview&&canLearn(i)?'Verfügbar':'Erst '+talents[parentOf(i)][0])+'</em></button>'
 }
 function forest(preview){
- return '<div class="forest">'+paths.map((name,i)=>'<div class="tree" style="--hue:'+['#ffb160','#c1a0ff','#ff8090'][i]+'"><h3>'+name+'</h3>'+talentNode(i,preview)+'<div class="fork"></div><div class="leaves">'+talentNode(3+i*2,preview)+talentNode(4+i*2,preview)+'</div></div>').join('')+'</div>'
+ const t=treeTab,colors=['#ffb160','#c1a0ff','#ff8090']
+ return '<div class="forest" style="--hue:'+colors[t]+'"><div class="routes">'+paths.map((name,i)=>'<button style="--hue:'+colors[i]+'" aria-pressed="'+(t===i)+'" onclick="switchTree('+i+')">'+glyph(abilityIcons[i])+'<b>'+name+'</b><span>'+titles[i]+' · '+tal[i]+'/7</span></button>').join('')+'</div>'+talentNode(t,preview)+'<div class="fork"></div><div class="limbs">'+branches(t).map((id,j)=>'<div>'+talentNode(id,preview)+'<div class="stem"></div>'+talentNode(12+t*3+j,preview)+'</div>').join('')+'</div></div>'
 }
 function viewTrees(){
  if(mode!=='bag')return
@@ -990,20 +1082,36 @@ function viewTrees(){
 function level(){
  persist()
  const ok=canLearn(choice)
- panel(heading('Stufe '+lv+' · 1 Talentpunkt','Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut':'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
+ panel(heading('Stufe '+lv+' · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut':'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
 }
 function finish(won,restoring=false){
  mode='end';wonRun=won;act=null
- if(!restoring)stash=won?2:w>=5?1:0
+ if(!restoring)stash+=won?2:w>=5?1:0
+ if(won){
+ if(!restoring){sound('Aufstieg',.86,.55);sound('Amboss',.6,.38,.28);sound('Frostring',1.22,.33,.68)}
+ const sparks=Array.from({length:34},(_,i)=>'<i style="left:'+(i*37%100)+'%;animation-delay:-'+(i*.39)+'s;animation-duration:'+(3+i%5)+'s"></i>').join('')
+ panel('<div class="triumph"><div class="glory">'+sparks+'<div class="figure"></div></div><div class="laurel">'+heading('Sturm '+(cycle+1)+' · Sieg über den Abt','Das Kloster ist gefallen')+'<div class="tally">'+[[peak,'Höchster Treffer'],[breaks,'Deckungsbrüche'],[blocked,'Konter']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join('')+'</div><h3>Vermächtnis gesichert</h3><p>Dein nächster Barbar startet mit +'+Math.min(12,renown+stash)+' Stärke. Der Bonus bleibt auch bei einer Niederlage.</p><div class="challenge"><b>Sturm '+(cycle+2)+' · Das Kloster erhebt sich</b><p>Behalte Talente, Gold und Ausrüstung. Zehn stärkere Gegner warten.'+(lv<22?' Wähle vorher ein Bonustalent.':'')+'</p><button class="primary" onclick="ascend()">Mit diesem Barbaren weiter →</button></div><button class="minor" onclick="restart()">Neuen Barbaren beginnen</button></div></div>')
+ hud();return
+ }
  panel(heading('Welle '+w+' · '+gold+' Gold',won?'Kloster gesichert':'Gefallen')+'<div class="grid trio">'+[[4,breaks,'Brüche'],[1,blocked,'Konter'],[15,peak,'Bester Treffer']].map(([i,n,t])=>'<div class="tile">'+glyph(i)+'<h2>'+n+'</h2><small>'+t+'</small></div>').join('')+'</div><p>Vermächtnis · +'+Math.min(12,renown+stash)+' Startstärke im nächsten Lauf</p><button class="primary" onclick="restart()">Neuer Lauf</button>');hud()
 }
 
 
+function ascend(){
+ if(mode!=='end'||!wonRun)return
+ cycle++;phase=1;wonRun=false;hp=maxhp();xp=0
+ counterCD=shoulderCD=potionWave=0;broken=freeze=0;labels=[];parts=[];shake=fl=0
+ if(talents.some((_,i)=>canLearn(i))){
+ lv++;choice=-1;treeTab=Math.max(skill,0);mode='level';level();hud();return
+ }
+ w=0;$('panel').hidden=true
+ next();sound('Aufstieg',1.16,.43);showNote('Sturm '+(cycle+1)+' · Deine Talente und Ausrüstung bleiben aktiv')
+}
 const saveKey='outlevel-god-run-1'
 function persist(){
  if(!loaded||mode==='layout'||mode==='bag'||mode==='help'||mode==='dead'||mode==='lost')return
  try{
- localStorage.setItem(saveKey,JSON.stringify([mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,null,wonRun,stash,renown,audio,potionWave,rageMax,stake,learned,marks,shout]))
+ localStorage.setItem(saveKey,JSON.stringify([mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,null,wonRun,stash,renown,audio,potionWave,rageMax,stake,learned,marks,shout,cycle]))
  saveStatus='Lokal gespeichert'
  }catch{saveStatus='Speichern nicht verfügbar'}
 }
@@ -1011,8 +1119,9 @@ function restore(){
  try{applyOrder(JSON.parse(localStorage.getItem('outlevel-god-layout')))}catch{}
  try{
  const data=JSON.parse(localStorage.getItem(saveKey)??(localStorage.getItem(saveKey+'-legacy')===null?(localStorage.getItem('nachtkloster-xxx-run-1')??localStorage.getItem('nachtkloster-xxix-run-1')??localStorage.getItem('nachtkloster-xix-run-1')):null))
- if(!Array.isArray(data)||![37,38,40,43].includes(data.length))return
- ;[mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,,wonRun,stash,renown,audio,potionWave=0,rageMax=3,stake=1,learned=0,marks=0,shout=false]=data
+ if(!Array.isArray(data)||![37,38,40,43,44].includes(data.length))return
+ ;[mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,,wonRun,stash,renown,audio,potionWave=0,rageMax=3,stake=1,learned=0,marks=0,shout=false,cycle=0]=data
+ treeTab=choice>=0?treeOf(choice):Math.max(skill,0)
  gear=slots.map((_,i)=>gear[i]||null);kind=sequence[w-1];ring=bonus(0);volume()
  if(!omens[plan])plan=broken?'stun':risk?'attack':'block'
  if(skill>=0)$('two').innerHTML='<kbd>'+keyOf(1)+'</kbd> '+titles[skill]
@@ -1034,7 +1143,7 @@ function prepare(){settled=clock;
 function active(){return mode==='run'||mode==='ready'}
 function unlocked(){return loaded&&active()&&eh>0&&!act&&freeze<=0}
 function guardLoss(i){return i===2?0:(shout?1:0)+(i===3?(hasTalent(5)?3:2):i===4?rageBreak():i===1&&skill===0?3:1)}
-function rageBonus(){return 45+bonus(2)+(hasTalent(4)?12:0)}
+function rageBonus(){return 45+bonus(2)+(hasTalent(13)?15:0)+(hasTalent(4)?12:0)}
 const maxStrike=5
 function rageSpend(){return Math.min(stake,rage,maxStrike)}
 function rageBreak(){return rageSpend()>=5?4:rageSpend()>=3?3:2}
@@ -1061,24 +1170,18 @@ function adjustRage(change){
  showNote('Wutschlag  ·  +'+stake*rageBonus()+' % Schaden  ·  −'+guardLoss(4)+' Deckung  ·  '+(rage-stake)+' Wut übrig')
 }
 const capacityPrice=()=>20+(rageMax-3)*10
-function rageShop(){
- const price=capacityPrice()
- return '<div id="capacity" class="capacity row"><div><b>Wutvorrat '+rage+' / '+rageMax+'</b> '+pips(rage,rageMax,'fury')+'<div>Bis zu 6 Wut pro Lauf · Max. 5 pro Schlag</div></div><span class="gold">'+gold+' Gold</span>'+(rageMax<6?'<button class="minor" '+(gold<price?'disabled':'')+' onclick="expandRage()">'+(gold<price?'Noch '+(price-gold)+' Gold nötig':'Auf '+(rageMax+1)+' erweitern · '+price+' Gold')+'</button>':'<b class="aqua">Maximum erreicht</b>')+'</div>'
-}
 function expandRage(){
  const price=capacityPrice()
- if(mode!=='bag'||rageMax>=6||gold<price)return
+ if(!unlocked()||rageMax>=6||gold<price)return
  gold-=price;rageMax++
- sound('Aufstieg',1.35,.35)
- openBag();openBag()
- pulse('rage')
- $('capacity')?.querySelector?.('.pip:last-child')?.animate([{background:'#fff9bd',transform:'rotate(45deg) scale(2.2)',boxShadow:'0 0 1.4cqw #ffa127'},{background:'#ffa527',offset:.65},{}],{duration:1150})
- const note=$('capacity')?.querySelector?.(':scope > div > div')
- if(note)note.textContent='✓ Neuer Platz freigeschaltet · '+rageMax+' Wut maximal'
+ initAudio();sound('Aufstieg',1.35,.35);hud();pulse('rage');pulse('gold')
+ rageFeedback('Wutvorrat +1')
+ showNote('Ausgebaut · '+rageMax+' Wut speicherbar · −'+price+' Gold')
+ $('rage').querySelector?.('.pip:last-child')?.animate([{background:'#fff9bd',transform:'rotate(45deg) scale(2)',boxShadow:'0 0 1.4cqw #ffa127'},{background:'#ffa527',offset:.65},{}],{duration:1100})
 }
 function warcry(){
  if(!unlocked())return
- if(marks<3){showNote('Kriegsruf · Jeder Konter und Deckungsbruch gibt 1 Ladung');return}
+ if(marks<3){showNote('Kriegsruf · Sammle drei Ladungen mit Konter und Deckungsbruch');return}
  shout=!shout;shoutTime=shout?clock:-10
  initAudio();hud();pulse('cry')
  if(shout){sound('Amboss',.62,.35);sound('Sog',.82,.4);rageFeedback('KRIEGSRUF')}
@@ -1088,18 +1191,18 @@ function drawRage(){
  const cry=$('cry')
  cry.disabled=!unlocked()||marks<3
  cry.classList.toggle('armed',shout)
- cry.innerHTML='<b>Kriegsruf</b>'+[0,1,2].map(n=>'<i class="'+(marks>n?'lit':'')+'"></i>').join('')+'<kbd>T</kbd><span>'+(shout?'Aktiv · +35 % Schaden · −1 Deckung extra':marks===3?'T drücken · +35 % Schaden · −1 Deckung extra':'Konter oder Deckungsbruch · +1 Ladung')+'</span>'
+ cry.innerHTML='<b>Kriegsruf</b>'+[0,1,2].map(n=>'<i class="'+(marks>n?'lit':'')+'"></i>').join('')+'<kbd>T</kbd><span>'+(shout?'Aktiv · +35 % Schaden · −1 Deckung extra':marks===3?'T drücken · +35 % Schaden · −1 Deckung extra':'Konter +1 · Deckungsbruch +'+(hasTalent(17)?2:1)+' Ladung'+(hasTalent(17)?'en':'')+'')+'</span>'
  cry.title='Verstärkt den nächsten Angriff außer Konter. T erneut drücken zum Abwählen.'
  $('boostTitle').textContent=keyOf(4)+' · Wutschlag'
 
  const amount=act?.id===4?act.boost:rageSpend(),canRaise=amount<Math.min(maxStrike,rage)
  const plus=$('expand')
- plus.hidden=rageMax>=6;plus.disabled=!unlocked()
- plus.title='Wutvorrat auf '+(rageMax+1)+' erweitern · '+capacityPrice()+' Gold im Inventar'
  const funds=gold>=capacityPrice()
+ plus.hidden=rageMax>=6;plus.disabled=!unlocked()||!funds
+ plus.title='Wutvorrat für diesen Lauf auf '+(rageMax+1)+' erweitern · '+capacityPrice()+' Gold'
  plus.classList.toggle('afford',funds)
- plus.innerHTML='<b>Wut ausbauen</b><span>'+(funds?'↑ '+rageMax+' → '+(rageMax+1)+' · '+capacityPrice()+' Gold':'Noch '+(capacityPrice()-gold)+' Gold')+'</span>'
- plus.setAttribute?.('aria-label','Wut ausbauen · '+(funds?'für '+capacityPrice()+' Gold':'noch '+(capacityPrice()-gold)+' Gold nötig'))
+ plus.innerHTML='<b>Wut '+rageMax+' → '+(rageMax+1)+'</b><span>'+(funds?'↑ Kaufen · '+capacityPrice()+' G':'Noch '+(capacityPrice()-gold)+' Gold')+'</span>'
+ plus.setAttribute?.('aria-label',plus.title)
  $('rage').innerHTML='Wut '+rage+'/'+rageMax+' '+pips(rage,rageMax,'fury')
  txt('stake',amount?'+'+amount*rageBonus()+' %':'0 Wut')
  $('chargeBars').innerHTML=Array.from({length:maxStrike},(_,i)=>i+1).map(n=>'<i class="'+(n>rageMax?'sealed':n<=amount?'lit':n===amount+1&&canRaise&&unlocked()?'next':'')+'"></i>').join('')
@@ -1111,7 +1214,7 @@ function drawRage(){
  txt('stakeName',act?.id===4?amount+' Wut eingesetzt':!rage?'Faustschlag gibt 1 Wut':canRaise?'Mit '+(amount+1)+' Wut auf +'+(amount+1)*rageBonus()+' % Schaden':amount===maxStrike?keyOf(4)+' drücken · −'+guardLoss(4)+' Deckung':amount===rageMax?'Für Stufe '+(amount+1)+' Wut ausbauen':'Noch 1 Wut zum Aufladen')
 }
 
-function mult(i){return baseMult(i)*(shout&&i!==2?1.35:1)}
+function mult(i){return baseMult(i)*(hasTalent(20)&&hp<=maxhp()/2?1.25:1)*(shout&&i!==2?1.35:1)}
 function baseMult(i){
  return i===3?.64:i===2?.72:i===4?1+rageSpend()*(rageBonus()/100):i===1?(1+.18*tal[skill])*(skill===1?1.50:skill===0&&eh<=mx/2?3:1.35):1
 }
@@ -1500,19 +1603,19 @@ function hit(id){
  const factor=mult(id)
  const defended=plan==='block'&&!exposed&&guard>(guardLoss(id))
  act.defended=defended
- const n=round((defended?.5:1)*(stats[0]+4+ring+rand(6))*factor*(crit?1.75:1)*(exposed?2+bonus(3)/100:1))
+ const n=round((defended?.5:1)*(stats[0]+4+ring+(hasTalent(9)?3:0)+rand(6))*factor*(crit?(hasTalent(12)?2.25:1.75):1)*(exposed?2+(bonus(3)+(hasTalent(10)?40:0))/100:1))
  peak=Math.max(peak,n)
  if(matches){guard=Math.max(0,guard-(guardLoss(id)))}
  const shattered=matches&&guard===0
  act.roar=shout&&!parry
  if(act.roar){marks=0;shout=false;shoutTime=-10;sound('Wucht',.81,.42);act.tone='#68ffea'}
  if((shattered||parry)&&marks<3){
- marks++;pulse('cry')
+ marks=Math.min(3,marks+(shattered&&hasTalent(17)?2:1));pulse('cry')
  if(marks===3)sound('Aufstieg',1.57,.29,.12)
  }
- counterCD=parry?2:Math.max(0,counterCD-1);hits++;turn++;eh=Math.max(0,eh-n)
+ counterCD=parry?(hasTalent(16)?1:2):Math.max(0,counterCD-1);hits++;turn++;eh=Math.max(0,eh-n)
  const oldRage=rage
- rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(spent||special)stake=1;shoulderCD=id===3?3:Math.max(0,shoulderCD-1)
+ rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(spent||special)stake=1;shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
  if(rage>oldRage){rageFeedback('+'+(rage-oldRage)+' Wut');pulse('rage');if(rage>stake&&stake<maxStrike)pulse('more')}
  if(special&&skill===2)hp=Math.min(maxhp(),hp+round(n*.55))
  if(eh&&plan==='heal'&&!shattered){
@@ -1556,7 +1659,7 @@ function newOffers(){
  offers=gearPool()
 }
 function reward(){act=null;
- profit=rand(12)+6+(combo===turn?5:0);gold+=profit;xp+=25;hp=Math.min(maxhp(),hp+8);rolls=0;sound('Frostring')
+ profit=rand(12)+6+(combo===turn?5:0);gold+=profit;xp+=25;if(hasTalent(14))rage=Math.min(rageMax,rage+2);hp=Math.min(maxhp(),hp+(hasTalent(18)?24:8));rolls=0;sound('Frostring')
  if(w===10){finish(true);return}
  mode='loot';newOffers();showLoot();hud()
 }
@@ -1566,10 +1669,10 @@ function equip(i){
  if(i<0)gold+=12
  else{const g=offers[i];gear[g.slot]=g;ring=bonus(0);sound('Frostring',1.1+g.tier*.18)}
  offers=[];$('panel').hidden=true
- if(xp>=lv*25){xp-=lv++*25;mode='level';choice=-1;sound('Aufstieg');level();hud()}else next()
+ if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-1;sound('Aufstieg');level();hud()}else next()
 }
 function next(){
- w++;mx=eh=[0,70,126,150,195,240,290,320,365,405,640][w];death=0;turn=combo=0;prepare();mode='ready';hud()
+ w++;mx=eh=round([0,70,126,150,195,240,290,320,365,405,640][w]*(1+.65*cycle+.085*cycle*cycle));death=0;turn=combo=0;prepare();mode='ready';hud()
 }
 function accept(){
  if(mode!=='level'||!canLearn(choice))return
@@ -1578,6 +1681,7 @@ function accept(){
  if(choice<3)skill=choice
  else learned|=1<<choice
  tal[tree]++
+ if(w===10)w=0
  hp=maxhp();$('panel').hidden=true
  sound('Aufstieg',1.25,.34);next()
  showNote(choice<3?titles[skill]+' ausgerüstet · Taste '+keyOf(1):talents[choice][0]+' aktiv · '+talents[choice][2])
@@ -1843,7 +1947,7 @@ for(const [i,id] of ['one','two','parry','elem','boost'].entries()){
  b.onclick=e=>{if(e.detail===0&&!e.pointerType)strike(i)}
 }
 $('sound').onclick=()=>{audio=!audio;volume();if(!act)persist();$('sound').blur()}
-$('heal').onclick=()=>{if(!unlocked()||potionWave===w||gold<15||hp>=maxhp())return;potionWave=w;gold-=15;hp=Math.min(maxhp(),hp+30);sound('Frostring',.85);hud();$('heal').blur()}
+$('heal').onclick=()=>{if(!unlocked()||potionWave===w||gold<15||hp>=maxhp())return;potionWave=w;gold-=15;hp=Math.min(maxhp(),hp+(hasTalent(19)?42:30));sound('Frostring',.85);hud();$('heal').blur()}
 const keys={KeyE:3,KeyB:4,Digit1:0,Numpad1:0,Space:0,Digit2:1,Numpad2:1,KeyQ:2}
 onkeydown=e=>{
  if(active()&&e.code==='KeyT'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)warcry();return}
