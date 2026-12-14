@@ -12,14 +12,15 @@ for(let step=0;step<350&&mode!=='end';step++){
  if(!unlocked())throw Error(mode)
  if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()
  const E=typeof shoulderCD==='undefined'||!shoulderCD
+ stake=Math.max(1,Math.min(3,rage))
  const B=rage&&guard<=(typeof rageBreak==='function'?rageBreak():rage+1)
- const tech=skill>=0&&rage===3
+ const tech=skill>=0&&rage>=3
  let i=0
  if(strategy==='rush')i=E&&!broken?3:0
  else if(strategy==='spam')i=E?3:0
- else if(strategy==='rage')i=rage===3?4:0
+ else if(strategy==='rage')i=rage>=3?4:0
  else if(strategy!=='jab'){
- i=broken?(tech&&skill!==1?1:rage===3?4:0):guard===1?0:
+ i=broken?(tech&&skill!==1?1:rage>=3?4:0):guard===1?0:
  E&&guard===2?3:risk&&B?4:canCounter()?2:tech&&(risk||skill!==1)?1:
  plan==='block'&&E?3:0
  }

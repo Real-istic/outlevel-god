@@ -34,7 +34,8 @@ if(technique===-1){
  assert.strictEqual($('one').disabled,false,'Faustschlag Welle '+w)
  assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
  if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()
- const code=risk&&!shoulderCD&&guard===2?'KeyE':risk&&guard===3&&rage===3?'KeyB':canCounter()&&guard>1?'KeyQ':skill>=0&&rage===3?'Digit2':'Digit1'
+ const code=risk&&!shoulderCD&&guard===2?'KeyE':risk&&guard===3&&rage>=3?'KeyB':canCounter()&&guard>1?'KeyQ':skill>=0&&rage>=3?'Digit2':'Digit1'
+ if(code==='KeyB'){adjustRage(1);adjustRage(1)}
  const start=inputs
  if(!turn&&technique===1)$('one').onpointerdown({isPrimary:true,button:0,preventDefault(){}})
  else{key(code);up(code)}
@@ -51,7 +52,7 @@ if(technique===-1){
 vm.runInNewContext(src+`
 loaded=true;audio=false;document.getElementById("panel").hidden=true;w=10;mx=eh=5000;hp=1000;prepare();rage=3
 function step(i){strike(i);for(let n=0;n<145;n++)tick(10)}
-step(4);assert.equal(guard,2);assert.equal(rage,0)
+adjustRage(1);adjustRage(1);step(4);assert.equal(guard,2);assert.equal(rage,0)
 step(3);assert.equal(broken,1);assert.equal(shoulderCD,3)
 step(3);assert.equal(hits,2);assert.equal(shoulderCD,3)
 step(0);assert.equal(broken,0);assert.equal(guard,5);assert.equal(shoulderCD,2)
@@ -126,3 +127,14 @@ console.log("Slot swap, cancel, save, restore, hotkey OK")
 store.clear()
 load("tal=[1,0,1];skill=0;editor();filterBook(2);assert.equal(pages().join(), '1');inspectPage(1);assert.equal(pending,0);filterBook(1);assert.equal(pages().join(), '0,2');inspectPage(2);assert.equal(pending,2);openBookTab(1);chooseSlot(1);chooseSlot(4);openBookTab(0);assert.equal(keyOf(1,draft),'B');closeEditor(true);assert.equal(skill,2);assert.equal(keyOf(1),'B');assert.equal(turn,0)")
 console.log("Filters, locked preview, tabs and assignment OK")
+
+store.clear()
+load("gold=100;rage=3;openBag();expandRage();expandRage();expandRage();expandRage();assert.equal(rageMax,6);assert.equal(gold,10);openBag();rage=6;plan='attack';risk=0;guard=cap=6;eh=mx=1000;onkeydown({code:'KeyR',preventDefault(){}});assert.equal(stake,2);onkeydown({code:'KeyR',repeat:true,preventDefault(){}});assert.equal(stake,2);assert.equal(inputs,0);persist()")
+load("assert.equal(rageMax,6);assert.equal(stake,2);strike(4);adjustRage(1);tick(1500);assert.equal(rage,4);assert.equal(guard,4);assert.equal(stake,1);skill=0;tal=[1,0,0];strike(1);tick(1500);assert.equal(rage,1)")
+console.log("Rage upgrades, selection, storage, spending and reserve OK")
+
+store.clear()
+load("rage=3;adjustRage(1);onkeydown({code:'KeyR',shiftKey:true,preventDefault(){}});assert.equal(stake,1);persist()")
+const runKey='outlevel-god-run-1'
+store.set(runKey,JSON.stringify(JSON.parse(store.get(runKey)).slice(0,38)))
+load("assert.equal(rageMax,3);assert.equal(rage,3);assert.equal(stake,1);strike(4);tick(1500);assert.equal(rage,2)")

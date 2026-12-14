@@ -5,7 +5,7 @@
 Rundenbasierter Dark-Fantasy-Battler im Browser. Jeder Angriff erfordert eine Eingabe.
 
 
-python build.py ausführen, anschließend docs/index.html öffnen. F öffnet die Fähigkeiten. Zwei Plätze wählen und die Änderung übernehmen. H trinkt einen Trank. Standardbelegung mit 1 oder Leertaste für Faustschlag, Q nur bei einem Schwert zum Kontern, danach zwei andere Kampfaktionen ausführen, 2 für die aktive Technik mit 3 Wut. E für Schulterstoß (nimmt 2 Deckung, danach 3 andere Aktionen). B verbraucht alle Wut für einen Wutschlag. I öffnet das Inventar. Automatische lokale Speicherung im gleichen Browser und unter demselben Pfad. Keine Angriffe ohne Eingabe. Gegenschaden wird im selben Zug abgerechnet.
+python build.py ausführen, anschließend docs/index.html öffnen. F öffnet die Fähigkeiten. Zwei Plätze wählen und die Änderung übernehmen. H trinkt einen Trank. Standardbelegung mit 1 oder Leertaste für Faustschlag, Q nur bei einem Schwert zum Kontern, danach zwei andere Kampfaktionen ausführen, 2 für die aktive Technik mit 3 Wut. E für Schulterstoß (nimmt 2 Deckung, danach 3 andere Aktionen). R erhöht den Wuteinsatz, Umschalt + R senkt ihn. B löst den Wutschlag mit 1–3 Wut aus. Im Inventar kannst du das Maximum pro Lauf für 20, 30 und 40 Gold auf bis zu 6 Wut erhöhen. I öffnet das Inventar. Automatische lokale Speicherung im gleichen Browser und unter demselben Pfad. Keine Angriffe ohne Eingabe. Gegenschaden wird im selben Zug abgerechnet.
 
 python audio.py und python resonance.py erzeugen die Sounds, python build.py die Einzeldatei. node balance.cjs index.html 500 simuliert zehn Strategien mit je 500 Läufen. node test.cjs prüft Eingaben, Warten und Kampflogik. Keine externen Pakete nötig.
 
