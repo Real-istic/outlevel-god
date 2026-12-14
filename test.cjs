@@ -29,7 +29,7 @@ if(technique===-1){
  key('Space');up('Space');advance(150);assert(!act.hit&&eh===enemyBefore&&hits===1)
  advance(100);assert(!act.hit&&act.swing&&eh===enemyBefore);tick(77);assert(!act.hit);tick(1);assert(act.hit&&eh<enemyBefore&&freeze===175);tick(174);assert.equal(freeze,1);tick(1);assert.equal(freeze,0);tick(201);assert(!unlocked());tick(1);assert(unlocked());assert(hp===100&&rage===3&&hits===2)
  for(let i=0;i<150&&mode!=='end';i++){
- if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='level'){choice=technique;add=[2,1,1,1];accept()}
+ if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
  if(active()){
  assert.strictEqual($('one').disabled,false,'Faustschlag Welle '+w)
  assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
@@ -65,8 +65,8 @@ const store=new Map(),localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=
 function load(code){return vm.runInNewContext(src+';loaded=true;audio=false;document.getElementById("panel").hidden=true;restore();'+code,{assert,Image:class{},window:{},document,performance,console,localStorage})}
 let initial=load("gold=20;eh=0;reward();reroll();JSON.stringify(offers)")
 assert.equal(load("assert(mode==='loot'&&rolls===1);JSON.stringify(offers)"),initial)
-load("equip(0);choice=1;add=[2,2,1,0];level()")
-load("assert(mode==='level'&&choice===1&&add[0]===2);accept();assert(w===2&&gear.filter(Boolean).length===1);strike(0);for(let i=0;i<115;i++)tick(10)")
+load("equip(0);selectTalent(1)")
+load("assert(mode==='level'&&choice===1&&canLearn(1));accept();assert(w===2&&gear.filter(Boolean).length===1);strike(0);for(let i=0;i<115;i++)tick(10)")
 load("assert(w===2&&hits===1&&mode==='run'&&skill===1);w=10;mx=600;eh=301;prepare();strike(0);for(let i=0;i<115;i++)tick(10);assert(phase===2&&cap===6)")
 load("assert(w===10&&phase===2&&cap===6);finish(true)")
 load("assert(mode==='end'&&stash===2)")
@@ -142,3 +142,18 @@ load("assert.equal(rageMax,3);assert.equal(rage,3);assert.equal(stake,1);strike(
 store.clear()
 load("rage=1;hud();assert($('more').disabled);rage=3;hud();assert(!$('more').disabled);adjustRage(1);assert($('stake').textContent.includes('+90 %'));assert($('more').innerHTML.includes('Erneut'));adjustRage(1);assert($('more').disabled);assert(!$('less').disabled);assert.equal($('chargeBars').innerHTML.match(/lit/g).length,3);assert.equal(inputs,0);assert.equal(rage,3);adjustRage(-1);assert(!$('more').disabled)")
 console.log("Charge preview, activation and max feedback OK")
+
+store.clear()
+load("mode='level';choice=-1;selectTalent(5);assert.equal(choice,-1);selectTalent(1);accept();assert.equal(skill,1);mode='level';choice=-1;selectTalent(5);persist()")
+load("assert.equal(choice,5);accept();assert.equal(guardLoss(3),3);assert(!canLearn(5));assert(canLearn(6));assert(canLearn(0));assert.equal(tal[1],2);marks=3;warcry();assert(shout);warcry();assert(!shout&&marks===3);warcry();persist()")
+load("assert(shout&&hasTalent(5));assert.equal(mult(0),1.35);assert.equal(guardLoss(3),4);plan='attack';risk=6;guard=cap=6;mx=eh=3000;strike(2);tick(1600);assert(shout);strike(0);tick(1600);assert(!shout&&marks===0&&guard===4);assert.equal(inputs,2)")
+store.clear()
+load("mode='loot';gear[0]={slot:0,effect:0,tier:0,value:5};offers=[{slot:0,effect:2,tier:1,value:8},roll(2)];reviewLoot(0);assert.equal(bonus(0),5);assert($('panel').innerHTML.includes('Jetzt ersetzen'));showLoot();reviewLoot(0);equip(0);assert.equal(bonus(0),0);assert.equal(bonus(2),8);assert.equal(gear.filter(Boolean).length,1)")
+store.clear()
+load("gold=19;hud();assert($('expand').innerHTML.includes('Noch 1 Gold'));openBag();expandRage();assert.equal(rageMax,3);gold=20;expandRage();assert.equal(rageMax,4);assert.equal(gold,0)")
+console.log("Talent prerequisites, passive effects, warcry, gear replacement and upgrade cost OK")
+
+store.clear()
+load("rageMax=4;rage=4;for(let i=0;i<5;i++)adjustRage(1);assert.equal(stake,4);assert.equal(guardLoss(4),3);assert.equal(mult(4),2.8);rage=6;rageMax=6;adjustRage(1);adjustRage(1);assert.equal(stake,5);assert.equal(mult(4),3.25);assert.equal(guardLoss(4),4);assert($('more').disabled);assert.equal(inputs,0);assert.equal(rage,6);guard=cap=6;eh=mx=1000;persist()")
+load("assert.equal(stake,5);strike(4);tick(1800);assert.equal(guard,2);assert.equal(rage,1);assert.equal(stake,1);assert.equal(hits,1)")
+console.log("Five-stage Wutschlag, cap, damage and reserve OK")

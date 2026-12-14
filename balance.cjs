@@ -8,11 +8,11 @@ stats[0]+=legacy;prepare()
 let wounds=0,clean=0,boss=0,rounds=0,uses=0
 for(let step=0;step<350&&mode!=='end';step++){
  if(mode==='loot'){equip(strategy==='sell'?-1:0);continue}
- if(mode==='level'){choice=strategy==='blood'?2:strategy==='execute'?0:1;add=strategy==='str'?[5,0,0,0]:[2,1,1,1];accept();continue}
+ if(mode==='level'){const path=strategy==='blood'?2:strategy==='execute'||strategy==='str'?0:1;choice=(strategy==='str'?[0,1,2]:[path,3+2*path,4+2*path]).find(canLearn);accept();continue}
  if(!unlocked())throw Error(mode)
  if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()
  const E=typeof shoulderCD==='undefined'||!shoulderCD
- stake=Math.max(1,Math.min(3,rage))
+ stake=Math.max(1,Math.min(maxStrike,rage))
  const B=rage&&guard<=(typeof rageBreak==='function'?rageBreak():rage+1)
  const tech=skill>=0&&rage>=3
  let i=0
@@ -24,6 +24,7 @@ for(let step=0;step<350&&mode!=='end';step++){
  E&&guard===2?3:risk&&B?4:canCounter()?2:tech&&(risk||skill!==1)?1:
  plan==='block'&&E?3:0
  }
+ if(strategy==='cry'&&marks===3&&!shout&&i!==2)warcry()
  const prev=hp
  if(w===10)boss++
  if(i===3)uses++
@@ -32,7 +33,7 @@ for(let step=0;step<350&&mode!=='end';step++){
  if(!eh&&combo===turn)clean++
 }
 return [wonRun?1:0,w,rounds,wounds,clean,boss,uses]`)
-for(const st of ['jab','spam','rush','rage','execute','blood','mixed','str','sell','legacy']){
+for(const st of ['jab','spam','rush','rage','execute','blood','mixed','str','sell','legacy','cry']){
  const a=[0,0,0,0,0,0,0],waves=Array(11).fill(0)
  for(let i=1;i<=N;i++){
  const el={style:{},classList:{toggle(){}},blur(){}},els={}
