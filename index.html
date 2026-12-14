@@ -229,15 +229,33 @@ footer .tools kbd,.dialog kbd{font:bold 1cqw Consolas;color:#ffda90;border:1px s
 .index .entry:last-child{margin-bottom:0}
 
 
-footer .tools:first-child{gap:.15cqw;display:grid;grid-template-columns:1fr 1.65fr;width:15cqw}
-footer .tools:first-child>.flex{gap:.2cqw;white-space:nowrap;font-size:.95cqw}
-#coins .ico{width:1.55cqw}
-#heal{padding:.16cqw;font-size:.95cqw;gap:.22cqw}
-#heal .ico{width:1.45cqw}
-.wager{grid-column:1/-1;margin-top:.38cqw;padding:.34cqw .47cqw .48cqw;background:linear-gradient(#2c1e25,#17131c);border:1px solid #845c44}
-#stakeName{color:#e6bc8b;font-size:1cqw;text-align:center;margin-bottom:.3cqw}
-#stake{color:#ffb476;font-size:1.16cqw;white-space:nowrap}
-.wager button{min-width:3.25cqw;font-size:1.28cqw;padding:.1cqw .4cqw}
+footer{grid-template-columns:18% 62% 20%}
+footer .tools:first-child{gap:.43cqw;align-items:stretch;width:16.5cqw}
+footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
+#coins .ico,#heal .ico{width:1.45cqw}
+#heal{padding:.16cqw;font-size:.95cqw;gap:.22cqw;margin-left:auto}
+#exp{font-size:.94cqw;color:#d7c4f6;margin-left:auto;margin-right:.65cqw}
+.wager{width:18.9cqw;height:8.61cqw;display:grid;align-content:space-between;padding:.43cqw .71cqw;background:linear-gradient(145deg,#32202a,#120f19 80%);border:1px solid #976348;border-radius:.24cqw;box-shadow:inset 0 2px #ffc47c55,0 3px #0009}
+.wager b{font:bold 1.18cqw Georgia}
+#stake{color:#ffbe76;font-size:1.05cqw}
+#stakeName{color:#f2d5b9;font-size:1cqw;text-align:center;line-height:1.23}
+#chargeBars{display:flex;gap:.32cqw;transform:skew(-16deg)}
+#chargeBars i{height:.74cqw;flex:1;background:#0a080f;border:1px solid #63515a}
+#chargeBars .lit{background:linear-gradient(#fff5b4,#ff992b 40%,#d63a0b);border-color:#ffb455;box-shadow:0 0 .65cqw #ff600699}
+#chargeBars .next{border-color:#ffb960;background:#7d381c}
+.wager button{height:3.04cqw;font:bold 1.23cqw "Segoe UI";color:#fff3d4;border:1px solid #986240;background:linear-gradient(#49302b,#231821);border-radius:.23cqw;box-shadow:inset 0 1px #ffdfa052,inset 0 -3px #130a14}
+#less{width:3.2cqw;font-size:1.6cqw}
+#more{flex:1;display:flex;align-items:center;justify-content:center;gap:.7cqw}
+#more kbd{font:bold 1.34cqw Consolas;padding:.03cqw .48cqw;background:#250f10;border:1px solid #ffcc78;border-radius:.2cqw;color:#ffdf91}
+#more:enabled{background:linear-gradient(#e57926,#a9320c 55%,#7d210b);border-color:#ffcf80;text-shadow:0 1px 3px #340708}
+#more:enabled,#chargeBars .next{animation:invite 1.55s ease-in-out infinite alternate}
+@keyframes invite{to{box-shadow:0 0 1.16cqw #ff782477,inset 0 1px #fff3bd;filter:brightness(1.3)}}
+.wager button:enabled:hover{outline:1px solid #ffe6ad;cursor:pointer}
+.wager button:enabled:active{transform:translateY(.16cqw)}
+.wager button:disabled{opacity:.64;cursor:default}
+#actions #boost.charged:not(.pressed){background:radial-gradient(ellipse at top,#ab441a,#421823 62%,#211220);border-color:#ffb355;box-shadow:inset 0 2px #fff1bd,0 0 1cqw #ff5b2466}
+#rageFly{position:absolute;top:31%;left:39%;translate:-50% -50%;font:bold 1.68cqw Georgia;color:#ffce77;text-shadow:0 .14cqw .2cqw #13070b,0 0 .7cqw #f4530e;background:linear-gradient(90deg,transparent,#180b15dc 22% 78%,transparent);padding:.32cqw 2.4cqw;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#more:enabled,#chargeBars .next{animation:none}}
 .capacity{background:#211923;padding:.58cqw .9cqw;border:1px solid #795640;text-align:left;gap:1cqw}
 .capacity .pips{display:inline-flex;margin-left:.5cqw}
 .capacity b{color:#ffcb86}
@@ -247,15 +265,24 @@ footer .tools:first-child>.flex{gap:.2cqw;white-space:nowrap;font-size:.95cqw}
 </style>
 <main><canvas width="1152" height="648"></canvas><section>
 <header>
-<div class="side"><div class="portrait"><div class="hero"></div></div><div class="vitals"><div class="row"><h3>Barbar</h3><span id="lv" class="tag"></span></div><div class="bar"><span class="trail" id="hpTrail"></span><i id="hp"></i></div><div class="row"><span class="num" id="health"></span><span class="flex" id="rage"></span></div></div></div>
+<div class="side"><div class="portrait"><div class="hero"></div></div><div class="vitals"><div class="row"><h3>Barbar</h3><span id="exp"></span><span id="lv" class="tag"></span></div><div class="bar"><span class="trail" id="hpTrail"></span><i id="hp"></i></div><div class="row"><span class="num" id="health"></span><span class="flex" id="rage"></span></div></div></div>
 <div class="place"><small id="wave" class="orn"></small><h1 id="area"></h1><div id="track"></div></div>
 <div id="enemy" class="side"><div class="vitals"><div class="row"><h3 id="name"></h3><span id="ehp" class="num"></span></div><div class="bar"><span class="trail" id="ehTrail"></span><i id="eh"></i><span id="forecast"></span></div><div class="row"><span class="flex" id="guard"></span><span class="weak" id="weak"></span></div></div><div class="portrait"><div id="foepic"></div></div></div>
 </header>
 <div id="intent" role="img" aria-live="polite"></div>
 <div id="hint" role="status"></div>
-<footer><div class="tools"><div class="flex"><span id="coins"></span><b id="gold"></b></div><button id="heal"></button><div class="wager"><div id="stakeName"></div><div class="row"><button id="less" aria-label="Weniger Wut" title="Umschalt + R" onclick="adjustRage(-1)">−</button><b id="stake" aria-live="polite"></b><button id="more" aria-label="Mehr Wut" title="R" onclick="adjustRage(1)">+ <kbd>R</kbd></button></div></div></div>
+<div id="rageFly" aria-hidden="true"></div>
+<footer><div class="tools">
+<div class="flex"><span id="coins"></span><b id="gold"></b><button id="heal"></button></div>
+<div class="flex"><button id="bag"></button><button id="sound" aria-label="Ton"></button><button id="help" aria-label="Spielhilfe">?</button></div>
+<button id="skills">Fähigkeiten <kbd>F</kbd></button></div>
 <nav id="actions" aria-label="Kampfaktionen"><button id="one" class="action"></button><button id="two" class="action"></button><button id="parry" class="action"></button><button id="elem" class="action"></button><button id="boost" class="action"></button></nav>
-<div class="tools"><div class="flex"><button id="bag"></button><button id="sound" aria-label="Ton"></button><button id="help" aria-label="Spielhilfe">?</button></div><button id="skills">Fähigkeiten <kbd>F</kbd></button><span id="exp"></span></div>
+<div class="wager" id="wager">
+<div class="row"><b>Wutschlag</b><strong id="stake" aria-live="polite"></strong></div>
+<div id="chargeBars"></div>
+<div class="row"><button id="less" aria-label="Einsatz senken" title="Umschalt + R" onclick="adjustRage(-1)">−</button><button id="more" title="R erhöht den Einsatz um 1 Wut" onclick="adjustRage(1)"><kbd>R</kbd> Aufladen</button></div>
+<div id="stakeName"></div></div>
+
 <div class="xp"><i id="xp"></i></div></footer>
 <div id="panel" hidden role="dialog" aria-modal="true"></div></section></main>
 <script>
@@ -664,8 +691,8 @@ function actionBar(){
  const cd=i===2?counterCD:i===3?shoulderCD:0
  const info=using?'Im Einsatz':cd?'Noch '+why:why||['+1 Wut','−3 Wut','+2 Wut','−2 Deckung','−'+rageSpend()+' Wut'][i]
  b.disabled=!ready
- for(const [cls,yes] of [['pressed',using],['cooling',cd>0],['available',!why],['primed',i===1&&ready]])b.classList.toggle(cls,!!yes)
- b.innerHTML='<span class="face"><span class="state">'+(using?'Aktiv':ready?'Bereit':'')+'</span>'+glyph(moveIcon(i))+'<kbd>'+keyOf(i)+'</kbd></span><span class="label">'+moveName(i)+'</span><span class="sub">'+info+'</span>'
+ for(const [cls,yes] of [['pressed',using],['cooling',cd>0],['available',!why],['primed',i===1&&ready&&stake===1]])b.classList.toggle(cls,!!yes)
+ b.innerHTML='<span class="face"><span class="state">'+(using?'Aktiv':ready?i===4&&stake>1?'Stufe '+stake:'Bereit':'')+'</span>'+glyph(moveIcon(i))+'<kbd>'+keyOf(i)+'</kbd></span><span class="label">'+moveName(i)+'</span><span class="sub">'+info+'</span>'
  b.setAttribute?.('aria-label',keyOf(i)+' · '+moveName(i)+' · '+(ready?'Bereit · ':'')+info)
  }
  $('skills').disabled=!unlocked()
@@ -882,16 +909,26 @@ function unlocked(){return loaded&&active()&&eh>0&&!act&&freeze<=0}
 function guardLoss(i){return i===2?0:i===3?2:i===4?rageBreak():i===1&&skill===0?3:1}
 function rageSpend(){return Math.min(stake,rage,3)}
 function rageBreak(){return rageSpend()===3?3:2}
+let chargeTime=-10,flyAnimation
+function rageFeedback(label){
+ const el=$('rageFly')
+ flyAnimation?.cancel()
+ el.textContent=label
+ flyAnimation=el.animate?.([{opacity:0,transform:'translateY(1cqw) scale(.8)'},{opacity:1,transform:'scale(1.09)',offset:.13},{opacity:1,transform:'scale(1)',offset:.65},{opacity:0,transform:'translateY(-1.6cqw)'}],{duration:1150})
+}
 function adjustRage(change){
  if(!unlocked())return
  const target=rageSpend()+change
  if(target<1||target>Math.min(3,rage)){
- showNote(!rage?'Erst Wut mit Faustschlag oder Konter sammeln':change<0?'Mindestens 1 Wut':'Maximal '+rageSpend()+' Wut verfügbar')
+ showNote(!rage?'Faustschlag gibt 1 Wut, Konter gibt 2 Wut':change<0?'Mindestens 1 Wut':stake===3?'Voll aufgeladen · '+keyOf(4)+' für Wutschlag':'Noch 1 Wut nötig · Faustschlag oder Konter')
  return
  }
  stake=target
- initAudio();sound('Frostring',1.02+.26*stake,.19)
- hud();pulse('stake');pulse('boost')
+ chargeTime=change>0?clock:-10
+ rageFeedback('Wutschlag  +'+stake*(45+bonus(2))+' %')
+ initAudio();sound('Frostring',.72+.26*stake,.25)
+ if(change>0)sound('Sog',1.15+.27*stake,.26)
+ hud();pulse('chargeBars');pulse('boost')
  showNote('Wutschlag  ·  +'+stake*(45+bonus(2))+' % Schaden  ·  −'+rageBreak()+' Deckung  ·  '+(rage-stake)+' Wut übrig')
 }
 function rageShop(){
@@ -906,12 +943,15 @@ function expandRage(){
  openBag();openBag()
 }
 function drawRage(){
- const amount=rageSpend()
+ const amount=act?.id===4?act.boost:rageSpend(),canRaise=amount<Math.min(3,rage)
  $('rage').innerHTML='Wut '+rage+'/'+rageMax+' '+pips(rage,rageMax,'fury')
- $('stake').innerHTML=amount+' Wut'
+ txt('stake',amount?'+'+amount*(45+bonus(2))+' % Schaden':'0 Wut')
+ $('chargeBars').innerHTML=[1,2,3].map(n=>'<i class="'+(n<=amount?'lit':n===amount+1&&canRaise&&unlocked()?'next':'')+'"></i>').join('')
  $('less').disabled=!unlocked()||amount<=1
- $('more').disabled=!unlocked()||amount>=Math.min(3,rage)
- $('stakeName').textContent=keyOf(4)+' · Wutschlag'
+ $('more').disabled=!unlocked()||!canRaise
+ $('more').innerHTML=amount===3?'Voll aufgeladen':'<kbd>R</kbd> '+(canRaise&&amount===2?'Erneut laden':'Aufladen')
+ $('boost').classList.toggle('charged',amount>1&&unlocked())
+ txt('stakeName',act?.id===4?amount+' Wut eingesetzt':!rage?'Faustschlag gibt 1 Wut':canRaise?'Mit '+(amount+1)+' Wut auf +'+(amount+1)*(45+bonus(2))+' % Schaden':amount===3?keyOf(4)+' drücken · −3 Deckung':'Noch 1 Wut zum Aufladen')
 }
 
 function mult(i){
@@ -919,7 +959,7 @@ function mult(i){
 }
 function strike(i){
  if(!unlocked()||i===1&&(skill<0||rage<3)||i===3&&shoulderCD>0||i===2&&!canCounter()||i===4&&!rage)return
- notice='';initAudio();inputs++;mode='run'
+ flyAnimation?.cancel();chargeTime=-10;notice='';initAudio();inputs++;mode='run'
  const blockAt=plan==='smash'?215:165
  const style=motion[i===1?4+skill:i===2?1:i===3?2:i===4?3:0]
  const delay=i===2?blockAt+303:style.start
@@ -1299,7 +1339,9 @@ function hit(id){
  if(matches){guard=Math.max(0,guard-(guardLoss(id)))}
  const shattered=matches&&guard===0
  counterCD=parry?2:Math.max(0,counterCD-1);hits++;turn++;eh=Math.max(0,eh-n)
+ const oldRage=rage
  rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?2:spent||id===3?0:1));if(spent||special)stake=1;shoulderCD=id===3?3:Math.max(0,shoulderCD-1)
+ if(rage>oldRage){rageFeedback('+'+(rage-oldRage)+' Wut');pulse('rage');if(rage>stake&&stake<3)pulse('more')}
  if(special&&skill===2)hp=Math.min(maxhp(),hp+round(n*.55))
  if(eh&&plan==='heal'&&!shattered){
  const recovered=Math.min(mx-eh,round(mx*.08),32)
@@ -1541,18 +1583,30 @@ function render(){
  let x=219+Math.cos(q.a)*(11+q.v*t),y=117+Math.sin(q.a)*(11+q.v*t)+35*t*t
  c.save();c.translate(x,y);c.rotate(q.a+t*7);c.fillStyle='#98ffff';c.beginPath();c.moveTo(0,-q.size);c.lineTo(1,1);c.lineTo(-2,2);c.fill();c.restore()
  }c.restore()}
- if(active()&&!act&&rage>=3){
- for(const [x,y] of [[155,112],[166,108]]){
- glow(x,y,10+sin(clock*5),'#ff763183')
- for(let j=0;j<7;j++){
- const t=(clock*.83+j*.17)%1
- c.globalAlpha=(1-t)*.85
- rect(round(x+sin(j*3.3+t*4)*5),round(y-13*t),.6,1.1,j%2?'#ff7740':'#ffce7e')
+ if(active()&&!act&&rageSpend()>1){
+ const lvl=rageSpend(),t=clamp((clock-chargeTime)/.54),burst=sin(t*3.14159)
+ c.save();c.globalCompositeOperation='lighter'
+ haze(155,160,29+burst*11,5,'#ff5410',.18*lvl+.3*burst)
+ for(const [x,y] of [[148,118],[169,111]]){
+ glow(x,y,6+lvl*2+sin(clock*6)+burst*4,lvl===3?'#ff602da8':'#ff751877')
+ for(let j=0;j<lvl*4;j++){
+ const u=(clock*1.17+j*.179)%1
+ c.globalAlpha=(1-u)*.94
+ rect(round(x+sin(j*3.3+u*4)*(3+lvl)),round(y-(8+lvl*3)*u),.65,1.3,j%2?'#ff5920':'#ffda82')
  }
  c.globalAlpha=1
  }
-}
- 
+ if(t<1){
+ for(let j=0;j<28;j++){
+ const a=j*2.4+t*.6,r=5+(26+sin(j*41)*14)*(1-t)**2+(j%4)*1.5,len=4+cos(j*18)*3
+ c.globalAlpha=burst*.94
+ const x=j%2?148:169,y=j%2?118:111
+ line(x+cos(a)*r,y+sin(a)*r,x+cos(a+.12)*(r+len),y+sin(a+.12)*(r+len),j%3?'#ff8521':'#ffe6a9')
+ }
+ haze(160,115,22,12,'#ff8319',.44*burst)
+ }
+ c.restore()
+ }
  for(let p of parts){let t=p.age/1000+.038,u=p.vx*t,v=p.vy*t+220*t*t;c.globalAlpha=1-p.age/p.life;line(p.x+u,p.y+v,p.x+u*.72,p.y+v*.72,p.k)}
  c.globalAlpha=1
  for(let f of labels){

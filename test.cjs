@@ -138,3 +138,7 @@ load("rage=3;adjustRage(1);onkeydown({code:'KeyR',shiftKey:true,preventDefault()
 const runKey='outlevel-god-run-1'
 store.set(runKey,JSON.stringify(JSON.parse(store.get(runKey)).slice(0,38)))
 load("assert.equal(rageMax,3);assert.equal(rage,3);assert.equal(stake,1);strike(4);tick(1500);assert.equal(rage,2)")
+
+store.clear()
+load("rage=1;hud();assert($('more').disabled);rage=3;hud();assert(!$('more').disabled);adjustRage(1);assert($('stake').textContent.includes('+90 %'));assert($('more').innerHTML.includes('Erneut'));adjustRage(1);assert($('more').disabled);assert(!$('less').disabled);assert.equal($('chargeBars').innerHTML.match(/lit/g).length,3);assert.equal(inputs,0);assert.equal(rage,3);adjustRage(-1);assert(!$('more').disabled)")
+console.log("Charge preview, activation and max feedback OK")
