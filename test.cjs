@@ -29,7 +29,7 @@ if(technique===-1){
  key('Space');up('Space');advance(150);assert(!act.hit&&eh===enemyBefore&&hits===1)
  advance(100);assert(!act.hit&&act.swing&&eh===enemyBefore);tick(77);assert(!act.hit);tick(1);assert(act.hit&&eh<enemyBefore&&freeze===175);tick(174);assert.equal(freeze,1);tick(1);assert.equal(freeze,0);tick(201);assert(!unlocked());tick(1);assert(act?.id===0&&!act.hit&&queued===null,'Faustschlag aus dem Puffer');assert(hp===100&&rage===3&&hits===2);while(act||freeze>0)tick(10)
  for(let i=0;i<400&&mode!=='end';i++){
- if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='rest'){restHeal()};if(mode==='event'){eventPick(1)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
+ if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
  if(active()){
  assert.strictEqual($('one').disabled,false,'Faustschlag Welle '+w)
  assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
@@ -174,7 +174,7 @@ store.clear()
 load("assert.equal(talents.length,21);for(let t=0;t<3;t++){assert(canLearn(t));tal[t]=1;for(let i=0;i<3;i++){const a=branches(t)[i],b=12+t*3+i;assert(canLearn(a)&&!canLearn(b));learned|=1<<a;assert(canLearn(b));assert.equal(treeOf(b),t);learned|=1<<b;assert(!canLearn(b))}}")
 store.clear()
 load("gold=20;openBag();expandRage();assert.equal(rageMax,3);mode='loot';offers=[roll(0)];expandRage();assert.equal(rageMax,4);assert.equal(inputs,0);assert.equal(gold,0)")
-console.log("21 talents, victory bonus, ascension, save and merchant-only upgrade OK")
+console.log("21 talents, victory bonus, ascension, save and loot-screen upgrade OK")
 
 store.clear()
 load("hud();assert($('chargeHalo').hidden);rage=3;hud();assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Wutschlag +135 %');strike(4);assert($('chargeHalo').hidden);tick(1700);assert.equal(rage,0);assert($('chargeHalo').hidden)")
@@ -183,7 +183,7 @@ delete els.panel.querySelectorAll
 console.log("Hero charge indicator, equipment glow OK")
 
 store.clear()
-load("gold=110;gear[0]={slot:0,effect:0,tier:0,value:5};mode='loot';openForge();smith(0);assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);assert.equal(inputs,0)")
+load("gold=110;gear[0]={slot:0,effect:0,tier:0,value:5};mode='loot';offers=[roll(1)];openForge();smith(0);assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);assert.equal(inputs,0)")
 load("assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);openForge();smith(0);smith(0);smith(0);assert.equal(ring,8);assert.equal(gold,5);assert.equal(gear[0].rank,3);backToLoot();assert.equal(mode,'loot');xp=0;offers=[roll(0)];equip(-1);assert.equal(mode,'ready')")
 store.clear()
 load("gold=19;gear[2]={slot:2,effect:2,tier:0,value:4};mode='loot';offers=[roll(0)];openForge(2);smith(2);assert.equal(gold,19);assert.equal(rageBonus(),49)")

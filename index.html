@@ -51,13 +51,13 @@ function preloadArt(src){
 <style>
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
 [hidden]{display:none!important}
-#waveCard{position:absolute;left:0;right:0;top:34%;z-index:5;pointer-events:none;display:grid;justify-items:center;gap:.3cqw;padding:1.1cqw 0 1.3cqw;background:linear-gradient(90deg,transparent,#07050ee6 22%,#07050ee6 78%,transparent);border-block:1px solid transparent;border-image:linear-gradient(90deg,transparent,#a8865a,transparent) 1;opacity:0}
+#waveCard{position:absolute;left:0;right:0;top:15%;z-index:5;pointer-events:none;display:grid;justify-items:center;gap:.3cqw;padding:1.1cqw 0 1.3cqw;background:linear-gradient(90deg,transparent,#07050ee6 22%,#07050ee6 78%,transparent);border-block:1px solid transparent;border-image:linear-gradient(90deg,transparent,#a8865a,transparent) 1;opacity:0}
 #waveCard small{font-size:1.15cqw;letter-spacing:.2em}
 #waveCard b{font:normal 3.6cqw Georgia,serif;color:#fff0d6;text-shadow:0 .2cqw 1cqw #000}
 #waveCard.show{animation:waveCard 2.1s ease-out forwards}
 @keyframes waveCard{0%{opacity:0;translate:0 .8cqw}12%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0}}
 
-.doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1cqw;margin:1cqw 0}.doors .door{display:grid;justify-items:center;text-align:center;gap:.45cqw;padding:1.3cqw 1cqw;min-height:11cqw}.doors .door .ico{width:4.2cqw;height:4.2cqw}.doors .door h3{color:var(--tone)}.doors .door b{font-weight:normal;color:#e6dbe8;font-size:1.04cqw}.doors .door:disabled{opacity:.5}.tale{font:1.25cqw/1.5 Georgia,serif;color:#efe2d0;text-align:center;margin:.4cqw 0 .6cqw}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
+.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
 .row,nav,.flex,.side,.vitals,.pips,.tools{display:flex;align-items:center;gap:.7cqw}.row{justify-content:space-between}.col{display:grid;gap:.6cqw}.ico{display:inline-block;width:2cqw;aspect-ratio:1;background:url(icons.png) no-repeat;background-size:400% 400%;mix-blend-mode:screen;flex:none;vertical-align:middle}
 header{display:grid;grid-template-columns:1fr 26% 1fr;align-items:start;padding:1.75cqw 2.45cqw 0}header .side{gap:1cqw}.vitals{flex:1;align-items:stretch;flex-direction:column;gap:.48cqw}.portrait{width:6.3cqw;height:6.3cqw;padding:.19cqw;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);background:linear-gradient(125deg,#ffdf94,#734e36 45%,#ca9855);align-self:flex-start}.portrait div{width:100%;height:100%;clip-path:inherit;background-color:#21182c;background-repeat:no-repeat;box-shadow:inset 0 0 1.3cqw #070614;border:.2cqw solid #090715}
 .hero{background-image:var(--art);background-size:615%;background-position:17% 3%}
@@ -769,7 +769,6 @@ const LEGACY_CAP=6
 // Onboarding: one new system per wave on the first climb. Reaching a wave once unlocks it for good.
 const UNLOCK={parry:2,boost:3}
 let seenWave=0,fresh=new Set()
-// Between waves the hero picks one of up to three doors (wave 2 onward); a rest is fixed before the Abt.
 const freshRoad=()=>({doors:[],elite:-1,last:'',used:[],event:-1,stun:false})
 let road=freshRoad(),minTier=0,checkRoad=''
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
@@ -1124,7 +1123,7 @@ $('help').onclick=()=>{
  [0,keyOf(0)+' / Leertaste · Faustschlag','Gibt 1 Wut und nimmt 1 Deckung. Pro Welle kannst du einen Heiltrank trinken.'],
  opened('parry')&&[1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
  [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
- opened('boost')&&[7,keyOf(4)+' · Wutschlag','Setzt deine ganze Wut ein, höchstens 5, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es beim Händler.'],
+ opened('boost')&&[7,keyOf(4)+' · Wutschlag','Setzt deine ganze Wut ein, höchstens 5, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster.'],
  [2,keyOf(1)+' · Technik','Kostet immer 3 Wut. Jedes Talent im Baum stärkt die Technik.'],
  ].filter(Boolean).map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
@@ -1256,7 +1255,7 @@ function retryWave(){
 function persist(){
  if(!loaded||mode==='layout'||mode==='bag'||mode==='help'||mode==='dead'||mode==='lost')return
  try{
- localStorage.setItem(saveKey,JSON.stringify([...stateData(),checkpoint]));localStorage.setItem(saveKey+'-road',JSON.stringify({...road,check:checkRoad}))
+ localStorage.setItem(saveKey,JSON.stringify([...stateData(),checkpoint]));localStorage.removeItem(saveKey+'-road')
  saveStatus='Lokal gespeichert'
  }catch{saveStatus='Speichern nicht verfügbar'}
 }
@@ -1275,7 +1274,7 @@ function restore(snapshot){
  try{const r=JSON.parse(localStorage.getItem(saveKey+'-road'));if(r&&Array.isArray(r.doors)){checkRoad=r.check||'';delete r.check;road=Object.assign(freshRoad(),r)}}catch{}
  if(mode==='loot')showLoot()
  if(mode==='level')level()
- if(mode==='forge'){mode='loot';showLoot()}
+ if(mode==='forge'){mode='loot';if(offers.length)showLoot();else{mode='ready';$('panel').hidden=true;next()}}
  if(['road','rest','shop','event'].includes(mode)){mode='ready';$('panel').hidden=true;next()}
  if(!snapshot&&!checkpoint&&mode==='end'&&!wonRun){
  const old=stateData()
