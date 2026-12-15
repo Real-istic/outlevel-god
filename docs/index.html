@@ -718,15 +718,25 @@ function drawAura(tex,x,feet,width,height,lvl){
   c.globalAlpha=(1-u)*(.35+.08*lvl)
   haze(px,py,r*1.6,r,'#c9b296',1)
  }
- // pebbles: lift off, hover with a slow bob, drop back; higher and more of them per stake
+ // rocks: painted chunks (irregular polygons, lit from above, rage-red from below) break loose,
+ // rise with a slow spin, hover and drop back; a dust puff marks each lift-off. More and higher per stake.
  const stones=[0,1,3,5,7,10][lvl]
  for(let j=0;j<stones;j++){
-  const cyc=(clock*.35+j*.29)%1,lift=cyc<.25?cyc/.25:cyc<.8?1:1-(cyc-.8)/.2
-  const ease=lift*lift*(3-2*lift),hx=cx+(((j*47)%100)/100-.5)*(40+lvl*6)
-  const hy=gy-ease*(8+lvl*5+((j*19)%8))+sin(clock*3+j)*.8*ease,sz=j%3?2:3
-  c.globalAlpha=.35*ease;rect(round(hx),gy,sz+1,1,'#1a1015')
-  c.globalAlpha=1;rect(round(hx),round(hy),sz,sz,'#7a685c');rect(round(hx),round(hy),sz,1,'#c8b09a')
-  c.globalAlpha=.4+.12*lvl;rect(round(hx),round(hy)+sz-1,sz,1,'#ff5a1e')
+  const cyc=(clock*.32+j*.29)%1,lift=cyc<.22?cyc/.22:cyc<.82?1:1-(cyc-.82)/.18
+  const ease=lift*lift*(3-2*lift),side=j%2?1:-1,hx=cx+side*(15+((j*.618)%1)*(12+lvl*3))
+  const r=1.3+((j*7)%5)*.3+lvl*.12,hy=gy-.6-ease*(7+lvl*4+((j*19)%8))+sin(clock*2.6+j)*.7*ease
+  c.globalAlpha=.45*ease;haze(hx,gy,r*1.8,r*.5,'#06040a',1)
+  if(cyc<.12){c.globalAlpha=(1-cyc/.12)*.45;haze(hx,gy-1,r*2.4+cyc*30,r*.9+cyc*8,'#b8a48c',1)}
+  c.save();c.globalAlpha=1;c.translate(hx,hy);c.rotate(clock*(.6+(j%3)*.35)*(j%2?1:-1)+j)
+  c.beginPath()
+  for(let k=0;k<7;k++){const a=k/7*6.283,rr=r*(.72+.28*(((j*31+k*17)%10)/10));k?c.lineTo(cos(a)*rr,sin(a)*rr*.85):c.moveTo(cos(a)*rr,sin(a)*rr*.85)}
+  c.closePath();c.rotate(-(clock*(.6+(j%3)*.35)*(j%2?1:-1)+j))
+  const g=c.createLinearGradient(0,-r,0,r);g.addColorStop(0,'#a596a8');g.addColorStop(.35,'#6b5c72');g.addColorStop(1,'#20182a')
+  c.fillStyle=g;c.fill()
+  const u=c.createLinearGradient(0,-r,0,r);u.addColorStop(.45,'#ff3a1200');u.addColorStop(1,'#ff4a18'+Math.round((.35+.1*lvl)*255).toString(16));c.fillStyle=u;c.fill()
+  c.lineWidth=.35;c.strokeStyle='#14101488';c.stroke()
+  c.globalAlpha=.55;c.fillStyle='#d8c8d8';c.fillRect(-r*.45,-r*.62,r*.7,r*.18)
+  c.restore()
  }
  c.restore()
 }
