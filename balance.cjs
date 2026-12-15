@@ -12,6 +12,7 @@ for(let step=0;step<600&&mode!=='end';step++){
  if(!unlocked())throw Error(mode)
  if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()
  const E=typeof shoulderCD==='undefined'||!shoulderCD
+ stake=Math.max(1,Math.min(maxStrike,rage))
  const B=rage&&guard<=(typeof rageBreak==='function'?rageBreak():rage+1)
  const tech=skill>=0&&rage>=3
  let i=0

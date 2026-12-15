@@ -35,7 +35,7 @@ if(technique===-1){
  assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
  if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()
  const code=risk&&!shoulderCD&&guard===2?'KeyE':risk&&guard===3&&rage>=3?'KeyB':canCounter()&&guard>1?'KeyQ':skill>=0&&rage>=3?'Digit2':'Digit1'
-
+ if(code==='KeyB'){adjustRage(1);adjustRage(1)}
  const start=inputs
  if(!turn&&technique===1)$('one').onpointerdown({isPrimary:true,button:0,preventDefault(){}})
  else{key(code);up(code)}
@@ -52,7 +52,7 @@ if(technique===-1){
 vm.runInNewContext(src+`
 loaded=true;audio=false;seenWave=10;document.getElementById("panel").hidden=true;w=10;mx=eh=5000;hp=1000;prepare();rage=3
 function step(i){strike(i);for(let n=0;n<145;n++)tick(10)}
-step(4);assert.equal(guard,2);assert.equal(rage,0)
+adjustRage(1);adjustRage(1);step(4);assert.equal(guard,2);assert.equal(rage,0)
 step(3);assert.equal(broken,1);assert.equal(shoulderCD,3)
 step(3);assert.equal(hits,2);assert.equal(shoulderCD,3)
 step(0);assert.equal(broken,0);assert.equal(guard,5);assert.equal(shoulderCD,2)
@@ -129,18 +129,18 @@ load("tal=[1,0,1];skill=0;editor();filterBook(2);assert.equal(pages().join(), '1
 console.log("Filters, locked preview, tabs and assignment OK")
 
 store.clear()
-load("mode='loot';offers=[roll(0)];gold=100;rage=3;expandRage();expandRage();expandRage();expandRage();assert.equal(rageMax,6);assert.equal(gold,10);mode='ready';rage=6;plan='attack';risk=0;guard=cap=6;eh=mx=1000;onkeydown({code:'KeyR',preventDefault(){}});assert.equal(inputs,0);persist()")
-load("assert.equal(rageMax,6);assert.equal(rageSpend(),5);strike(4);tick(1500);assert.equal(rage,1);assert.equal(guard,2)")
+load("mode='loot';offers=[roll(0)];gold=100;rage=3;expandRage();expandRage();expandRage();expandRage();assert.equal(rageMax,6);assert.equal(gold,10);mode='ready';$('panel').hidden=true;rage=6;plan='attack';risk=0;guard=cap=6;eh=mx=1000;onkeydown({code:'KeyR',preventDefault(){}});assert.equal(stake,2);onkeydown({code:'KeyR',repeat:true,preventDefault(){}});assert.equal(stake,2);assert.equal(inputs,0);persist()")
+load("assert.equal(rageMax,6);assert.equal(stake,2);strike(4);adjustRage(1);tick(1500);assert.equal(rage,4);assert.equal(guard,4);assert.equal(stake,1);skill=0;tal=[1,0,0];strike(1);tick(1500);assert.equal(rage,1)")
 console.log("Rage upgrades, selection, storage, spending and reserve OK")
 
 store.clear()
-load("rage=3;persist()")
+load("rage=3;adjustRage(1);onkeydown({code:'KeyR',shiftKey:true,preventDefault(){}});assert.equal(stake,1);persist()")
 const runKey='outlevel-god-run-1'
 store.set(runKey,JSON.stringify(JSON.parse(store.get(runKey)).slice(0,38)))
-load("assert.equal(rageMax,3);assert.equal(rage,3);strike(4);tick(1500);assert.equal(rage,0)")
+load("assert.equal(rageMax,3);assert.equal(rage,3);assert.equal(stake,1);strike(4);tick(1500);assert.equal(rage,2)")
 
 store.clear()
-load("rage=1;hud();assert.equal($('chargeBars').innerHTML.match(/lit/g).length,1);rage=3;hud();assert($('chargeLabel').textContent.includes('+135 %'));assert.equal($('chargeBars').innerHTML.match(/lit/g).length,3);assert.equal(inputs,0);assert.equal(rage,3)")
+load("rage=1;hud();assert($('more').disabled);rage=3;hud();assert(!$('more').disabled);adjustRage(1);assert($('chargeLabel').textContent.includes('+90 %'));assert($('more').innerHTML.includes('Erneut'));adjustRage(1);assert($('more').disabled);assert(!$('less').disabled);assert.equal($('chargeBars').innerHTML.match(/lit/g).length,3);assert.equal(inputs,0);assert.equal(rage,3);adjustRage(-1);assert(!$('more').disabled)")
 console.log("Charge preview, activation and max feedback OK")
 
 store.clear()
@@ -158,8 +158,8 @@ load("w=2;xp=0;mode='loot';offers=[roll(0)];equip(0);assert.equal(w,3);assert.eq
 console.log("Waves follow each other with a title card OK")
 
 store.clear()
-load("rageMax=4;rage=4;assert.equal(rageSpend(),4);assert.equal(guardLoss(4),3);assert.equal(mult(4),2.8);rage=6;rageMax=6;assert.equal(rageSpend(),5);assert.equal(mult(4),3.25);assert.equal(guardLoss(4),4);assert.equal(inputs,0);assert.equal(rage,6);guard=cap=6;eh=mx=1000;persist()")
-load("strike(4);tick(1800);assert.equal(guard,2);assert.equal(rage,1);assert.equal(hits,1)")
+load("rageMax=4;rage=4;for(let i=0;i<5;i++)adjustRage(1);assert.equal(stake,4);assert.equal(guardLoss(4),3);assert.equal(mult(4),2.8);rage=6;rageMax=6;adjustRage(1);adjustRage(1);assert.equal(stake,5);assert.equal(mult(4),3.25);assert.equal(guardLoss(4),4);assert($('more').disabled);assert.equal(inputs,0);assert.equal(rage,6);guard=cap=6;eh=mx=1000;persist()")
+load("assert.equal(stake,5);strike(4);tick(1800);assert.equal(guard,2);assert.equal(rage,1);assert.equal(stake,1);assert.equal(hits,1)")
 console.log("Five-stage Wutschlag, cap, damage and reserve OK")
 
 store.clear()
@@ -177,7 +177,7 @@ load("gold=20;openBag();expandRage();assert.equal(rageMax,3);mode='loot';offers=
 console.log("21 talents, victory bonus, ascension, save and loot-screen upgrade OK")
 
 store.clear()
-load("hud();assert($('chargeHalo').hidden);rage=3;hud();assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Wutschlag +135 %');strike(4);assert($('chargeHalo').hidden);tick(1700);assert.equal(rage,0);assert($('chargeHalo').hidden)")
+load("hud();assert($('chargeHalo').hidden);rage=3;adjustRage(1);assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Wutschlag +90 %');strike(4);assert($('chargeHalo').hidden);tick(1700);assert.equal(rage,1);assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Wutschlag +45 %')")
 load("const nodes=slots.map((_,i)=>({dataset:{gear:String(i)},classList:{toggle(k,v){this[k]=v}}}));document.getElementById('panel').querySelectorAll=()=>nodes;for(let i=0;i<8;i++){highlightGear(i);assert(nodes[i].classList.spotlight);assert.equal(nodes.filter(n=>n.classList.mutedSlot).length,7)}highlightGear(-1);assert(!nodes.some(n=>n.classList.spotlight||n.classList.mutedSlot))")
 delete els.panel.querySelectorAll
 console.log("Hero charge indicator, equipment glow OK")

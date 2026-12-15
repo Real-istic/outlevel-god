@@ -51,6 +51,23 @@ function preloadArt(src){
 <style>
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
 [hidden]{display:none!important}
+.wager{position:relative;width:18.9cqw;height:8.61cqw;display:grid;align-content:space-between;padding:.43cqw .71cqw;background:linear-gradient(145deg,#32202a,#120f19 80%);border:1px solid #976348;border-radius:.24cqw;box-shadow:inset 0 2px #ffc47c55,0 3px #0009}
+.wager b{font:bold 1.18cqw Georgia}
+#stake{color:#ffbe76;font-size:1.05cqw}
+#stakeName{color:#f2d5b9;font-size:1cqw;text-align:center;line-height:1.23}
+.wager button{height:3.04cqw;font:bold 1.23cqw "Segoe UI";color:#fff3d4;border:1px solid #986240;background:linear-gradient(#49302b,#231821);border-radius:.23cqw;box-shadow:inset 0 1px #ffdfa052,inset 0 -3px #130a14}
+#less{width:3.2cqw;font-size:1.6cqw}
+#more{flex:1;display:flex;align-items:center;justify-content:center;gap:.7cqw}
+#more kbd{font:bold 1.34cqw Consolas;padding:.03cqw .48cqw;background:#250f10;border:1px solid #ffcc78;border-radius:.2cqw;color:#ffdf91}
+#more:enabled{background:linear-gradient(#e57926,#a9320c 55%,#7d210b);border-color:#ffcf80;text-shadow:0 1px 3px #340708}
+#more:enabled,#chargeBars .next{animation:invite 1.55s ease-in-out infinite alternate}
+.wager button:enabled:hover{outline:1px solid #ffe6ad;cursor:pointer}
+.wager button:enabled:active{transform:translateY(.16cqw)}
+.wager button:disabled{opacity:.64;cursor:default}
+@media(prefers-reduced-motion:reduce){#more:enabled,#chargeBars .next{animation:none}}
+.wager.inferno{background:radial-gradient(ellipse at top,#823610,#28111d 85%);box-shadow:0 0 1.1cqw #f8522299;border-color:#ffe584}
+.inferno #more:disabled{opacity:1;color:#ffdd83}
+
 #waveCard{position:absolute;left:0;right:0;top:15%;z-index:5;pointer-events:none;display:grid;justify-items:center;gap:.3cqw;padding:1.1cqw 0 1.3cqw;background:linear-gradient(90deg,transparent,#07050ee6 22%,#07050ee6 78%,transparent);border-block:1px solid transparent;border-image:linear-gradient(90deg,transparent,#a8865a,transparent) 1;opacity:0}
 #waveCard small{font-size:1.15cqw;letter-spacing:.2em}
 #waveCard b{font:normal 3.6cqw Georgia,serif;color:#fff0d6;text-shadow:0 .2cqw 1cqw #000}
@@ -465,6 +482,10 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 <button id="skills">Fähigkeiten <kbd>F</kbd></button>
 <div class="mixer"><button id="sound" aria-label="Ton"></button><input id="loudness" aria-label="Spiellautstärke" type="range" min="0" max="100" value="50"><output id="percent" for="loudness">50 %</output></div></div>
 <nav id="actions" aria-label="Kampfaktionen"><button id="one" class="action"></button><button id="two" class="action"></button><button id="parry" class="action"></button><button id="elem" class="action"></button><button id="boost" class="action"></button></nav>
+<div class="wager" id="wager">
+<div class="row"><b id="boostTitle"></b><strong id="stake" aria-live="polite"></strong></div>
+<div class="row"><button id="less" aria-label="Einsatz senken" title="Umschalt + R" onclick="adjustRage(-1)">−</button><button id="more" title="R erhöht den Einsatz um 1 Wut" onclick="adjustRage(1)"><kbd>R</kbd> Aufladen</button></div>
+<div id="stakeName"></div></div>
 <div class="xp"><i id="xp"></i></div></footer>
 <div id="panel" hidden role="dialog" aria-modal="true"></div></section></main>
 <script>
@@ -774,7 +795,7 @@ let road=freshRoad(),minTier=0,checkRoad=''
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
 const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
 const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Drück ['+keyOf(2)+'], wenn der Gegner ein Schwert zeigt: Du wehrst ab und bekommst 2 Wut.'},
- get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Setzt deine ganze Wut in Schaden um, bis zu 5.'}}
+ get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Mit R lädst du Wut auf, '+keyOf(4)+' setzt sie in Schaden um.'}}
 function meetWave(){
  fresh.clear()
  if(cycle===0&&seenWave<w)for(const k in UNLOCK)if(UNLOCK[k]===w)fresh.add(k)
@@ -932,7 +953,7 @@ function combatTip(){
  if(plan==='block')return 'Block · Halber Schaden, solange die Deckung hält.'
  if(canCounter()&&opened('parry'))return 'Ein Schwert · '+key(2)+' wehrt den Schlag ab und gibt '+(hasTalent(6)?3:2)+' Wut.'
  if(counterCD)return 'Konter in '+counterCD+(counterCD===1?' Aktion':' Aktionen')+' · Deckungsbruch stoppt den Gegenschlag.'
- return opened('boost')?keyOf(4)+' setzt deine Wut ein, höchstens 5. Faustschlag und Konter laden sie auf.':key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
+ return opened('boost')?'R lädt den Wutschlag auf, '+keyOf(4)+' schlägt zu. Faustschlag und Konter geben Wut.':key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
 }
 function inspectAction(){
  const hint=$('hint'),ghost=$('forecast')
@@ -1055,7 +1076,7 @@ function hud(){
  actionBar()
  $('coins').innerHTML=glyph(10)
  $('bag').innerHTML=glyph(8)+' Inventar <kbd>I</kbd>'
- $('parry').hidden=!opened('parry');$('boost').hidden=!opened('boost')
+ $('parry').hidden=!opened('parry');$('boost').hidden=$('wager').hidden=!opened('boost')
  $('bag').disabled=!unlocked();$('help').disabled=!unlocked()
  $('heal').innerHTML=glyph(9)+(potionWave===w?' Verbraucht':' Trank · 15 G')+' <kbd>H</kbd>'
  $('heal').title='Heilt '+(hasTalent(19)?42:30)+' LP. Ein Trank pro Welle.';$('heal').disabled=!unlocked()||potionWave===w||gold<15||hp>=maxhp()
@@ -1123,7 +1144,7 @@ $('help').onclick=()=>{
  [0,keyOf(0)+' / Leertaste · Faustschlag','Gibt 1 Wut und nimmt 1 Deckung. Pro Welle kannst du einen Heiltrank trinken.'],
  opened('parry')&&[1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
  [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
- opened('boost')&&[7,keyOf(4)+' · Wutschlag','Setzt deine ganze Wut ein, höchstens 5, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster.'],
+ opened('boost')&&[7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster.'],
  [2,keyOf(1)+' · Technik','Kostet immer 3 Wut. Jedes Talent im Baum stärkt die Technik.'],
  ].filter(Boolean).map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
@@ -1325,7 +1346,7 @@ function flushQueue(){
 function guardLoss(i){return i===2?0:(i===3?(hasTalent(5)?3:2):i===4?rageBreak():i===1&&skill===0?3:1)}
 function rageBonus(){return 45+bonus(2)+(hasTalent(13)?15:0)+(hasTalent(4)?12:0)}
 const maxStrike=5
-function rageSpend(){return Math.min(rage,maxStrike)}
+function rageSpend(){return Math.min(stake,rage,maxStrike)}
 function rageBreak(){return rageSpend()>=5?4:rageSpend()>=3?3:2}
 let chargeTime=-10,flyAnimation
 function rageFeedback(label){
@@ -1333,6 +1354,21 @@ function rageFeedback(label){
  flyAnimation?.cancel()
  el.textContent=label
  flyAnimation=el.animate?.([{opacity:0,transform:'translateY(1cqw) scale(.8)'},{opacity:1,transform:'scale(1.09)',offset:.13},{opacity:1,transform:'scale(1)',offset:.65},{opacity:0,transform:'translateY(-1.6cqw)'}],{duration:1150})
+}
+function adjustRage(change){
+ if(!opened('boost')||!unlocked())return
+ const target=rageSpend()+change
+ if(target<1||target>Math.min(maxStrike,rage)){
+ showNote(!rage?'Faustschlag gibt 1 Wut, Konter gibt '+(hasTalent(6)?3:2)+' Wut':change<0?'Mindestens 1 Wut':stake===maxStrike?'Voll aufgeladen · '+keyOf(4)+' für Wutschlag':stake===rageMax?'Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster':'Noch 1 Wut nötig · Faustschlag oder Konter')
+ return
+ }
+ stake=target
+ chargeTime=change>0?clock:-10
+ rageFeedback('Stufe '+stake)
+ initAudio();sound('Frostring',.72+.26*stake,.25)
+ if(change>0)sound('Sog',1.15+.27*stake,.26)
+ hud();pulse('chargeBars');pulse('boost')
+ showNote('Wutschlag  ·  +'+stake*rageBonus()+' % Schaden  ·  −'+guardLoss(4)+' Deckung  ·  '+(rage-stake)+' Wut übrig')
 }
 const capacityPrice=()=>20+(rageMax-3)*10
 function expandRage(){
@@ -1344,14 +1380,22 @@ function expandRage(){
  showNote('Ausgebaut · '+rageMax+' Wut speicherbar · −'+price+' Gold')
 }
 function drawRage(){
- const amount=act?.id===4?act.boost:rageSpend()
+ $('boostTitle').textContent=keyOf(4)+' · Wutschlag'
+ const amount=act?.id===4?act.boost:rageSpend(),canRaise=amount<Math.min(maxStrike,rage)
  $('rage').innerHTML='Wut '+rage+'/'+rageMax+' '+pips(rage,rageMax,'fury')
+ txt('stake',amount?amount+' Wut':'0 Wut')
  $('chargeHalo').hidden=!amount||!unlocked()||!opened('boost')
  $('chargeHalo').classList.toggle('full',amount===maxStrike)
  txt('chargeLabel','Wutschlag +'+amount*rageBonus()+' %')
- $('chargeBars').innerHTML=Array.from({length:maxStrike},(_,i)=>i+1).map(n=>'<i class="'+(n>rageMax?'sealed':n<=amount?'lit':'')+'"></i>').join('')
+ $('chargeBars').innerHTML=Array.from({length:maxStrike},(_,i)=>i+1).map(n=>'<i class="'+(n>rageMax?'sealed':n<=amount?'lit':n===amount+1&&canRaise&&unlocked()?'next':'')+'"></i>').join('')
+ $('less').disabled=!unlocked()||amount<=1
+ $('more').disabled=!unlocked()||!canRaise
+ $('more').innerHTML=amount===maxStrike?'Voll aufgeladen':'<kbd>R</kbd> '+(canRaise&&amount>=2?'Erneut laden':'Aufladen')
+ $('wager').classList.toggle('inferno',amount===maxStrike)
  $('boost').classList.toggle('charged',amount>1&&unlocked())
+ txt('stakeName',act?.id===4?amount+' Wut eingesetzt':!rage?'Faustschlag gibt 1 Wut':amount===rageMax&&amount<maxStrike?'Stufe '+(amount+1)+' braucht +1 Wutplatz':keyOf(4)+' drücken · −'+guardLoss(4)+' Deckung')
 }
+
 
 function mult(i){return baseMult(i)*(hasTalent(20)&&hp<=maxhp()/2?1.25:1)}
 function baseMult(i){
@@ -1751,8 +1795,8 @@ function hit(id){
  const shattered=matches&&guard===0
  counterCD=parry?(hasTalent(16)?1:2):Math.max(0,counterCD-1);hits++;turn++;if(turn>=3)fresh.clear();eh=Math.max(0,eh-n)
  const oldRage=rage
- rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(shattered&&hasTalent(17))rage=Math.min(rageMax,rage+1);shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
- if(rage>oldRage){rageFeedback('+'+(rage-oldRage)+' Wut');pulse('rage')}
+ rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(shattered&&hasTalent(17))rage=Math.min(rageMax,rage+1);if(spent||special)stake=1;shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
+ if(rage>oldRage){rageFeedback('+'+(rage-oldRage)+' Wut');pulse('rage');if(rage>stake&&stake<maxStrike)pulse('more')}
  if(special&&skill===2)hp=Math.min(maxhp(),hp+round(n*.30))
  if(eh&&plan==='heal'&&!shattered){
  const recovered=foeType()===2?Math.min(mx-eh,round(mx*.12),48):Math.min(mx-eh,round(mx*.08),32)
@@ -2095,6 +2139,9 @@ $('heal').onclick=()=>{if(!unlocked()||potionWave===w||gold<15||hp>=maxhp())retu
 const keys={KeyE:3,KeyB:4,Digit1:0,Numpad1:0,Space:0,Digit2:1,Numpad2:1,KeyQ:2}
 onkeydown=e=>{
  if(!loaded||e.target===$('loudness')||e.target===$('sound')&&e.code==='Space')return
+ if(active()&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.code==='KeyR'||e.key==='+'||e.key==='-'||e.code==='NumpadAdd'||e.code==='NumpadSubtract')){
+ e.preventDefault();if(!e.repeat)adjustRage(e.key==='-'||e.code==='NumpadSubtract'||e.code==='KeyR'&&e.shiftKey?-1:1);return
+ }
 
  if(mode==='layout'&&e.target?.tagName==='SELECT'&&e.code!=='Tab')return
  if(mode==='layout'&&bookTab===1&&e.code in keys&&e.code!=='Space'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
