@@ -807,7 +807,7 @@ function initAudio(){
 }
 function sound(k,rate=1,vol=.5,delay=0){
  if(!audio||!ac)return
- if(!clips[k]){let a=new Audio(sounds[k]);playing.set(a,vol);a.onended=a.onerror=()=>playing.delete(a);a.volume=vol*outputGain();a.playbackRate=rate;a.play().catch(()=>playing.delete(a));return}
+ if(!clips[k]){let a=new Audio(sounds[k]);playing.set(a,vol);a.onended=a.onerror=()=>playing.delete(a);a.volume=vol*outputGain();a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=false;a.playbackRate=rate;a.play().catch(()=>playing.delete(a));return}
  let s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(master);s.start(ac.currentTime+delay)
 }
 let cycle=0,treeTab=0;let learned=0,marks=0,shout=false,shoutTime=-10;let rageMax=3,stake=1;let potionWave=0;let mode='ready',w=1,lv=1,xp=0,gold=0,hp=100,eh=70,mx=70,stats=[10,6,8,3],tal=[0,0,0],ring=0,skill=-1,rage=0,turn=0,risk=0,act=null,freeze=0,shake=0,fl=0,stagger=0,death=0,time=0,parts=[],labels=[],wait=0,choice=-1,combo=0,blocked=0
