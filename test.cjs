@@ -177,7 +177,7 @@ load("gold=20;openBag();expandRage();assert.equal(rageMax,3);mode='loot';offers=
 console.log("21 talents, victory bonus, ascension, save and loot-screen upgrade OK")
 
 store.clear()
-load("hud();assert($('chargeHalo').hidden);rage=3;hud();assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Halte B · bis +135 %');strike(4);assert($('chargeHalo').hidden);tick(1700);assert.equal(rage,0);assert($('chargeHalo').hidden)")
+load("hud();assert($('chargeHalo').hidden);rage=3;hud();assert(!$('chargeHalo').hidden);assert.equal($('chargeLabel').textContent,'Wutschlag +135 %');strike(4);assert($('chargeHalo').hidden);tick(1700);assert.equal(rage,0);assert($('chargeHalo').hidden)")
 load("const nodes=slots.map((_,i)=>({dataset:{gear:String(i)},classList:{toggle(k,v){this[k]=v}}}));document.getElementById('panel').querySelectorAll=()=>nodes;for(let i=0;i<8;i++){highlightGear(i);assert(nodes[i].classList.spotlight);assert.equal(nodes.filter(n=>n.classList.mutedSlot).length,7)}highlightGear(-1);assert(!nodes.some(n=>n.classList.spotlight||n.classList.mutedSlot))")
 delete els.panel.querySelectorAll
 console.log("Hero charge indicator, equipment glow OK")
