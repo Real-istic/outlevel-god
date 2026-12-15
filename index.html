@@ -52,7 +52,7 @@ function preloadArt(src){
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
 [hidden]{display:none!important}
 #panel.crypt{background:#040312;backdrop-filter:none;place-items:stretch}
-#panel.crypt .dialog{position:absolute;inset:0;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:url(crypt.png) center/cover;animation:fadeIn .35s ease-out}
+#panel.crypt .dialog{outline:0;position:absolute;inset:0;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:url(crypt.png) center/cover;animation:fadeIn .35s ease-out}
 @keyframes fadeIn{from{opacity:0}}
 .cryptView{position:absolute;inset:0}
 .cryptView .chead{position:absolute;top:2.2%;left:0;right:0;text-align:center;text-shadow:0 .2cqw .8cqw #000}
@@ -947,7 +947,7 @@ function combatTip(){
  if(plan==='block')return 'Block · Halber Schaden, solange die Deckung hält.'
  if(canCounter()&&opened('parry'))return 'Ein Schwert · '+key(2)+' wehrt den Schlag ab und gibt '+(hasTalent(6)?3:2)+' Wut.'
  if(counterCD)return 'Konter in '+counterCD+(counterCD===1?' Aktion':' Aktionen')+' · Deckungsbruch stoppt den Gegenschlag.'
- return opened('boost')?keyOf(4)+' setzt deine ganze Wut ein. Faustschlag und Konter laden sie auf.':key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
+ return opened('boost')?keyOf(4)+' setzt deine Wut ein, höchstens 5. Faustschlag und Konter laden sie auf.':key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
 }
 function inspectAction(){
  const hint=$('hint'),ghost=$('forecast')
@@ -1174,7 +1174,7 @@ function showLoot(){
  persist()
 }
 const events=[
- ['Blutaltar','Auf dem Altar liegt ein Messer. Das Blut daran ist noch nicht trocken.',[['20 LP opfern · +1 Wutplatz',()=>hp>20&&rageMax<6,()=>{hp-=20;rageMax++}],['Weitergehen',()=>true,()=>{}]]],
+ ['Blutaltar','Auf dem Altar liegt ein Messer. Das Blut daran ist noch nicht trocken.',[['20 LP opfern · +1 Wutplatz',()=>hp>20&&rageMax<6&&opened('boost'),()=>{hp-=20;rageMax++}],['Weitergehen',()=>true,()=>{}]]],
  ['Mönch in Ketten','Ein Mönch hängt in Ketten an der Wand und bittet um Wasser.',[['Befreien · er heilt dich um 30 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+30)}],['Seine Börse nehmen · +25 Gold',()=>true,()=>{gold+=25}]]],
  ['Offene Gruft','Aus einer Gruft steigt kalte Luft. Unten glänzt Metall.',[['Hinabsteigen · −20 LP, +2 Stärke',()=>hp>20,()=>{hp-=20;stats[0]+=2}],['Weitergehen',()=>true,()=>{}]]],
  ['Brunnen der Novizen','Das Wasser ist klar, auf dem Grund liegen Münzen.',[['Trinken · +35 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+35)}],['Münzen herausfischen · +15 Gold',()=>true,()=>{gold+=15}]]],
@@ -1494,7 +1494,7 @@ function cutMap(actor,W,H){
  if(inside(a.sash,x,y)){vertical[p]=1-smooth((y-(boot-KNEE*2))/(KNEE*2));continue}
  const bend=smooth((y-(knee-KNEE))/(KNEE*2))
  vertical[p]=1-bend
- lateral[p]=leg.dx*Math.max(0,1-Math.abs(y-knee)/(KNEE*1.5))
+ lateral[p]=leg.dx*Math.max(0,1-Math.abs(y-knee)/KNEE)
  }}
  const map={vertical,lateral,jaw};cutMaps.set(actor,map);return map
 }
@@ -1774,10 +1774,9 @@ function hit(id){
  peak=Math.max(peak,n)
  if(matches){guard=Math.max(0,guard-(guardLoss(id)))}
  const shattered=matches&&guard===0
- if(shattered&&hasTalent(17)){rage=Math.min(rageMax,rage+1);rageFeedback('+1 Wut · Wucht')}
  counterCD=parry?(hasTalent(16)?1:2):Math.max(0,counterCD-1);hits++;turn++;if(turn>=3)fresh.clear();eh=Math.max(0,eh-n)
  const oldRage=rage
- rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
+ rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(shattered&&hasTalent(17))rage=Math.min(rageMax,rage+1);shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
  if(rage>oldRage){rageFeedback('+'+(rage-oldRage)+' Wut');pulse('rage')}
  if(special&&skill===2)hp=Math.min(maxhp(),hp+round(n*.30))
  if(eh&&plan==='heal'&&!shattered){
@@ -1843,7 +1842,7 @@ function crossroad(){
  if(w<2||w>=10){next();return}
  if(w===9){road.doors=['rest']}
  else{
-  const pool=['elite','rest','event','shop'].filter(k=>!(k==='rest'&&(road.last==='rest'||w===8))&&!(k==='event'&&road.used.length>=events.length))
+  const pool=['elite','rest','event','shop'].filter(k=>!(k==='shop'&&!opened('boost'))&&!(k==='rest'&&(road.last==='rest'||w===8))&&!(k==='event'&&road.used.length>=events.length))
   for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
   road.doors=['fight',...pool.slice(0,2)]
   const f=rand(3);[road.doors[0],road.doors[f]]=[road.doors[f],road.doors[0]]
