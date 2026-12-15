@@ -1354,7 +1354,7 @@ function ascend(){
 }
 const saveKey='outlevel-god-run-1'
 let checkpoint=null
-function stateData(){return [mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,statPick,wonRun,stash,renown,audio,potionWave,rageMax,stake,learned,marks,shout,cycle]}
+function stateData(){return [mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,mode==='level'&&choice!==-2?statPick+4:statPick,wonRun,stash,renown,audio,potionWave,rageMax,stake,learned,marks,shout,cycle]}
 function markWave(){
  checkpoint=JSON.stringify(stateData());checkRoad=JSON.stringify(road)
 }
@@ -1383,7 +1383,8 @@ function restore(snapshot){
  const data=snapshot||JSON.parse(localStorage.getItem(saveKey)??(localStorage.getItem(saveKey+'-legacy')===null?(localStorage.getItem('nachtkloster-xxx-run-1')??localStorage.getItem('nachtkloster-xxix-run-1')??localStorage.getItem('nachtkloster-xix-run-1')):null))
  if(!Array.isArray(data)||![37,38,40,43,44,45].includes(data.length))return
  ;[mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,statPick,wonRun,stash,renown,audio,potionWave=0,rageMax=3,stake=1,learned=0,marks=0,shout=false,cycle=0]=data
- statPick=Math.min(3,Math.max(0,statPick|0))
+ // Slot 32: stat pick 0-3, +4 once this level-up's +5 is taken. Older saves in a level-up get the stat screen.
+ { const raw=Math.max(0,statPick|0);statPick=raw%4;if(mode==='level'&&choice===-1&&raw<4)choice=-2 }
  if(!snapshot)checkpoint=typeof data[44]==='string'?data[44]:null
  treeTab=choice>=0?treeOf(choice):Math.max(skill,0)
  gear=slots.map((_,i)=>gear[i]||null);kind=sequence[w-1];ring=bonus(0);volume()
