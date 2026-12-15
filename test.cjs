@@ -259,5 +259,8 @@ assert(!opened('parry')&&!opened('boost')&&!opened('cry')&&!opened('forge'))
 w=2;prepare();assert(opened('parry')&&fresh.has('parry')&&!opened('boost'),'wave 2 opens Konter with an intro')
 assert.equal(seenWave,2);w=1;assert(opened('parry'),'reaching a wave once keeps it open')
 w=5;prepare();assert(opened('forge')&&opened('cry')&&opened('boost'))
+seenWave=0;w=1;prepare();rage=3;const before=[inputs,stake,marks,mode];for(const c of ['KeyB','KeyR','KeyT','KeyG'])press(c);assert.deepEqual([inputs,stake,marks,mode],before,'B R T G do nothing in wave 1')
+for(let k=0;k<300;k++){const g=roll(k%8,-1);assert(g.effect!==2,'no rage gear before the Wutschlag opens')}
+w=2;prepare();const seen=new Set();for(let k=0;k<300;k++)seen.add(roll(k%8,-1).effect);assert(seen.has(2)&&seen.has(4),'loot after wave 2 may roll them again')
 `)
 console.log("Onboarding: one system per wave, intro, kept after reaching OK")

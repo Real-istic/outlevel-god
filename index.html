@@ -223,6 +223,8 @@ footer .tools kbd,.dialog kbd{font:bold 1cqw Consolas;color:#ffda90;border:1px s
 .manage b{margin-left:auto;color:#ffd69e}
 .manage .ico{width:2.6cqw}
 #actions .action.pressed .state{color:#ffdc86}
+#actions .action.fresh{border-color:#ffcf6a;box-shadow:0 0 .9cqw #ffb54a88,inset 0 0 .8cqw #ffb54a44}#actions .action.fresh .face,#actions .action.fresh .label,#actions .action.fresh:disabled:not(.pressed) .face,#actions .action.fresh:disabled:not(.pressed) .label{opacity:1;filter:none}#actions .action.fresh .state{color:#1b0f08;background:#ffcf6a;padding:0 .4cqw;border-radius:.2cqw;font-weight:700}
+#cry.fresh,#forge.fresh{box-shadow:0 0 .9cqw #ffb54a,inset 0 0 0 1px #ffcf6a}
 #actions .action.queued,#actions .action.queued:disabled,#actions .action.available.queued:not(.pressed):not(:hover),#actions .action.available.queued:not(.pressed):disabled{opacity:1;border-color:#ffbc67;background:linear-gradient(#3a2730,#1a1320);box-shadow:inset 0 0 .9cqw #ff9a3a55,0 0 .7cqw #ffb24a66;animation:queuedBeat .5s ease-in-out infinite alternate}
 #actions .action.queued .face,#actions .action.queued .label,#actions .action.queued:disabled:not(.pressed) .face,#actions .action.queued:disabled:not(.pressed) .label{opacity:1;filter:none}#actions .action.queued .label{color:#fff0d6}#actions .action.queued .sub{color:#ffd9a0}#actions .action.queued .state{color:#ffe7a8}
 @keyframes queuedBeat{to{box-shadow:inset 0 0 1.1cqw #ff9a3a77,0 0 1.1cqw #ffb24a99}}@media(prefers-reduced-motion:reduce){#actions .action.queued{animation:none}}
@@ -824,11 +826,12 @@ const UNLOCK={parry:2,boost:3,cry:4,forge:5}
 let seenWave=0,fresh=new Set()
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
 const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
-const intros={parry:'Neu: [Q] Konter · Zeigt er ein Schwert, wehrst du den Schlag ab und bekommst 2 Wut.',
- boost:'Neu: [B] Wutschlag · Gibt deine Wut aus. [R] lädt mehr Wut hinein.',
+const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Zeigt er ein Schwert, wehrst du den Schlag ab und bekommst 2 Wut.'},
+ get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Gibt deine Wut aus. [R] lädt mehr Wut hinein.'},
  cry:'Neu: [T] Kriegsruf · Konter und Deckungsbrüche laden ihn. Voll stärkt er deinen nächsten Angriff.',
  forge:'Neu: [G] Schmiede · Verbessere deine angelegte Ausrüstung mit Gold.'}
 function meetWave(){
+ fresh.clear()
  if(cycle===0&&seenWave<w)for(const k in UNLOCK)if(UNLOCK[k]===w)fresh.add(k)
  if(w>seenWave){seenWave=w;try{localStorage.setItem(saveKey+'-seen',String(seenWave))}catch{}}
 }
@@ -846,6 +849,8 @@ function stat(g){return ['+'+g.value+' Schaden','+'+g.value+' % Kritchance','+'+
 function itemName(g){return slots[g.slot]+' '+affixes[g.effect]+(g.rank?' +'+g.rank:'')}
 function roll(slot,exclude){
  let effect=rand(6);if(effect===exclude)effect=(effect+1+rand(5))%6
+ const soon=k=>cycle>0||w+1>=UNLOCK[k]||seenWave>=UNLOCK[k]
+ for(let n=0;n<6&&(effect===exclude||effect===2&&!soon('boost')||effect===4&&!soon('parry'));n++)effect=(effect+1)%6
  let r=rand(100)+Math.min(15,stats[3]),tier=r>=96?2:r>=68?1:0
  let q=2+tier*2+Math.floor(w/3)+rand(2)
  return {slot,effect,tier,value:Math.round(q*[.75,1.75,3,4,1.35,.7][effect])}
@@ -980,9 +985,9 @@ function combatTip(){
  for(const k of fresh)if(intros[k])return intros[k]
  if(plan==='block'&&guard<=guardLoss(3)&&!shoulderCD)return key(3)+' bricht den Block. Nächster Treffer ×2.'
  if(plan==='block')return 'Block · Halber Schaden, solange die Deckung hält.'
- if(canCounter())return 'Ein Schwert · '+key(2)+' wehrt den Schlag ab und gibt '+(hasTalent(6)?3:2)+' Wut.'
+ if(canCounter()&&opened('parry'))return 'Ein Schwert · '+key(2)+' wehrt den Schlag ab und gibt '+(hasTalent(6)?3:2)+' Wut.'
  if(counterCD)return 'Konter in '+counterCD+(counterCD===1?' Aktion':' Aktionen')+' · Deckungsbruch stoppt den Gegenschlag.'
- return 'R lädt nur den Wutschlag auf. Mit '+keyOf(4)+' schlägst du zu.'
+ return opened('boost')?'R lädt nur den Wutschlag auf. Mit '+keyOf(4)+' schlägst du zu.':key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
 }
 function inspectAction(){
  const hint=$('hint'),ghost=$('forecast')
@@ -1053,7 +1058,7 @@ function library(){
  return '<div class="bookGrid"><div class="index">'+categories+'<div class="filters">'+filters+'</div><div class="entries">'+rows+'</div></div>'+details+'</div>'
 }
 function bindingsPage(){
- const rows=draft.map((i,n)=>'<button data-book="key'+n+'" aria-pressed="'+(pick===n)+'" class="bind '+(pick===n?'chosen':'')+'" onclick="chooseSlot('+n+')"><kbd>'+slotsKeys[n]+'</kbd>'+glyph(moveIcon(i,pending))+'<b>'+moveName(i,pending)+'</b><small>'+(pick===n?'Ausgewählt':pick>=0?'Hier tauschen':order[n]!==i?'Getauscht':i===1?'Technik':'')+'</small></button>').join('')
+ const rows=draft.map((i,n)=>'<button data-book="key'+n+'" aria-pressed="'+(pick===n)+'" class="bind '+(pick===n?'chosen':'')+'" onclick="chooseSlot('+n+')"><kbd>'+slotsKeys[n]+'</kbd>'+glyph(moveIcon(i,pending))+'<b>'+moveName(i,pending)+'</b><small>'+(!actionOpen(i)?'Ab Welle '+(i===2?UNLOCK.parry:UNLOCK.boost):pick===n?'Ausgewählt':pick>=0?'Hier tauschen':order[n]!==i?'Getauscht':i===1?'Technik':'')+'</small></button>').join('')
  return '<div class="keypage"><h3>'+(pick<0?'Welche Plätze möchtest du tauschen?':'Wohin soll '+moveName(draft[pick],pending)+'?')+'</h3><div class="bindings">'+rows+'</div><div class="guide">Zwei Plätze anklicken oder die jeweiligen Tasten drücken. Die Leertaste bleibt beim Faustschlag.</div><button class="minor" data-book="reset" onclick="draft=standard.slice();pick=-1;drawEditor()">Standardbelegung</button></div>'
 }
 function drawEditor(){
@@ -1106,6 +1111,7 @@ function hud(){
  $('coins').innerHTML=glyph(10)
  $('bag').innerHTML=glyph(8)+' Inventar <kbd>I</kbd>'
  $('parry').hidden=!opened('parry');$('boost').hidden=$('wager').hidden=!opened('boost');$('cryDock').hidden=!opened('cry');$('forge').hidden=!opened('forge')
+ $('cry').classList.toggle('fresh',fresh.has('cry'));$('forge').classList.toggle('fresh',fresh.has('forge'))
  $('forge').disabled=!unlocked();$('bag').disabled=!unlocked();$('help').disabled=!unlocked()
  $('heal').innerHTML=glyph(9)+(potionWave===w?' Verbraucht':' Trank · 15 G')+' <kbd>H</kbd>'
  $('heal').title='Heilt '+(hasTalent(19)?42:30)+' LP. Ein Trank pro Welle.';$('heal').disabled=!unlocked()||potionWave===w||gold<15||hp>=maxhp()
@@ -2237,6 +2243,7 @@ onkeydown=e=>{
  if(e.repeat||held.has(e.code)||e.altKey||e.ctrlKey)return
  held.add(e.code);if(e.code==='Space')spaceAt=clock
  const i=e.code==='Space'?0:order[standard.indexOf(keys[e.code])]
+ if(!actionOpen(i))return
  if(unlocked()&&reason(i)){showNote(moveName(i)+' · '+reason(i));pulse(actionIDs[i]);return}
  request(i)
 }
