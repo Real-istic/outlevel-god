@@ -363,6 +363,28 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 }
 
 #panel .dialog:has(.legend){width:69cqw;padding:1.55cqw 2.2cqw;gap:.88cqw}
+
+#actions #boost.available .state{color:#ffcd81;font-weight:bold}
+#actions #boost.available:not(.pressed){border-color:#ffa54c;box-shadow:inset 0 2px #ffc785,0 0 .62cqw #ff740c4d}
+#panel .dialog:has(.slots){width:76cqw;gap:.88cqw;padding:1.55cqw 2cqw}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:.38cqw}
+.pocket{display:grid;justify-items:center;gap:.15cqw;background:#12101c;border:1px solid #494158;padding:.38cqw 0;font:1cqw "Segoe UI"}
+.pocket .ico,.pocket .gearicon{width:3.1cqw;height:3.1cqw}
+.pocket.empty .ico,.pocket.empty .gearicon{filter:saturate(.6);opacity:.73}
+.pocket span,.prior{color:#92e2cd}
+.pocket.filled span,.prior.swap{color:#ffb581}
+.pocket.target{border-color:#7fe3c7;background:#16292c}
+.pocket.target.filled{border-color:#ffac6c;background:#32202a}
+.dialog:has(.slots) .tile.item{padding:.75cqw;gap:.4cqw}
+.dialog:has(.slots) .item .gearicon,.dialog:has(.slots) .item .ico{width:4.7cqw;height:4.7cqw}
+.prior{background:#0b0b16a3;font:1.08cqw/1.45 "Segoe UI";padding:.44cqw;width:100%}
+.reserve{gap:.42cqw}
+#boostTitle,#actions #boost.available .label{color:#ffc270}
+.pocket.empty{border-style:dashed;border-color:#3a3346;background:#0b0a12}
+.pocket.empty .ico,.pocket.empty .gearicon{filter:grayscale(1) brightness(.55);opacity:.38}
+.pocket.empty span{color:#8a8296}
+.pocket.filled{background:linear-gradient(#2a1d24,#140f18);box-shadow:inset 0 0 0 1px #ffcf8a33,0 0 .7cqw #ffad5a33}
+.pocket.filled span{color:#ffcf8a;font-weight:600}
 #panel .dialog:has(.legend) .col{gap:.52cqw}
 #panel .dialog:has(.legend) p{line-height:1.31}
 #expand.afford:disabled{background:linear-gradient(#ac7538,#76421a);color:#fff3ce}
@@ -662,11 +684,14 @@ function lit(sheet,sx,sy,sw,sh,x,feet,width,height,filter='none',actor=-1){
  if(bias)haze(mid-dir*18,ground,30,1.65,'#030316',bias*.6)
  const flash=act?.hit&&act.age-act.delay<108
  const rim=mid<187?lamp(26):lamp(358)
- c.save();c.filter=filter;c.shadowColor=flash?'#ffbf8fbd':w>=7?'#ff56339a':'#5ddcffa1';c.shadowBlur=3+rim;c.shadowOffsetX=mid<187?1.8:-1.8
+ // From stake 3 the hero's own silhouette glows in rage colours behind the sprite (canvas shadow), pulsing on the charge heartbeat.
+ const aura=mid<187&&!flash?rageAura():0,auraBeat=aura?(1-(clock%(1-aura*.12))/(1-aura*.12))**3:0
+ c.save();c.filter=filter;c.shadowColor=flash?'#ffbf8fbd':aura>=3?['#ff5a14d0','#ff3c10e0','#ff2a0af0'][aura-3]:w>=7?'#ff56339a':'#5ddcffa1';c.shadowBlur=aura>=3?3+aura*2.4+auraBeat*3:3+rim;c.shadowOffsetX=aura>=3?0:mid<187?1.8:-1.8
  c.drawImage(tex,x,feet-height,width,height);c.restore()
  c.save();c.globalAlpha*=rim*.32;c.shadowColor='#ff882b99';c.shadowBlur=3.5;c.shadowOffsetX=(mid<187?-1:1)*rim*2.7
  c.drawImage(tex,x,feet-height,width,height);c.restore()
 }
+function rageAura(){return active()&&!act&&opened('boost')&&rage?rageSpend():0}
 function sprite(sheet,sx,sy,sw,sh,x,feet,filter='none'){lit(sheet,sx,sy,sw,sh,x,feet,sw*.125,sh*.125,filter)}
 
 
@@ -2069,31 +2094,54 @@ function render(){
  let x=219+Math.cos(q.a)*(11+q.v*t),y=117+Math.sin(q.a)*(11+q.v*t)+35*t*t
  c.save();c.translate(x,y);c.rotate(q.a+t*7);c.fillStyle='#98ffff';c.beginPath();c.moveTo(0,-q.size);c.lineTo(1,1);c.lineTo(-2,2);c.fill();c.restore()
  }c.restore()}
- if(active()&&!act&&rageSpend()>1){
+ if(active()&&!act&&opened('boost')&&rageSpend()>=1){
+ // Rage charge in five layers; each stake adds one, all pulse on one heartbeat that quickens per level.
+ // 1 embers at the fists, 2 floor glow, 3 body aura and shoulder sparks, 4 flame tongues and red edges,
+ // 5 white-hot fists, a flame pillar and a screen pulse. The stake-up flash below scales with the level.
  const lvl=rageSpend(),t=clamp((clock-chargeTime)/.54),burst=sin(t*3.14159)
+ const period=1-lvl*.12,ph=(clock%period)/period,beat=(1-ph)**3
+ const hot=['#ff9a3a','#ff7a1e','#ff5a14','#ff3c10','#ff2a0a'][lvl-1],core=lvl>=5?'#fff2c0':lvl>=3?'#ffb04a':'#ffcf7a'
  c.save();c.globalCompositeOperation='lighter'
- haze(155,160,29+burst*11,5,'#ff5410',.18*lvl+.3*burst)
- for(const [x,y] of [[148,118],[169,111]]){
- glow(x,y,6+lvl*2+sin(clock*6)+burst*4,lvl>=3?'#ff602da8':'#ff751877')
- for(let j=0;j<lvl*4;j++){
- const u=(clock*1.17+j*.179)%1
- c.globalAlpha=(1-u)*.94
- rect(round(x+sin(j*3.3+u*4)*(3+lvl)),round(y-(8+lvl*3)*u),.65,1.3,j%2?'#ff5920':'#ffda82')
- }
- c.globalAlpha=1
+ if(lvl>=2)haze(155,161,22+lvl*5+beat*4,4+lvl,hot,.16*lvl+.22*beat)
+ if(lvl>=3){
+  for(let j=0;j<lvl*5;j++){
+   const u=(clock*.8+j*.137)%1,x=142+((j*37)%30),y=104-u*(18+lvl*4)
+   c.globalAlpha=(1-u)*.9;rect(round(x+sin(u*6+j)*2),round(y),1,1.4,j%3?hot:'#ffe08a')
+  }
+  c.globalAlpha=1
  }
  if(lvl>=4){
- haze(155,158,28,8,'#ff4012',.52)
- for(let j=0;j<(lvl===5?28:14);j++){
- const q=(clock*.97+j*.618)%1,x=154+cos(j*3.35)*(20+q*7),y=158-q*(24+13*sin(j*9))
- c.globalAlpha=(1-q)*.94
- line(x,y,x+sin(7*q+j)*1.6,y-2.6,j%3?'#ff6023':'#ffce44')
+  for(let j=0;j<(lvl===5?40:24);j++){
+   const u=(clock*(1.1+lvl*.12)+j*.381)%1,side=j%2?-1:1,x=156+side*(13+((j*13)%7))+sin(u*9+j)*2,y=163-u*(48+lvl*8)
+   c.globalAlpha=(1-u)**1.4*.85
+   rect(round(x),round(y),1.2,2.6-u*1.6,u<.35?'#ffe39a':hot)
+  }
+  c.globalAlpha=1
+  const v=c.createRadialGradient(193,109,90,193,109,230);v.addColorStop(0,'#ff200000');v.addColorStop(1,'#ff2a0a'+Math.round((.14+.08*(lvl-4)+.12*beat)*255).toString(16).padStart(2,'0'))
+  c.fillStyle=v;c.fillRect(-2,-1,390,220)
  }
- c.globalAlpha=1
+ if(lvl>=5){
+  haze(156,96,12+beat*4,66,'#ff6a1a',.10+.08*beat)
+  for(let j=0;j<18;j++){
+   const u=(clock*.6+j/18)%1,a=j*.349+clock*2.4,r=24*(1-u)+6
+   c.globalAlpha=(1-u)*.95;rect(round(156+cos(a)*r),round(130-u*70+sin(a)*r*.35),1.2,1.2,j%2?'#fff2c0':'#ffb347')
+  }
+  c.globalAlpha=1
+  c.fillStyle='#ff3a10'+Math.round(beat*.10*255).toString(16).padStart(2,'0');c.fillRect(-2,-1,390,220)
+ }
+ for(const [x,y] of [[148,118],[169,111]]){
+  glow(x,y,4+lvl*1.5+beat*(1+lvl*.4)+burst*4,hot+(lvl>=3?'b0':'90'))
+  if(lvl>=3)glow(x,y,2+lvl*.9+beat*1.5,core+'e0')
+  for(let j=0;j<2+lvl*4;j++){
+   const u=(clock*(1+lvl*.15)+j*.179)%1
+   c.globalAlpha=(1-u)*.94
+   rect(round(x+sin(j*3.3+u*4)*(2+lvl)),round(y-(6+lvl*4)*u),.7,1.3+lvl*.15,j%2?hot:core)
+  }
+  c.globalAlpha=1
  }
  if(t<1){
- for(let j=0;j<28;j++){
- const a=j*2.4+t*.6,r=5+(26+sin(j*41)*14)*(1-t)**2+(j%4)*1.5,len=4+cos(j*18)*3
+ for(let j=0;j<12+lvl*6;j++){
+ const a=j*2.4+t*.6,r=5+(18+lvl*4+sin(j*41)*14)*(1-t)**2+(j%4)*1.5,len=3+lvl+cos(j*18)*3
  c.globalAlpha=burst*.94
  const x=j%2?148:169,y=j%2?118:111
  line(x+cos(a)*r,y+sin(a)*r,x+cos(a+.12)*(r+len),y+sin(a+.12)*(r+len),j%3?'#ff8521':'#ffe6a9')
@@ -2161,6 +2209,12 @@ onkeydown=e=>{
  }
  if(!$('panel').hidden&&e.code==='Space'){if(e.repeat)e.preventDefault();return}
  
+ // Escape leaves any menu that has a way back: forge to loot, otherwise its Zurück/Schließen button.
+ if(e.code==='Escape'&&!e.repeat&&!$('panel').hidden&&!['bag','help'].includes(mode)){
+ if(mode==='forge'){e.preventDefault();backToLoot();return}
+ const back=[...$('panel').querySelectorAll('button:not(:disabled)')].find(b=>/^(Zurück|Schließen|Abbrechen|Fertig)/.test(b.textContent.trim()))
+ if(back){e.preventDefault();back.click();return}
+ }
  if((e.code==='KeyI'||e.code==='Escape'&&['bag','help'].includes(mode))&&!e.repeat){openBag();return}
  if((e.code==='Enter'||e.code==='Space')&&e.repeat){e.preventDefault();return}
  if(!(e.code in keys)||!$('panel').hidden||mode==='level'||mode==='end')return
