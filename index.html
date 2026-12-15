@@ -333,6 +333,13 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 #panel .dialog:has(.capacity){gap:.58cqw;padding:1.48cqw 2cqw}
 #rage{white-space:nowrap}
 #panel .dialog:has(.forest){width:86cqw;gap:1cqw;padding:1.55cqw 2cqw}
+.boons{display:grid;grid-template-columns:repeat(4,1fr);gap:.8cqw}
+.boons button{display:grid;gap:.2cqw;text-align:left;padding:.5cqw .8cqw;background:#13111d;border:1px solid #5b5063;color:#ccc0cb}
+.boons b{font:bold 1.36cqw Georgia;color:#ffcf8a}
+.boons span{font-size:1.06cqw}
+.boons em{font-style:normal;color:#9fe8b0;font-weight:600}
+.boons button[aria-checked=true]{border-color:#ffb160;background:linear-gradient(90deg,#3a2414,#1a1424);box-shadow:inset 0 -2px #ffb160}
+.boons button:hover{filter:brightness(1.18)}
 .forest{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
 .tree{padding:.8cqw;border:1px solid #554452;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--hue) 16%,transparent),transparent 80%),#0f0d19}
 .tree h3{color:var(--hue);font:bold 1.6cqw Georgia;margin-bottom:.65cqw}
@@ -1285,10 +1292,20 @@ function viewTrees(){
  if(mode!=='bag')return
  panel(heading('Barbar · Stufe '+lv,'Talentbäume')+forest(true)+'<button class="primary" onclick="openBag();openBag()">Zum Inventar</button>')
 }
+// Level-up stat choice: one click puts all five points into one value; the last pick stays preselected.
+const statNames=['Stärke','Geschick','Vitalität','Glück']
+let statPick=0
+function statLine(i,add=0){
+ const s=stats.map((v,k)=>v+(k===i?add:0))
+ return ['Schaden '+(s[0]+4+ring)+'–'+(s[0]+9+ring),'Abwehr '+(Math.floor(s[1]/2)+bonus(5)),'Max. LP '+(36+8*s[2]+(hasTalent(7)?24:0)),'Krit '+Math.min(70,12+2*s[3]+bonus(1)+(hasTalent(3)?10:0))+' %'][i]
+}
+function boons(){
+ return '<div class="boons" role="radiogroup" aria-label="Wert steigern">'+statNames.map((t,i)=>'<button role="radio" aria-checked="'+(statPick===i)+'" onclick="statPick='+i+';level()"><b>'+t+' +5</b><span>'+statLine(i)+' → <em>'+statLine(i,5).replace(/^[^0-9]*/,'')+'</em></span></button>').join('')+'</div>'
+}
 function level(){
  persist()
  const ok=canLearn(choice)
- panel(heading('Stufe '+lv+' · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?titles[choice]+' ersetzt '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' beginnt bei Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
+ panel(heading('Stufe '+lv+' · +5 auf einen Wert · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+boons()+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?titles[choice]+' ersetzt '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' beginnt bei Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
 }
 function finish(won,restoring=false){
  mode='end';wonRun=won;act=null
@@ -1937,15 +1954,16 @@ function waveCard(){
 function accept(){
  if(mode!=='level'||!canLearn(choice))return
  const tree=treeOf(choice)
- stats=stats.map((s,i)=>s+[2,1,1,1][i])
+ stats[statPick]+=5
  if(choice<3)skill=choice
  else learned|=1<<choice
  tal[tree]++
  if(w===10)w=0
  hp=maxhp();$('panel').hidden=true
  sound('Aufstieg',1.25,.34);crossroad()
- if(w===6){showNote(talents[choice][0]+' gelernt · Rückkehrpunkt Welle 6 gespeichert');return}
- showNote(choice<3?titles[skill]+' ausgerüstet · Taste '+keyOf(1):talents[choice][0]+' aktiv · '+talents[choice][2])
+ const boon=statNames[statPick]+' +5 · '
+ if(w===6){showNote(boon+talents[choice][0]+' gelernt · Rückkehrpunkt Welle 6 gespeichert');return}
+ showNote(boon+(choice<3?titles[skill]+' ausgerüstet · Taste '+keyOf(1):talents[choice][0]+' aktiv · '+talents[choice][2]))
 }
 // Split elapsed time at each gameplay event. Never discard leftover time at hitstop.
 function tick(dt){
