@@ -224,7 +224,7 @@ footer .tools kbd,.dialog kbd{font:bold 1cqw Consolas;color:#ffda90;border:1px s
 .manage .ico{width:2.6cqw}
 #actions .action.pressed .state{color:#ffdc86}
 #actions .action.fresh{border-color:#ffcf6a;box-shadow:0 0 .9cqw #ffb54a88,inset 0 0 .8cqw #ffb54a44}#actions .action.fresh .face,#actions .action.fresh .label,#actions .action.fresh:disabled:not(.pressed) .face,#actions .action.fresh:disabled:not(.pressed) .label{opacity:1;filter:none}#actions .action.fresh .state{color:#1b0f08;background:#ffcf6a;padding:0 .4cqw;border-radius:.2cqw;font-weight:700}
-#cry.fresh,#forge.fresh{box-shadow:0 0 .9cqw #ffb54a,inset 0 0 0 1px #ffcf6a}
+#forge.fresh{box-shadow:0 0 .9cqw #ffb54a,inset 0 0 0 1px #ffcf6a}
 #actions .action.queued,#actions .action.queued:disabled,#actions .action.available.queued:not(.pressed):not(:hover),#actions .action.available.queued:not(.pressed):disabled{opacity:1;border-color:#ffbc67;background:linear-gradient(#3a2730,#1a1320);box-shadow:inset 0 0 .9cqw #ff9a3a55,0 0 .7cqw #ffb24a66;animation:queuedBeat .5s ease-in-out infinite alternate}
 #actions .action.queued .face,#actions .action.queued .label,#actions .action.queued:disabled:not(.pressed) .face,#actions .action.queued:disabled:not(.pressed) .label{opacity:1;filter:none}#actions .action.queued .label{color:#fff0d6}#actions .action.queued .sub{color:#ffd9a0}#actions .action.queued .state{color:#ffe7a8}
 @keyframes queuedBeat{to{box-shadow:inset 0 0 1.1cqw #ff9a3a77,0 0 1.1cqw #ffb24a99}}@media(prefers-reduced-motion:reduce){#actions .action.queued{animation:none}}
@@ -343,43 +343,8 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 .leaves .ico{width:3.1cqw}
 .fork{height:1.8cqw;width:52%;margin:auto;position:relative;background:linear-gradient(var(--hue),var(--hue)) center top/1px 50% no-repeat}
 .fork:after{content:"";position:absolute;inset:50% 0 0;border:1px solid var(--hue);border-bottom:0}
- .cryDock{position:relative;display:grid;grid-template-columns:1fr 2.45cqw;margin-top:.18cqw;background:linear-gradient(100deg,#080e1cf2,#0e1b2ce8);border-top:1px solid #618589;border-left:.18cqw solid #68c9b9;box-shadow:0 .24cqw .65cqw #06041966}
-#cry{display:flex;align-items:center;gap:.45cqw;color:#e3fcf8;text-align:left;padding:.38cqw .61cqw}
-#cry b{font:bold 1.21cqw Georgia;margin-right:auto}
-#cry em{font:600 .94cqw "Segoe UI";margin:0 .15cqw 0 .45cqw;color:#b1ccdc}
-#cry i{width:.81cqw;height:.81cqw;border:1px solid #8da7b7;transform:rotate(45deg);background:#070c1b}
-#cry .lit{background:#65ffe4;border-color:#d6fff5;box-shadow:0 0 .65cqw #24ffde}
-#cry kbd,#cryHelp{font:bold 1.07cqw Consolas;text-align:center;border:1px solid #658180;color:#b8e3db;padding:.06cqw .38cqw}
-#cryHelp{margin:.28cqw .42cqw .28cqw 0;color:#ffdd91;border-color:#b6874e;background:#261c25}
-#cryHelp:hover,#cryHelp[aria-expanded=true]{background:#e8bc78;color:#1c1020}
-#cry:disabled{opacity:1;cursor:default}
-#cry:enabled{background:linear-gradient(#165551,#0c212d);border-color:#6bfce3;box-shadow:0 0 .8cqw #4effd644}
-#cry.armed{background:linear-gradient(#1b7572,#123840);outline:1px solid #aaffec}
-#cryHint{grid-column:1/-1;font:1cqw/1.36 "Segoe UI";color:#e2dae6;padding:.25cqw .6cqw .44cqw;text-align:left;border-top:1px solid #a7bcca26}
-#cryHint b{font-size:.94cqw;color:#ffd380;letter-spacing:.07em;margin-right:.55cqw}
-#cryDetails{position:absolute;top:100%;left:-.18cqw;width:80%;padding:.9cqw;background:#110e20fa;border:1px solid #c39b68;text-align:left;z-index:4;font:1.04cqw/1.48 "Segoe UI";box-shadow:0 .45cqw 1cqw #0009}
-#cryDetails b{color:#ffd380}
-#boostTitle,#actions #boost.available .label{color:#ffc270}
-#actions #boost.available .state{color:#ffcd81;font-weight:bold}
-#actions #boost.available:not(.pressed){border-color:#ffa54c;box-shadow:inset 0 2px #ffc785,0 0 .62cqw #ff740c4d}
-.wager{border-color:#ffa54c}
-#panel .dialog:has(.slots){width:76cqw;gap:.88cqw;padding:1.55cqw 2cqw}
-.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:.38cqw}
-.pocket{display:grid;justify-items:center;gap:.15cqw;background:#12101c;border:1px solid #494158;padding:.38cqw 0;font:1cqw "Segoe UI"}
-.pocket .ico,.pocket .gearicon{width:3.1cqw;height:3.1cqw}
-.pocket.empty .ico,.pocket.empty .gearicon{filter:saturate(.6);opacity:.73}
-.pocket span,.prior{color:#92e2cd}
-.pocket.filled span,.prior.swap{color:#ffb581}
-.pocket.target{border-color:#7fe3c7;background:#16292c}
-.pocket.target.filled{border-color:#ffac6c;background:#32202a}
-.dialog:has(.slots) .tile.item{padding:.75cqw;gap:.4cqw}
-.dialog:has(.slots) .item .gearicon,.dialog:has(.slots) .item .ico{width:4.7cqw;height:4.7cqw}
-.prior{background:#0b0b16a3;font:1.08cqw/1.45 "Segoe UI";padding:.44cqw;width:100%}
-.reserve{gap:.42cqw}
-#expand{position:absolute;top:8.6cqw;right:62.4cqw;width:12.45cqw;height:4.22cqw;display:grid;align-content:center;gap:.22cqw;font:1cqw "Segoe UI";padding:0;border:1px solid #91643c;color:#ffe1a4;background:linear-gradient(#2c2125,#171220)}
-#expand b{font:bold 1.22cqw Georgia}
-#expand:enabled:hover,#cry:enabled:hover{outline:1px solid #fff4bc;filter:brightness(1.22)}
-#expand:enabled:active,#cry:enabled:active{transform:translateY(.16cqw)}
+#expand:enabled:hover{outline:1px solid #fff4bc;filter:brightness(1.22)}
+#expand:enabled:active{transform:translateY(.16cqw)}
 #expand.afford:enabled,#capacity button:enabled{color:#2c1007;background:linear-gradient(#fff0ac,#ffba47 55%,#c77c23);border:1px solid #fff1bb;text-shadow:none;box-shadow:0 0 1.05cqw #ffb32da8,inset 0 -2px #a04b16;font-weight:bold}
 @media(prefers-reduced-motion:no-preference){
 #expand.afford:enabled,#capacity button:enabled{animation:bounty 1.2s ease-in-out infinite alternate}
@@ -500,8 +465,7 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 <main><canvas width="1152" height="648"></canvas><section>
 <header>
 <div class="side"><div class="portrait"><div class="hero"></div></div><div class="vitals"><div class="row"><h3>Barbar</h3><span id="exp"></span><span id="lv" class="tag"></span></div><div class="bar"><span class="trail" id="hpTrail"></span><i id="hp"></i></div><div class="row"><span class="num" id="health"></span><div class="flex reserve"><span class="flex" id="rage"></span></div></div>
-<div class="cryDock" id="cryDock"><button id="cry" onclick="warcry()" aria-describedby="cryHint"></button><button id="cryHelp" aria-label="Kriegsruf erklären" aria-expanded="false" aria-controls="cryDetails" onclick="toggleCryHelp()">?</button><div id="cryHint"></div>
-<div id="cryDetails" hidden></div></div></div></div>
+</div></div>
 <div class="place"><small id="wave" class="orn"></small><h1 id="area"></h1><div id="track"></div></div>
 <div id="enemy" class="side"><div class="vitals"><div class="row"><h3 id="name"></h3><span id="ehp" class="num"></span></div><div class="bar"><span class="trail" id="ehTrail"></span><i id="eh"></i><span id="forecast"></span></div><div class="row"><span class="flex" id="guard"></span><span class="weak" id="weak"></span></div><div id="trait" class="trait"></div></div><div class="portrait"><div id="foepic"></div></div></div>
 </header>
@@ -822,7 +786,7 @@ function bar(id,x){
 
 const LEGACY_CAP=6
 // Onboarding: one new system per wave on the first climb. Reaching a wave once unlocks it for good.
-const UNLOCK={parry:2,boost:3,cry:4,forge:5}
+const UNLOCK={parry:2,boost:3,forge:4}
 let seenWave=0,fresh=new Set()
 // Between waves the hero picks one of up to three doors (wave 2 onward); a rest is fixed before the Abt.
 const freshRoad=()=>({doors:[],elite:-1,last:'',used:[],event:-1,stun:false})
@@ -833,7 +797,6 @@ const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
 const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
 const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Drück ['+keyOf(2)+'], wenn der Gegner ein Schwert zeigt: Du wehrst ab und bekommst 2 Wut.'},
  get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Setzt Wut in Schaden um. Drück vorher [R], um mehr Wut einzusetzen.'},
- cry:'Neu: [T] Kriegsruf · Konter und Deckungsbrüche laden ihn. Ist die Leiste voll, drück [T]: Dein nächster Angriff trifft härter.',
  forge:'Neu: [G] Schmiede · Verbessere deine angelegte Ausrüstung mit Gold.'}
 function meetWave(){
  fresh.clear()
@@ -1116,8 +1079,8 @@ function hud(){
  actionBar()
  $('coins').innerHTML=glyph(10)
  $('bag').innerHTML=glyph(8)+' Inventar <kbd>I</kbd>'
- $('parry').hidden=!opened('parry');$('boost').hidden=$('wager').hidden=!opened('boost');$('cryDock').hidden=!opened('cry');$('forge').hidden=!opened('forge')
- $('cry').classList.toggle('fresh',fresh.has('cry'));$('forge').classList.toggle('fresh',fresh.has('forge'))
+ $('parry').hidden=!opened('parry');$('boost').hidden=$('wager').hidden=!opened('boost');$('forge').hidden=!opened('forge')
+ $('forge').classList.toggle('fresh',fresh.has('forge'))
  $('forge').disabled=!unlocked();$('bag').disabled=!unlocked();$('help').disabled=!unlocked()
  $('heal').innerHTML=glyph(9)+(potionWave===w?' Verbraucht':' Trank · 15 G')+' <kbd>H</kbd>'
  $('heal').title='Heilt '+(hasTalent(19)?42:30)+' LP. Ein Trank pro Welle.';$('heal').disabled=!unlocked()||potionWave===w||gold<15||hp>=maxhp()
@@ -1187,7 +1150,6 @@ $('help').onclick=()=>{
  [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
  opened('boost')&&[7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Vorrat unten beim Wutschlag kaufen.'],
  [2,keyOf(1)+' · Technik','Kostet immer 3 Wut. Jedes Talent im Baum stärkt die Technik.'],
- opened('cry')&&[5,'T · Kriegsruf','Sammle 3 Ladungen durch Konter und Deckungsbrüche. T verstärkt den nächsten Angriff außer Konter. Erneut drücken zum Abwählen.']
  ].filter(Boolean).map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
 function paperDoll(selected=-1){
@@ -1246,7 +1208,7 @@ const talents=[
  ['Jagdtrieb',0,'Jeder Sieg gibt 2 Wut.'],
  ['Ansturm',7,'Schulterstoß ist einen Zug früher bereit.'],
  ['Reflex',2,'Konter ist einen Zug früher bereit.'],
- ['Schlachtruf',5,'Deckungsbruch gibt 2 Kriegsrufladungen.'],
+ ['Wucht',5,'Jeder Deckungsbruch gibt 1 Wut.'],
  ['Zähigkeit',13,'Nach einem Sieg heilst du 16 LP zusätzlich.'],
  ['Elixier',9,'Ein Trank heilt 42 statt 30 LP.'],
  ['Letzter Wille',3,'Bei halben LP oder weniger +25 % Schaden.']
@@ -1394,7 +1356,7 @@ function flushQueue(){
  if(reason(i)){showNote(moveName(i)+' · '+reason(i));pulse(actionIDs[i]);actionBar();return}
  strike(i)
 }
-function guardLoss(i){return i===2?0:(shout?1:0)+(i===3?(hasTalent(5)?3:2):i===4?rageBreak():i===1&&skill===0?3:1)}
+function guardLoss(i){return i===2?0:(i===3?(hasTalent(5)?3:2):i===4?rageBreak():i===1&&skill===0?3:1)}
 function rageBonus(){return 45+bonus(2)+(hasTalent(13)?15:0)+(hasTalent(4)?12:0)}
 const maxStrike=5
 function rageSpend(){return Math.min(stake,rage,maxStrike)}
@@ -1432,29 +1394,7 @@ function expandRage(){
  showNote('Ausgebaut · '+rageMax+' Wut speicherbar · −'+price+' Gold')
  $('rage').querySelector?.('.pip:last-child')?.animate([{background:'#fff9bd',transform:'rotate(45deg) scale(2)',boxShadow:'0 0 1.4cqw #ffa127'},{background:'#ffa527',offset:.65},{}],{duration:1100})
 }
-function toggleCryHelp(open=$('cryDetails').hidden){
- $('cryDetails').hidden=!open
- $('cryHelp').setAttribute?.('aria-expanded',String(open))
-}
-function warcry(){
- if(!opened('cry')||!unlocked())return
- fresh.delete('cry')
- if(marks<3){pulse('cryHint');toggleCryHelp(true);return}
- shout=!shout;shoutTime=shout?clock:-10
- initAudio();hud();pulse('cry')
- if(shout){sound('Amboss',.62,.35);sound('Sog',.82,.4);rageFeedback('KRIEGSRUF')}
- showNote(shout?'Nächster Angriff · +35 % Schaden · −1 Deckung extra · T zum Abwählen':'Kriegsruf aufgehoben · Alle Ladungen bleiben erhalten')
-}
 function drawRage(){
- const cry=$('cry')
- cry.disabled=!unlocked()||marks<3
- cry.classList.toggle('armed',shout)
- const extra=hasTalent(17)
- cry.innerHTML='<b>Kriegsruf</b>'+[0,1,2].map(n=>'<i class="'+(marks>n?'lit':'')+'"></i>').join('')+'<em>'+(shout?'Aktiv':marks===3?'Bereit':marks+' / 3')+'</em><kbd>T</kbd>'
- cry.setAttribute?.('aria-pressed',String(shout))
- $('cryHint').innerHTML=shout?'<b>AKTIV</b>+35 % Schaden · −1 Deckung extra':marks===3?'<b>TIPP</b>Drücke T vor deinem nächsten Angriff.':'<b>TIPP</b>'+(extra?'Konter gibt 1 Ladung, Deckungsbruch 2.':'Konter und Deckungsbruch geben je 1 Ladung.')
- $('cryDetails').innerHTML='<b>So lädst du den Kriegsruf</b><br>Kontere mit '+keyOf(2)+' für 1 Ladung oder brich die Deckung für '+(extra?'2 Ladungen':'1 Ladung')+'.<br><br>Bei 3 Ladungen verstärkt T deinen nächsten Angriff um 35 % und nimmt 1 Deckung extra. Konter verbrauchen den Bonus nicht. Mit T kannst du ihn wieder abwählen.'
- if(!unlocked())toggleCryHelp(false)
  $('boostTitle').textContent=keyOf(4)+' · Wutschlag'
 
  const amount=act?.id===4?act.boost:rageSpend(),canRaise=amount<Math.min(maxStrike,rage)
@@ -1481,7 +1421,7 @@ function drawRage(){
  txt('stakeName',act?.id===4?amount+' Wut eingesetzt':!rage?'Faustschlag gibt 1 Wut':amount===rageMax&&amount<maxStrike?'Stufe '+(amount+1)+' braucht +1 Wutplatz':keyOf(4)+' drücken · −'+guardLoss(4)+' Deckung')
 }
 
-function mult(i){return baseMult(i)*(hasTalent(20)&&hp<=maxhp()/2?1.25:1)*(shout&&i!==2?1.35:1)}
+function mult(i){return baseMult(i)*(hasTalent(20)&&hp<=maxhp()/2?1.25:1)}
 function baseMult(i){
  return i===3?.64:i===2?.72:i===4?1+rageSpend()*(rageBonus()/100):i===1?(1+.18*tal[skill])*(skill===1?1.35:skill===0?(eh<=mx/2?3:1.6):1.2):1
 }
@@ -1574,7 +1514,7 @@ function inside(poly,x,y){
  }
  return hit
 }
-const cutMaps=new Map()
+const cutMaps=new Map(),KNEE=12 // half height of the knee band in source pixels
 function cutMap(actor,W,H){
  if(cutMaps.has(actor))return cutMaps.get(actor)
  const a=anatomy[actor],len=W*H
@@ -1592,10 +1532,12 @@ function cutMap(actor,W,H){
  const hem=Math.max(hip,atLine(leg.hem,x)),knee=atLine(leg.hinge,x),boot=atLine(leg.cuff,x)
  if(y>=boot)continue
  if(a.hands?.some(poly=>inside(poly,x,y))){vertical[p]=1;continue}
- if(inside(a.sash,x,y)){vertical[p]=1-smooth((y-hip)/(boot-hip));continue}
- const thigh=smooth((y-hem)/(knee-hem)),shin=smooth((y-knee)/(boot-knee))
- vertical[p]=1-.59*thigh-.41*shin
- lateral[p]=leg.dx*thigh*(1-shin)
+ // Thigh rides rigidly with the pelvis, shin and boot stand. All give sits in a
+ // narrow band along the painted knee fold, like the neck seam on the head.
+ if(inside(a.sash,x,y)){vertical[p]=1-smooth((y-(boot-KNEE*2))/(KNEE*2));continue}
+ const bend=smooth((y-(knee-KNEE))/(KNEE*2))
+ vertical[p]=1-bend
+ lateral[p]=leg.dx*Math.max(0,1-Math.abs(y-knee)/(KNEE*1.5))
  }}
  const map={vertical,lateral,jaw};cutMaps.set(actor,map);return map
 }
@@ -1875,12 +1817,7 @@ function hit(id){
  peak=Math.max(peak,n)
  if(matches){guard=Math.max(0,guard-(guardLoss(id)))}
  const shattered=matches&&guard===0
- act.roar=shout&&!parry
- if(act.roar){marks=0;shout=false;shoutTime=-10;sound('Wucht',.81,.42);act.tone='#68ffea'}
- if((shattered||parry)&&marks<3){
- marks=Math.min(3,marks+(shattered&&hasTalent(17)?2:1));pulse('cry')
- if(marks===3)sound('Aufstieg',1.57,.29,.12)
- }
+ if(shattered&&hasTalent(17)){rage=Math.min(rageMax,rage+1);rageFeedback('+1 Wut · Wucht')}
  counterCD=parry?(hasTalent(16)?1:2):Math.max(0,counterCD-1);hits++;turn++;if(turn>=3)fresh.clear();eh=Math.max(0,eh-n)
  const oldRage=rage
  rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(spent||special)stake=1;shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
@@ -2193,21 +2130,6 @@ function render(){
  let x=219+Math.cos(q.a)*(11+q.v*t),y=117+Math.sin(q.a)*(11+q.v*t)+35*t*t
  c.save();c.translate(x,y);c.rotate(q.a+t*7);c.fillStyle='#98ffff';c.beginPath();c.moveTo(0,-q.size);c.lineTo(1,1);c.lineTo(-2,2);c.fill();c.restore()
  }c.restore()}
- if(active()&&shout&&!act){
- const t=clamp((clock-shoutTime)/.65)
- c.save();c.globalCompositeOperation='lighter'
- haze(154,161,34,6,'#43ffd8',.6)
- for(let j=0;j<25;j++){
- const u=(clock*.86+j*.37)%1,x=154+cos(j*7.2)*25
- c.globalAlpha=(1-u)*.84
- line(x,160-43*u,x+1,158-43*u,'#6effdf')
- }
- if(t<1){
- c.globalAlpha=1-t;c.strokeStyle='#acffea';c.lineWidth=1.6*(1-t)
- c.beginPath();c.ellipse(154,158,12+t*62,2+t*9,0,0,6.29);c.stroke()
- }
- c.restore()
- }
  if(active()&&!act&&rageSpend()>1){
  const lvl=rageSpend(),t=clamp((clock-chargeTime)/.54),burst=sin(t*3.14159)
  c.save();c.globalCompositeOperation='lighter'
@@ -2278,9 +2200,7 @@ $('heal').onclick=()=>{if(!unlocked()||potionWave===w||gold<15||hp>=maxhp())retu
 const keys={KeyE:3,KeyB:4,Digit1:0,Numpad1:0,Space:0,Digit2:1,Numpad2:1,KeyQ:2}
 onkeydown=e=>{
  if(!loaded||e.target===$('loudness')||e.target===$('sound')&&e.code==='Space')return
- if(e.code==='Escape'&&!$('cryDetails').hidden){toggleCryHelp(false);return}
  if(unlocked()&&e.code==='KeyG'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)openForge();return}
- if(active()&&e.code==='KeyT'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)warcry();return}
  if(active()&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.code==='KeyR'||e.key==='+'||e.key==='-'||e.code==='NumpadAdd'||e.code==='NumpadSubtract')){
  e.preventDefault();if(!e.repeat)adjustRage(e.key==='-'||e.code==='NumpadSubtract'||e.code==='KeyR'&&e.shiftKey?-1:1);return
  }

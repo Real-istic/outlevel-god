@@ -27,7 +27,6 @@ for(let step=0;step<600&&mode!=='end';step++){
  E&&guard===2?3:risk&&B?4:canCounter()?2:tech&&(risk||skill!==1)?1:
  plan==='block'&&E?3:0
  }
- if(strategy==='cry'&&marks===3&&!shout&&i!==2)warcry()
  const prev=hp
  if(w===10)boss++
  if(i===3)uses++
@@ -36,7 +35,7 @@ for(let step=0;step<600&&mode!=='end';step++){
  if(!eh&&combo===turn)clean++
 }
 return [wonRun?1:0,w,rounds,wounds,clean,boss,uses]`)
-for(const st of ['jab','spam','rush','rage','execute','blood','mixed','str','sell','legacy','cry']){
+for(const st of ['jab','spam','rush','rage','execute','blood','mixed','str','sell','legacy']){
  const a=[0,0,0,0,0,0,0],waves=Array(11).fill(0)
  for(let i=1;i<=N;i++){
  const el={style:{},classList:{toggle(){}},blur(){}},els={}
