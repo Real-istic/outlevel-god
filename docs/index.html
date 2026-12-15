@@ -734,8 +734,11 @@ function drawAura(tex,x,feet,width,height,lvl){
   const px=cx+(bx-cx)*(1-.55*u),py=by-u*rise
   const len=(5+lvl*2.2)*(1-u*.35)*(1+.35*sin(j*3.7+clock*9)),wid=1.6+lvl*.45
   c.globalAlpha=Math.pow(1-u,.8)*(.16+.06*lvl)
-  const g=c.createLinearGradient(px,py,px,py-len);g.addColorStop(0,j%3?'#ff6a24':'#ffb070');g.addColorStop(1,'#c81e0a00')
-  c.fillStyle=g;c.beginPath();c.moveTo(px-wid,py);c.quadraticCurveTo(px-wid*.6,py-len*.55,px+sin(j+clock*6)*wid*.6,py-len);c.quadraticCurveTo(px+wid*.6,py-len*.55,px+wid,py);c.closePath();c.fill()
+  // soft vertical wisp: a radial glow squashed into a tall ellipse, no hard edges
+  const r=wid*1.6,sy=len/r*.55
+  c.save();c.translate(px,py-len*.45);c.scale(1,sy)
+  const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,j%3?'#ff6a24':'#ffb070');g.addColorStop(.55,'#ff3a1460');g.addColorStop(1,'#c81e0a00')
+  c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()
  }
  // rising light streaks along the silhouette edges
  const streaks=lvl<3?0:lvl*3
