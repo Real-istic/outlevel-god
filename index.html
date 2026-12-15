@@ -55,18 +55,19 @@ function preloadArt(src){
 #panel.crypt .dialog{outline:0;position:absolute;inset:0;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:url(crypt.png) center/cover;animation:fadeIn .35s ease-out}
 @keyframes fadeIn{from{opacity:0}}
 .cryptView{position:absolute;inset:0}
-.cryptView .chead{position:absolute;top:2.2%;left:0;right:0;text-align:center;text-shadow:0 .2cqw .8cqw #000}
-.cryptView .chead h2{font:normal 2.6cqw Georgia,serif;color:#fff0d6;margin:.2cqw 0 0}
+.cryptView .chead{position:absolute;top:1.6%;left:50%;translate:-50% 0;text-align:center;padding:.55cqw 3.2cqw .7cqw;background:linear-gradient(#0a0712f2,#0a0712e0);border:1px solid #71604a;border-radius:.35cqw;box-shadow:0 .4cqw 1.6cqw #000c}
+.cryptView .chead h2{font:normal 2.5cqw Georgia,serif;color:#fff0d6;margin:.15cqw 0 0}
+.cryptView .chead small{font-size:1.05cqw}
 .cryptView .cdoor{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;border-radius:46% 46% 0 0/22% 22% 0 0;transition:box-shadow .18s,background .18s}
 .cryptView .cdoor:hover .plaque,.cryptView .cdoor:focus-visible .plaque{scale:1.12}
 .cryptView .cdoor:hover,.cryptView .cdoor:focus-visible{background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--tone) 38%,transparent),transparent 75%);box-shadow:0 0 3cqw color-mix(in srgb,var(--tone) 70%,transparent),inset 0 0 2.4cqw color-mix(in srgb,var(--tone) 65%,transparent);outline:none}
 .cryptView .cdoor.shut{background:linear-gradient(#0b0814e6,#0b0814f2);border-radius:46% 46% 0 0/22% 22% 0 0;pointer-events:none}
 .cryptView .plaque{position:absolute;left:50%;top:22%;translate:-50% 0;width:4.2cqw;height:4.2cqw;display:grid;place-items:center;background:radial-gradient(#1a1222f0,#0d0915e8);border:1px solid var(--tone);border-radius:50%;box-shadow:0 0 1.2cqw color-mix(in srgb,var(--tone) 60%,transparent)}
 .cryptView .plaque .ico{width:3.2cqw;height:3.2cqw}
-.cryptView .ccap{position:absolute;top:75%;text-align:center;display:grid;gap:.15cqw;pointer-events:none;text-shadow:0 .15cqw .5cqw #000,0 0 .3cqw #000}
-.cryptView .ccap b{font:normal 1.55cqw Georgia,serif;color:var(--tone)}
-.cryptView .ccap span{font-size:1.02cqw;color:#f1e6f3;line-height:1.3}
-.cryptView .cfoot{position:absolute;left:2%;right:2%;bottom:2.4%;display:flex;justify-content:space-between;align-items:center;font-size:1.04cqw;color:#e6dbe8;text-shadow:0 .1cqw .4cqw #000;padding:.5cqw 1cqw;background:#08061099;border-top:1px solid #6b514077}
+.cryptView .ccap{position:absolute;top:73.5%;text-align:center;display:grid;gap:.25cqw;pointer-events:none;padding:.6cqw .7cqw .7cqw;background:linear-gradient(#0c0914f5,#08060ef0);border:1px solid #71604a;border-top:2px solid var(--tone);border-radius:.3cqw;box-shadow:0 .3cqw 1.2cqw #000d}
+.cryptView .ccap b{font:normal 1.75cqw Georgia,serif;color:var(--tone)}
+.cryptView .ccap span{font-size:1.12cqw;color:#f4ead8;line-height:1.35}
+.cryptView .cfoot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;font-size:1.15cqw;color:#f4ead8;padding:.7cqw 2cqw;background:#08060ef2;border-top:1px solid #71604a}
 .cryptView .cfoot .gold{display:flex;align-items:center;gap:.4cqw}.cryptView .cfoot .ico{width:1.6cqw;height:1.6cqw}
 .doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1cqw;margin:1cqw 0}.doors .door{display:grid;justify-items:center;text-align:center;gap:.45cqw;padding:1.3cqw 1cqw;min-height:11cqw}.doors .door .ico{width:4.2cqw;height:4.2cqw}.doors .door h3{color:var(--tone)}.doors .door b{font-weight:normal;color:#e6dbe8;font-size:1.04cqw}.doors .door:disabled{opacity:.5}.tale{font:1.25cqw/1.5 Georgia,serif;color:#efe2d0;text-align:center;margin:.4cqw 0 .6cqw}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
 .row,nav,.flex,.side,.vitals,.pips,.tools{display:flex;align-items:center;gap:.7cqw}.row{justify-content:space-between}.col{display:grid;gap:.6cqw}.ico{display:inline-block;width:2cqw;aspect-ratio:1;background:url(icons.png) no-repeat;background-size:400% 400%;mix-blend-mode:screen;flex:none;vertical-align:middle}
