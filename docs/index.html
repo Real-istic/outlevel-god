@@ -308,6 +308,7 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 #heal{padding:.16cqw;font-size:.95cqw;gap:.22cqw;margin-left:auto}
 #exp{font-size:.94cqw;color:#d7c4f6;margin-left:auto;margin-right:.65cqw}
 #chargeHalo{position:absolute;left:39.7%;bottom:63%;translate:-50% 0;text-align:center;pointer-events:none;filter:drop-shadow(0 .15cqw .23cqw #080311)}
+#chargeHalo.idle{opacity:.62}
 #chargeLabel{font:bold 1.12cqw Georgia;color:#ffe4a0;text-shadow:0 1px 2px black;background:linear-gradient(90deg,transparent,#160b17dd 18% 82%,transparent);padding:.13cqw 1.85cqw}
 #chargeBars{display:flex;gap:.86cqw;justify-content:center;align-items:center;padding:.5cqw 0}
 #chargeBars i{position:relative;width:1.15cqw;height:1.15cqw;rotate:45deg;border:1px solid #bca39b;background:#130d1c;box-shadow:0 0 0 .13cqw #140810}
@@ -785,7 +786,7 @@ let road=freshRoad(),minTier=0,checkRoad=''
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
 const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
 const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Drück ['+keyOf(2)+'], wenn der Gegner ein Schwert zeigt: Du wehrst ab und bekommst 2 Wut.'},
- get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Setzt deine ganze Wut in Schaden um, bis zu 5.'}}
+ get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Halte die Taste, um Wut zu laden, und lass los, um zuzuschlagen.'}}
 function meetWave(){
  fresh.clear()
  if(cycle===0&&seenWave<w)for(const k in UNLOCK)if(UNLOCK[k]===w)fresh.add(k)
@@ -943,7 +944,7 @@ function combatTip(){
  if(plan==='block')return 'Block · Halber Schaden, solange die Deckung hält.'
  if(canCounter()&&opened('parry'))return 'Ein Schwert · '+key(2)+' wehrt den Schlag ab und gibt '+(hasTalent(6)?3:2)+' Wut.'
  if(counterCD)return 'Konter in '+counterCD+(counterCD===1?' Aktion':' Aktionen')+' · Deckungsbruch stoppt den Gegenschlag.'
- return opened('boost')?keyOf(4)+' setzt deine Wut ein, höchstens 5. Faustschlag und Konter laden sie auf.':key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
+ return opened('boost')?'Halte '+keyOf(4)+', um Wut in den Wutschlag zu laden. Gegen einen schnellen Angriff reicht die Zeit nur für 2.':key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
 }
 function inspectAction(){
  const hint=$('hint'),ghost=$('forecast')
@@ -1134,7 +1135,7 @@ $('help').onclick=()=>{
  [0,keyOf(0)+' / Leertaste · Faustschlag','Gibt 1 Wut und nimmt 1 Deckung. Pro Welle kannst du einen Heiltrank trinken.'],
  opened('parry')&&[1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
  [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
- opened('boost')&&[7,keyOf(4)+' · Wutschlag','Setzt deine ganze Wut ein, höchstens 5, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster.'],
+ opened('boost')&&[7,keyOf(4)+' · Wutschlag','Halten lädt Wut hinein, höchstens 5, je +'+rageBonus()+' % Schaden. Gegen einen schnellen Angriff reicht die Zeit nur für 2 Wut, eine Wucht lässt dir Zeit für alles. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster.'],
  [2,keyOf(1)+' · Technik','Kostet immer 3 Wut. Jedes Talent im Baum stärkt die Technik.'],
  ].filter(Boolean).map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
@@ -1336,7 +1337,28 @@ function flushQueue(){
 function guardLoss(i){return i===2?0:(i===3?(hasTalent(5)?3:2):i===4?rageBreak():i===1&&skill===0?3:1)}
 function rageBonus(){return 45+bonus(2)+(hasTalent(13)?15:0)+(hasTalent(4)?12:0)}
 const maxStrike=5
-function rageSpend(){return Math.min(rage,maxStrike)}
+// Wutschlag is charged by holding its key: one rage per CHARGE_STEP, up to 5 and the rage you have.
+// A quick attack leaves time for only 2; a heavy blow winds up long enough for a full charge. Releasing strikes; the swing keeps its level.
+const CHARGE_STEP=.32
+let charging=null
+function chargeCap(){return Math.min(rage,maxStrike,plan==='attack'?2:maxStrike)}
+function chargeLevel(){return charging?Math.max(1,Math.min(chargeCap(),1+Math.floor((clock-charging.at)/CHARGE_STEP))):0}
+function rageSpend(){return act&&act.id===4&&act.boost?act.boost:charging?chargeLevel():Math.min(rage,maxStrike)}
+function startCharge(){
+ if(charging||!actionOpen(4)||!unlocked()||!rage||reason(4))return false
+ charging={at:clock,lvl:1};initAudio();sound('Sog',1.7,.2);actionBar();drawRage();return true
+}
+function releaseCharge(){
+ if(!charging)return
+ if(!unlocked()){charging=null;actionBar();return}
+ strike(4);charging=null
+}
+function chargeTick(){
+ if(!charging)return
+ if(!unlocked()){charging=null;actionBar();return}
+ const l=chargeLevel()
+ if(l!==charging.lvl){charging.lvl=l;sound('Sog',1.7+l*.22,.22);pulse('boost');actionBar();drawRage()}
+}
 function rageBreak(){return rageSpend()>=5?4:rageSpend()>=3?3:2}
 let chargeTime=-10,flyAnimation
 function rageFeedback(label){
@@ -1359,8 +1381,10 @@ function drawRage(){
  $('rage').innerHTML='Wut '+rage+'/'+rageMax+' '+pips(rage,rageMax,'fury')
  $('chargeHalo').hidden=!amount||!unlocked()||!opened('boost')
  $('chargeHalo').classList.toggle('full',amount===maxStrike)
- txt('chargeLabel','Wutschlag +'+amount*rageBonus()+' %')
- $('chargeBars').innerHTML=Array.from({length:maxStrike},(_,i)=>i+1).map(n=>'<i class="'+(n>rageMax?'sealed':n<=amount?'lit':'')+'"></i>').join('')
+ const idle=!charging&&act?.id!==4,reach=idle?Math.min(chargeCap()||0,maxStrike):amount
+ $('chargeHalo').classList.toggle('idle',idle)
+ txt('chargeLabel',idle?'Halte '+keyOf(4)+' · bis +'+reach*rageBonus()+' %':'Wutschlag +'+amount*rageBonus()+' %')
+ $('chargeBars').innerHTML=Array.from({length:maxStrike},(_,i)=>i+1).map(n=>'<i class="'+(n>rageMax?'sealed':n<=(idle?reach:amount)?'lit':'')+'"></i>').join('')
  $('boost').classList.toggle('charged',amount>1&&unlocked())
 }
 
@@ -1370,6 +1394,7 @@ function baseMult(i){
 }
 function strike(i){
  if(!unlocked()||i===1&&(skill<0||rage<3)||i===3&&shoulderCD>0||i===2&&!canCounter()||i===4&&!rage)return
+ if(i!==4)charging=null
  flyAnimation?.cancel();chargeTime=-10;notice='';initAudio();inputs++;mode='run'
  if(i===2)fresh.delete('parry');if(i===4)fresh.delete('boost')
  const blockAt=plan==='smash'?215:165
@@ -1853,6 +1878,7 @@ function accept(){
 }
 // Split elapsed time at each gameplay event. Never discard leftover time at hitstop.
 function tick(dt){
+ chargeTick()
  if(queued){queued.age+=dt;if(mode!=='run'||eh<=0||hp<=0){queued=null;actionBar()}}
  while(dt>1e-7){
  let step=dt
@@ -2095,7 +2121,7 @@ for(const id of actionIDs){
 const held=new Set();let spaceAt=-9
 for(const [i,id] of ['one','two','parry','elem','boost'].entries()){
  let b=$(id)
- b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();request(i)}}
+ b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();if(i===4&&startCharge())return;request(i)}}
  b.onclick=e=>{if(e.detail===0&&!e.pointerType&&!held.has('Space')&&clock-spaceAt>.5)request(i)}
 }
 $('loudness').oninput=e=>setVolume(+e.target.value)
@@ -2134,9 +2160,12 @@ onkeydown=e=>{
  const i=e.code==='Space'?0:order[standard.indexOf(keys[e.code])]
  if(!actionOpen(i))return
  if(unlocked()&&reason(i)){showNote(moveName(i)+' · '+reason(i));pulse(actionIDs[i]);return}
+ if(i===4&&startCharge())return
  request(i)
 }
-onkeyup=e=>held.delete(e.code)
+globalThis.addEventListener?.('pointerup',()=>releaseCharge())
+onkeyup=e=>{held.delete(e.code);if(e.code in keys&&order[standard.indexOf(keys[e.code])]===4)releaseCharge()}
+globalThis.addEventListener?.('blur',()=>releaseCharge())
 onblur=()=>{held.clear();hoverAction=focusAction='';inspectAction()}
 let last=performance.now()
 function frame(now){if(notice&&clock>=expiry){notice='';inspectAction()}let dt=Math.min(48,now-last);last=now;clock+=dt*.001;tick(dt);render();requestAnimationFrame(frame)}

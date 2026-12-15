@@ -26,7 +26,7 @@ for(let step=0;step<600&&mode!=='end';step++){
  const prev=hp
  if(w===10)boss++
  if(i===3)uses++
- rounds++;strike(i);if(!act)throw Error('locked '+i);tick(2500)
+ rounds++;if(i===4)charging={at:clock-9,lvl:1};strike(i);charging=null;if(!act)throw Error('locked '+i);tick(2500)
  if(hp<prev)wounds++
  if(!eh&&combo===turn)clean++
 }
