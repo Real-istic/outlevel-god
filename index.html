@@ -908,10 +908,10 @@ function traitLine(){
  const el=$('trait');if(!el)return
  const t=foeType(),ab=t===3&&phase===2
  const name=['Anlauf','Schildwall','Kälte','Leere','Spiegel'][t],rule=ab?'Blutmond':name
- const text=t===0?(plan==='smash'?'Nächster Zug: schwerer Angriff':'Nach 2 Angriffen ein schwerer · noch '+(2-Math.min(charge,2))):
+ const text=t===0?(plan==='smash'?'Nächster Zug: schwerer Angriff':'Nach 2 Angriffen ein schwerer · noch '+(2-Math.min(charge,2)+(plan==='attack'?1:0))):
   t===1?'Jeder Block stellt 1 Deckung wieder her':
   t===2?'Seine Treffer kosten dich 1 Wut · heilt sich stark':
-  t===4?'Dein Konter → schwer · Schulterstoß → Block · sonst Angriff':
+  t===4?'Dein Konter → schwer · Schulterstoß oder Wutschlag → Block · sonst Angriff':
   ab?(beat%3===0&&plan==='smash'?'Nächster Zug: schwerer Angriff':'Jeder 3. Zug ein schwerer Angriff · nächster in '+(((3-beat%3)%3)||3)+(((3-beat%3)%3)===1?' Zug':' Zügen')):'Ab der Hälfte seiner LP: Blutmond'
  const html='<b>'+rule+'</b> '+text
  if(el.innerHTML!==html)el.innerHTML=html
@@ -1318,6 +1318,7 @@ function restore(snapshot){
  if(!snapshot)checkpoint=typeof data[44]==='string'?data[44]:null
  treeTab=choice>=0?treeOf(choice):Math.max(skill,0)
  gear=slots.map((_,i)=>gear[i]||null);kind=sequence[w-1];ring=bonus(0);volume()
+ charge=plan==='attack'?1:0;lastMove=0;beat=phase===2?['attack','block','smash'].indexOf(plan)+1:0
  if(!omens[plan])plan=broken?'stun':risk?'attack':'block'
  if(skill>=0)$('two').innerHTML='<kbd>'+keyOf(1)+'</kbd> '+titles[skill]
  if(mode==='loot')showLoot()
@@ -1889,7 +1890,7 @@ function hit(id){
  labels.push({x:221,y:65,n:'BLUTMOND',k:'#ff7567',word:'PHASE II',age:0,power:1})
  }
  lastMove=id
- if(foeType()===1&&plan==='block'&&eh&&!shattered&&!exposed&&guard<cap){guard++;act.wall=true}
+ if(foeType()===1&&plan==='block'&&eh&&!shattered&&!exposed&&guard<cap){guard++;labels.push({x:259,y:82,n:'+1',k:'#9fd8ff',word:'SCHILDWALL',age:0,power:1});pulse('guard',true)}
  if(!act.contact)choose()
  if(!eh){
  mode='dead';death=0;freeze=Math.max(freeze,125)

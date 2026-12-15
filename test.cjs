@@ -236,7 +236,13 @@ enemyAt(2);guard=2;plan='block';eh=4000;strike(0);settle();assert.equal(guard,2,
 // Frostgeist: landed attack drains 1 rage, heals for 12 %
 enemyAt(3);rage=2;plan='attack';risk=5;guard=cap=9;strike(3);settle();assert.equal(rage,1,'Kälte drains rage')
 // Spiegelgeist answers the last move
-enemyAt(7);lastMove=2;choose();assert.equal(plan,'smash');lastMove=3;choose();assert.equal(plan,'block');lastMove=0;choose();assert.equal(plan,'attack')
+enemyAt(7);lastMove=2;choose();assert.equal(plan,'smash');lastMove=3;choose();assert.equal(plan,'block');lastMove=0;choose();assert.equal(plan,'attack');lastMove=4;choose();assert.equal(plan,'block');lastMove=1;choose();assert.equal(plan,'attack')
+// Frostgeist heals 12 % (at most 48)
+enemyAt(3);mx=300;eh=200;plan='heal';guard=cap=9;strike(0);for(let i=0;i<60&&!act.hit;i++)tick(10);assert.equal(act.restore,36,'Frostgeist heals 12 %');settle();mx=eh=5000;eh=4000;plan='heal';guard=cap=9;strike(0);for(let i=0;i<60&&!act.hit;i++)tick(10);assert.equal(act.restore,48,'capped at 48');settle();
+// Ordensritter never exceeds cap
+enemyAt(2);guard=cap;plan='block';strike(0);settle();assert(guard<=cap)
+// Anlauf counter counts the shown attack
+enemyAt(4);charge=2;plan='attack';traitLine();assert($('trait').innerHTML.endsWith('noch 1'))
 // Abt phase II: fixed rhythm, every third turn a Wucht
 enemyAt(10);phase=2;beat=0;const rhythm=[];for(let i=0;i<6;i++){choose();rhythm.push(plan)}
 assert.deepEqual(rhythm,['attack','block','smash','attack','block','smash'])
