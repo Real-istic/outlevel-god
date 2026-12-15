@@ -506,7 +506,7 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 <nav id="actions" aria-label="Kampfaktionen"><button id="one" class="action"></button><button id="two" class="action"></button><button id="parry" class="action"></button><button id="elem" class="action"></button><button id="boost" class="action"></button></nav>
 <div class="wager" id="wager">
 <div class="row"><b id="boostTitle"></b><strong id="stake" aria-live="polite"></strong></div>
-<div class="row"><button id="less" aria-label="Einsatz senken" title="Umschalt + R" onclick="adjustRage(-1)">−</button><button id="more" title="R erhöht den Einsatz um 1 Wut" onclick="adjustRage(1)"><kbd>R</kbd> Aufladen</button></div>
+<div class="row"><button id="less" aria-label="Einsatz senken" title="Umschalt + R oder Minus" onclick="adjustRage(-1)">−</button><button id="more" title="R erhöht den Einsatz um 1 Wut" onclick="adjustRage(1)"><kbd>R</kbd> Aufladen</button></div>
 <div id="stakeName"></div></div>
 <div class="xp"><i id="xp"></i></div></footer>
 <div id="panel" hidden role="dialog" aria-modal="true"></div></section></main>
@@ -684,10 +684,9 @@ function lit(sheet,sx,sy,sw,sh,x,feet,width,height,filter='none',actor=-1){
  if(bias)haze(mid-dir*18,ground,30,1.65,'#030316',bias*.6)
  const flash=act?.hit&&act.age-act.delay<108
  const rim=mid<187?lamp(26):lamp(358)
- // Rage aura behind the hero, built from his own silhouette (Super-Saiyan style): golden copies, each larger,
- // pulled upward and flickering, plus rising light streaks. Each stake adds layers, height and speed.
- const aura=mid<187&&!flash?rageAura():0
- c.save();c.filter=filter;c.shadowColor=flash?'#ffbf8fbd':aura>=2?'#ff4a14c0':w>=7?'#ff56339a':'#5ddcffa1';c.shadowBlur=aura>=2?2+aura*1.2:3+rim;c.shadowOffsetX=aura>=2?0:mid<187?1.8:-1.8
+ // From stake 3 the hero's rim shadow turns into a red glow around his silhouette.
+ const aura=mid<187&&!flash?chargeLevel():0
+ c.save();c.filter=filter;c.shadowColor=flash?'#ffbf8fbd':aura>=3?'#ff4a14c0':w>=7?'#ff56339a':'#5ddcffa1';c.shadowBlur=aura>=3?2+aura*1.2:3+rim;c.shadowOffsetX=aura>=3?0:mid<187?1.8:-1.8
  c.drawImage(tex,x,feet-height,width,height);c.restore()
  c.save();c.globalAlpha*=rim*.32;c.shadowColor='#ff882b99';c.shadowBlur=3.5;c.shadowOffsetX=(mid<187?-1:1)*rim*2.7
  c.drawImage(tex,x,feet-height,width,height);c.restore()
@@ -697,7 +696,7 @@ function lit(sheet,sx,sy,sw,sh,x,feet,width,height,filter='none',actor=-1){
 const debrisPic=typeof Image==='function'?Object.assign(new Image(),{src:'debris.png'}):{}
 // Painted rock chunks cut from debris.png (x, y, w, h), largest first.
 const debrisRects=[[0,0,84,69],[86,0,84,65],[172,0,62,50],[236,0,64,47],[302,0,56,58],[360,0,59,41],[421,0,53,46],[476,0,44,40],[522,0,32,35],[556,0,32,32],[590,0,23,20],[615,0,18,16]]
-function drawAura(tex,x,feet,width,height,lvl){
+function drawGroundCharge(lvl){
  const cx=157,gy=165,period=1-lvl*.12,beat=(1-(clock%period)/period)**3
  c.save();c.globalCompositeOperation='lighter'
  haze(cx,gy,26+lvl*7,4+lvl,'#ff3a12',(.25+.12*lvl)*(.75+.25*beat));haze(cx,gy,12+lvl*3,2+lvl*.4,'#ffb060',(.15+.08*lvl)*(.6+.4*beat))
@@ -726,7 +725,7 @@ function drawAura(tex,x,feet,width,height,lvl){
  }
  c.restore()
 }
-function rageAura(){return active()&&!act&&opened('boost')&&rage?rageSpend():0}
+function chargeLevel(){return active()&&!act&&opened('boost')&&rage?rageSpend():0}
 function sprite(sheet,sx,sy,sw,sh,x,feet,filter='none'){lit(sheet,sx,sy,sw,sh,x,feet,sw*.125,sh*.125,filter)}
 
 
@@ -1425,7 +1424,7 @@ function adjustRage(change){
  stake=target
  chargeTime=change>0?clock:-10
  rageFeedback('Stufe '+stake)
- // Charging plays the aura swell, lowering plays it backwards; each stake a step higher and louder.
+ // Charging plays the charge swell, lowering plays it backwards; each stake a step higher and louder.
  const step=[.75,.84,.94,1.05,1.18][stake-1]
  initAudio();sound(change>0?'Wutauf':'Wutab',step,.3+.07*stake)
  if(change>0&&stake>=3)thump(stake-2)
@@ -2134,13 +2133,13 @@ function render(){
  c.save();c.translate(x,y);c.rotate(q.a+t*7);c.fillStyle='#98ffff';c.beginPath();c.moveTo(0,-q.size);c.lineTo(1,1);c.lineTo(-2,2);c.fill();c.restore()
  }c.restore()}
  if(active()&&!act&&opened('boost')&&rageSpend()>=1){
- // Rage charge in five layers; each stake adds one, all pulse on one heartbeat that quickens per level.
- // 1 embers at the fists, 2 floor glow, 3 body aura and shoulder sparks, 4 flame tongues and red edges,
- // 5 white-hot fists, a flame pillar and a screen pulse. The stake-up flash below scales with the level.
+ // Rage charge, pulsing on one heartbeat that quickens per stake: the ground glows, dust and painted rocks
+ // rise (more per stake), the fists glow hotter, from 4 the screen edges redden, at 5 the screen pulses.
+ // The stake-up flash below scales with the level.
  const lvl=rageSpend(),t=clamp((clock-chargeTime)/.54),burst=sin(t*3.14159)
  const period=1-lvl*.12,ph=(clock%period)/period,beat=(1-ph)**3
  const hot=['#ff9a3a','#ff7a1e','#ff5a14','#ff3c10','#ff2a0a'][lvl-1],core=lvl>=5?'#ffe0b0':lvl>=3?'#ffb04a':'#ffcf7a'
- drawAura(0,0,0,0,0,lvl)
+ drawGroundCharge(lvl)
  c.save();c.globalCompositeOperation='lighter'
  if(lvl>=4){
   const v=c.createRadialGradient(193,109,90,193,109,230);v.addColorStop(0,'#ff200000');v.addColorStop(1,'#ff2a0a'+Math.round((.14+.08*(lvl-4)+.12*beat)*255).toString(16).padStart(2,'0'))
@@ -2252,7 +2251,7 @@ let last=performance.now()
 function frame(now){if(notice&&clock>=expiry){notice='';inspectAction()}let dt=Math.min(48,now-last);last=now;clock+=dt*.001;tick(dt);render();requestAnimationFrame(frame)}
 window.addEventListener('click',event=>{
  const button=event.target.closest('button')
- if(!button||button.id==='sound'||button.disabled||button.classList.contains('action')||!audio)return
+ if(!button||button.id==='sound'||button.id==='less'||button.id==='more'||button.disabled||button.classList.contains('action')||!audio)return
  initAudio()
  if(!ac)return
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime
