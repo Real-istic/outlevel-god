@@ -58,12 +58,9 @@ function preloadArt(src){
 .cryptView .chead{position:absolute;top:1.6%;left:50%;translate:-50% 0;text-align:center;padding:.55cqw 3.2cqw .7cqw;background:linear-gradient(#0a0712f2,#0a0712e0);border:1px solid #71604a;border-radius:.35cqw;box-shadow:0 .4cqw 1.6cqw #000c}
 .cryptView .chead h2{font:normal 2.5cqw Georgia,serif;color:#fff0d6;margin:.15cqw 0 0}
 .cryptView .chead small{font-size:1.05cqw}
-.cryptView .cdoor{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;border-radius:46% 46% 0 0/22% 22% 0 0;transition:box-shadow .18s,background .18s}
-.cryptView .cdoor:hover .plaque,.cryptView .cdoor:focus-visible .plaque{scale:1.12}
-.cryptView .cdoor:hover,.cryptView .cdoor:focus-visible{background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--tone) 38%,transparent),transparent 75%);box-shadow:0 0 3cqw color-mix(in srgb,var(--tone) 70%,transparent),inset 0 0 2.4cqw color-mix(in srgb,var(--tone) 65%,transparent);outline:none}
-.cryptView .cdoor.shut{background:linear-gradient(#0b0814e6,#0b0814f2);border-radius:46% 46% 0 0/22% 22% 0 0;pointer-events:none}
-.cryptView .plaque{position:absolute;left:50%;top:22%;translate:-50% 0;width:4.2cqw;height:4.2cqw;display:grid;place-items:center;background:radial-gradient(#1a1222f0,#0d0915e8);border:1px solid var(--tone);border-radius:50%;box-shadow:0 0 1.2cqw color-mix(in srgb,var(--tone) 60%,transparent)}
-.cryptView .plaque .ico{width:3.2cqw;height:3.2cqw}
+.cryptView .cdoor{position:absolute;padding:0;border:0;cursor:pointer;background:url(doors.png) 0 0/500% 100% no-repeat;image-rendering:auto;transition:filter .18s,translate .18s}
+.cryptView .cdoor:hover,.cryptView .cdoor:focus-visible{filter:brightness(1.25) drop-shadow(0 0 1.1cqw color-mix(in srgb,var(--tone) 80%,transparent));outline:none}
+.cryptView .cdoor.shut{background:#05030ad0;pointer-events:none;clip-path:polygon(0 30%,50% 0,100% 30%,100% 100%,0 100%)}
 .cryptView .ccap{position:absolute;top:73.5%;text-align:center;display:grid;gap:.25cqw;pointer-events:none;padding:.6cqw .7cqw .7cqw;background:linear-gradient(#0c0914f5,#08060ef0);border:1px solid #71604a;border-top:2px solid var(--tone);border-radius:.3cqw;box-shadow:0 .3cqw 1.2cqw #000d}
 .cryptView .ccap b{font:normal 1.75cqw Georgia,serif;color:var(--tone)}
 .cryptView .ccap span{font-size:1.12cqw;color:#f4ead8;line-height:1.35}
@@ -1852,7 +1849,7 @@ function crossroad(){
 }
 // The crossroads is a painted crypt with three doors; each door is a button
 // laid over its painted frame (positions measured on crypt.png, in % of the stage).
-const doorFrames=[[27.8,30,10.6,43],[45,30,10.6,43],[62.2,30,10.6,43]]
+const doorFrames=[[27.52,36.27,10.85,36.88],[44.7,36.27,10.85,36.88],[61.89,36.27,10.85,36.88]],doorArt={fight:0,elite:1,rest:2,event:3,shop:4}
 const doorTone={fight:'#ffd08a',elite:'#ff8a6a',rest:'#8affd4',event:'#c9a8ff',shop:'#ffd26b'}
 function showRoad(){
  const fixed=road.doors.length===1,slots=fixed?[null,road.doors[0],null]:road.doors
@@ -1860,7 +1857,7 @@ function showRoad(){
  const doors=slots.map((k,n)=>{const [x,y,wd,ht]=doorFrames[n],box='left:'+x+'%;top:'+y+'%;width:'+wd+'%;height:'+ht+'%'
   if(!k)return '<div class="cdoor shut" style="'+box+'"></div>'
   const [name,desc,icon]=doorInfo[k]
-  return '<button class="cdoor" style="'+box+';--tone:'+doorTone[k]+'" onclick="takeDoor(\''+k+'\')" aria-label="'+name+' · '+desc+'"><span class="plaque">'+glyph(icon)+'</span></button><div class="ccap" style="left:'+(x-3)+'%;width:'+(wd+6)+'%;--tone:'+doorTone[k]+'"><b>'+name+'</b><span>'+desc+'</span></div>'}).join('')
+  return '<button class="cdoor" style="'+box+';--tone:'+doorTone[k]+';background-position:'+doorArt[k]*25+'% 0" onclick="takeDoor(\''+k+'\')" aria-label="'+name+' · '+desc+'"></button><div class="ccap" style="left:'+(x-3)+'%;width:'+(wd+6)+'%;--tone:'+doorTone[k]+'"><b>'+name+'</b><span>'+desc+'</span></div>'}).join('')
  panel('<div class="cryptView">'+doors+'<div class="chead"><small class="orn">Welle '+w+' geschafft · Nächste: '+next+'</small><h2>'+(fixed?'Vor dem Abt':'Wohin gehst du?')+'</h2></div><div class="cfoot"><span>'+(fixed?'Eine letzte Rast in der Kapelle, dann wartet der Abt.':'Jede Tür führt zur nächsten Welle.')+'</span><span>'+hp+'/'+maxhp()+' LP</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div></div>')
  persist()
 }
