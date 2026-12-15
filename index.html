@@ -1419,7 +1419,7 @@ function adjustRage(change){
  chargeTime=change>0?clock:-10
  rageFeedback('Stufe '+stake)
  // Charging plays the aura swell, lowering plays it backwards; each stake a step higher and louder.
- const step=[.84,.94,1.05,1.18,1.32][stake-1]
+ const step=[.75,.84,.94,1.05,1.18][stake-1]
  initAudio();sound(change>0?'Wutauf':'Wutab',step,.3+.07*stake)
  if(change>0&&stake>=3)thump(stake-2)
  hud();pulse('chargeBars');pulse('boost')
