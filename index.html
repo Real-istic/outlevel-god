@@ -1390,10 +1390,16 @@ function adjustRage(change){
  stake=target
  chargeTime=change>0?clock:-10
  rageFeedback('Stufe '+stake)
- // Each stake climbs a minor third and gets louder; from 3 a low thump, at 5 the rising chord.
- const step=[1,1.19,1.41,1.68,2][stake-1]
- initAudio();sound('Frostring',.72*step,.2+.05*stake)
- if(change>0){sound('Sog',1.15*step,.2+.06*stake);if(stake>=3)thump(stake-2);if(stake===maxStrike)sound('Aufstieg',1.45,.38,.05)}
+ // Every stake adds a sound layer: 1 ring, 2 + whoosh, 3 + low thump, 4 + heavy boom, 5 + rising chord and crack.
+ const step=[.6,.8,1.05,1.35,1.75][stake-1]
+ initAudio();sound('Frostring',step,.14+.07*stake)
+ if(change>0){
+ sound('Sog',.9+.3*stake,.12+.06*stake)
+ if(stake>=2)sound('Schwung',1.7-.12*stake,.12+.05*stake,.02)
+ if(stake>=3)thump(stake-2)
+ if(stake>=4)sound('Wucht',1.25-.1*stake,.16+.1*(stake-3),.04)
+ if(stake===maxStrike){sound('Aufstieg',1.45,.45,.05);sound('Krit',.8,.3,.09)}
+ }
  hud();pulse('chargeBars');pulse('boost')
  showNote('Wutschlag  ·  +'+stake*rageBonus()+' % Schaden  ·  −'+guardLoss(4)+' Deckung  ·  '+(rage-stake)+' Wut übrig')
 }
@@ -1801,6 +1807,8 @@ function impact(x,y,n,k,power,word){
  if(a.id===1&&skill===1)sound('Amboss',.72,.38,.04)
  if(a.id===1&&skill===2)sound('Frostring',1.21,.23,.115)
  if(!eh)sound('Wucht',.66,.35,.095)
+ // Wutschlag impact grows with the stake: deeper boom, louder, then anvil and crack.
+ if(a.id===4&&a.boost){const b=a.boost;sound('Wucht',1.05-.09*b,.16+.07*b,.03);thump(b*.8);if(b>=4)sound('Amboss',.6,.2+.08*(b-3),.05);if(b===5)sound('Krit',.5,.45,.08)}
  if(power>1)sound('Treffer',.64,.42,.045)
  if(power===3&&act?.id!==2&&act?.id!==1)sound('Frostring',.67,.24)
  labels.push({x,y,n,k,word,age:0,power})
