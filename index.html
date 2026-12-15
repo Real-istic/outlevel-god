@@ -802,7 +802,7 @@ function enemyAction(){
  return true
 }
 
-const sounds={Amboss:'sounds/Amboss.wav',Sog:'sounds/Sog.wav',Wucht:'sounds/Wucht.wav',Schwung:'sounds/Schwung.wav',Treffer:'sounds/Treffer.wav',Krit:'sounds/Krit.wav',Frostring:'sounds/Frostring.wav',Aufstieg:'sounds/Aufstieg.wav'}
+const sounds={Amboss:'sounds/Amboss.wav',Sog:'sounds/Sog.wav',Wucht:'sounds/Wucht.wav',Schwung:'sounds/Schwung.wav',Treffer:'sounds/Treffer.wav',Krit:'sounds/Krit.wav',Frostring:'sounds/Frostring.wav',Aufstieg:'sounds/Aufstieg.wav',Wutauf:'sounds/Wutauf.wav',Wutab:'sounds/Wutab.wav'}
 let audio=true,ac,master,clips={},levelPct=50
 const volumeKey='outlevel-god-volume',playing=new Map()
 try{
@@ -1418,9 +1418,10 @@ function adjustRage(change){
  stake=target
  chargeTime=change>0?clock:-10
  rageFeedback('Stufe '+stake)
- // Gathering power: a synthesized in-breath that rises and grows per stake; lowering exhales downward.
- initAudio();rageSwell(stake,change>0)
- if(change>0){if(stake>=3)thump(stake-2);if(stake>=4)sound('Wucht',1.25-.1*stake,.16+.1*(stake-3),.3+.06*stake)}
+ // Charging plays the aura swell, lowering plays it backwards; each stake a step higher and louder.
+ const step=[.84,.94,1.05,1.18,1.32][stake-1]
+ initAudio();sound(change>0?'Wutauf':'Wutab',step,.3+.07*stake)
+ if(change>0&&stake>=3)thump(stake-2)
  hud();pulse('chargeBars');pulse('boost')
  showNote('Wutschlag  ·  +'+stake*rageBonus()+' % Schaden  ·  −'+guardLoss(4)+' Deckung  ·  '+(rage-stake)+' Wut übrig')
 }
@@ -1465,32 +1466,6 @@ function strike(i){
  act={blockAt,style,move:plan,contact:0,age:0,id:i,delay,hit:false,risk,boost:i===4?rageSpend():0,element:0,tone:['#ffce87',['#ffac49','#bd97ff','#ff5068'][skill],'#91faff','#ffdfbb','#ff8348'][i]}
  if(i===2)sound('Schwung',1.72,.26);else{sound('Schwung',style.pitch,.43);if(i===1||i===4)sound('Sog',2.45,.23)}
  hud();pulse(['one','two','parry','elem','boost'][i])
-}
-// Power swell: band-passed noise sweeping up (gather) or down (release) plus a sub rumble and,
-// from stake 4, a growl. Length, height, loudness and grit all grow with the stake.
-let noiseBuf=null
-function rageSwell(lvl,up){
- if(!ac||!audio||!ac.createBufferSource)return
- if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- const now=ac.currentTime,dur=up?.32+.09*lvl:.45,peak=up?.18+.07*lvl:.12+.03*lvl,out=ac.createGain()
- out.gain.value=1;out.connect(master)
- const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain()
- n.buffer=noiseBuf;bp.type='bandpass';bp.Q.value=1.4+lvl*.5
- const lo=180+lvl*60,hi=700+lvl*420
- bp.frequency.setValueAtTime(up?lo:hi,now);bp.frequency.exponentialRampToValueAtTime(up?hi:lo*.7,now+dur)
- ng.gain.setValueAtTime(.0001,now);ng.gain.exponentialRampToValueAtTime(peak,now+dur*(up?.85:.15));ng.gain.exponentialRampToValueAtTime(.0001,now+dur*(up?1.05:1))
- n.connect(bp).connect(ng).connect(out);n.start(now);n.stop(now+dur+.1)
- const o=ac.createOscillator(),og=ac.createGain()
- o.type='sine';o.frequency.setValueAtTime(up?34+lvl*6:60+lvl*8,now);o.frequency.exponentialRampToValueAtTime(up?55+lvl*14:30,now+dur)
- og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime((up?.16:.08)+.06*lvl,now+dur*(up?.8:.2));og.gain.exponentialRampToValueAtTime(.0001,now+dur*1.1)
- o.connect(og).connect(out);o.start(now);o.stop(now+dur+.15)
- if(up&&lvl>=4){
-  const g=ac.createOscillator(),lp=ac.createBiquadFilter(),gg=ac.createGain()
-  g.type='sawtooth';g.frequency.setValueAtTime(48+lvl*5,now);g.frequency.exponentialRampToValueAtTime(70+lvl*12,now+dur)
-  lp.type='lowpass';lp.frequency.value=380+lvl*120
-  gg.gain.setValueAtTime(.0001,now);gg.gain.exponentialRampToValueAtTime(.05+.04*(lvl-3),now+dur*.85);gg.gain.exponentialRampToValueAtTime(.0001,now+dur*1.05)
-  g.connect(lp).connect(gg).connect(out);g.start(now);g.stop(now+dur+.1)
- }
 }
 function thump(weight){
  if(!ac||!audio||!ac.createOscillator)return
