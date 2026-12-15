@@ -825,7 +825,8 @@ const LEGACY_CAP=6
 const UNLOCK={parry:2,boost:3,cry:4,forge:5}
 let seenWave=0,fresh=new Set()
 // Between waves the hero picks one of up to three doors (wave 2 onward); a rest is fixed before the Abt.
-let road={doors:[],elite:-1,last:'',used:[],event:-1},minTier=0
+const freshRoad=()=>({doors:[],elite:-1,last:'',used:[],event:-1,stun:false})
+let road=freshRoad(),minTier=0,checkRoad=''
 const eliteMods=[['Gepanzert','+2 Deckung zu Beginn'],['Rasend','+25 % Schaden'],['Zäh','+35 % LP']]
 const doorInfo={fight:['Kreuzgang','Normaler Kampf',0],elite:['Krypta','Elite · harter Kampf, seltene Beute, +10 Gold',3],rest:['Kapelle','Rast · Heilen oder kostenlos schmieden',9],event:['Seitengang','Ein Ereignis vor dem Kampf',5]}
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
@@ -1226,7 +1227,7 @@ const events=[
  ['Offene Gruft','Aus einer Gruft steigt kalte Luft. Unten glänzt Metall.',[['Hinabsteigen · −20 LP, +2 Stärke',()=>hp>20,()=>{hp-=20;stats[0]+=2}],['Weitergehen',()=>true,()=>{}]]],
  ['Brunnen der Novizen','Das Wasser ist klar, auf dem Grund liegen Münzen.',[['Trinken · +35 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+35)}],['Münzen herausfischen · +15 Gold',()=>true,()=>{gold+=15}]]],
  ['Sturmglocke','Vom Glockenturm hängt ein Seil herab.',[['Läuten · der nächste Gegner beginnt betäubt',()=>true,()=>{road.stun=true}],['Weitergehen',()=>true,()=>{}]]],
- ['Verlassene Esse','In der Klosterschmiede glüht noch Kohle, aber niemand ist da.',[[()=>{const i=bestForge();return i<0?'Ein Teil kostenlos verbessern':itemName(gear[i])+' kostenlos verbessern'},()=>gear.some(g=>g&&forgeCost(g)),()=>{const i=bestForge();if(i>=0){gear[i]=improved(gear[i]);ring=bonus(0)}}],['Werkzeug mitnehmen · +10 Gold',()=>true,()=>{gold+=10}]]]
+ ['Verlassene Esse','In der Klosterschmiede glüht noch Kohle, aber niemand ist da.',[[()=>{const i=bestForge();return i<0?'Ein Teil kostenlos verbessern':itemName(gear[i])+' kostenlos verbessern'},()=>bestForge()>=0,()=>{const i=bestForge();if(i>=0){gear[i]=improved(gear[i]);ring=bonus(0)}}],['Werkzeug mitnehmen · +10 Gold',()=>true,()=>{gold+=10}]]]
 ]
 const paths=['Berserker','Sturmbrecher','Blutpakt']
 const talents=[
@@ -1296,7 +1297,7 @@ function finish(won,restoring=false){
 
 function ascend(){
  if(mode!=='end'||!wonRun)return
- cycle++;phase=1;wonRun=false;hp=maxhp();xp=0
+ cycle++;phase=1;wonRun=false;hp=maxhp();xp=0;road=freshRoad()
  counterCD=shoulderCD=potionWave=0;broken=freeze=0;labels=[];parts=[];shake=fl=0
  if(talents.some((_,i)=>canLearn(i))){
  lv++;choice=-1;treeTab=Math.max(skill,0);mode='level';level();hud();return
@@ -1308,13 +1309,14 @@ const saveKey='outlevel-god-run-1'
 let checkpoint=null
 function stateData(){return [mode,w,lv,xp,gold,hp,eh,mx,stats,tal,skill,rage,turn,risk,combo,blocked,counterCD,plan,guard,cap,broken,shoulderCD,breaks,peak,inputs,hits,gear,offers,phase,profit,rolls,choice,null,wonRun,stash,renown,audio,potionWave,rageMax,stake,learned,marks,shout,cycle]}
 function markWave(){
- checkpoint=JSON.stringify(stateData())
+ checkpoint=JSON.stringify(stateData());checkRoad=JSON.stringify(road)
 }
 function retryWave(){
  if(mode!=='end'||wonRun||!checkpoint)return
  const volumeSetting=audio
  const saved=JSON.parse(checkpoint)
  restore(saved)
+ try{road=Object.assign(freshRoad(),JSON.parse(checkRoad))}catch{road=freshRoad()}
  audio=volumeSetting;volume()
  hp=maxhp();freeze=death=shake=stagger=fl=crack=wait=0
  act=null;queued=null;parts=[];labels=[];shards=[];held.clear()
@@ -1324,7 +1326,7 @@ function retryWave(){
 function persist(){
  if(!loaded||mode==='layout'||mode==='bag'||mode==='help'||mode==='dead'||mode==='lost')return
  try{
- localStorage.setItem(saveKey,JSON.stringify([...stateData(),checkpoint]));localStorage.setItem(saveKey+'-road',JSON.stringify(road))
+ localStorage.setItem(saveKey,JSON.stringify([...stateData(),checkpoint]));localStorage.setItem(saveKey+'-road',JSON.stringify({...road,check:checkRoad}))
  saveStatus='Lokal gespeichert'
  }catch{saveStatus='Speichern nicht verfügbar'}
 }
@@ -1340,7 +1342,7 @@ function restore(snapshot){
  charge=plan==='attack'?1:0;lastMove=0;beat=phase===2?['attack','block','smash'].indexOf(plan)+1:0
  if(!omens[plan])plan=broken?'stun':risk?'attack':'block'
  if(skill>=0)$('two').innerHTML='<kbd>'+keyOf(1)+'</kbd> '+titles[skill]
- try{const r=JSON.parse(localStorage.getItem(saveKey+'-road'));if(r&&Array.isArray(r.doors))road=Object.assign(road,r)}catch{}
+ try{const r=JSON.parse(localStorage.getItem(saveKey+'-road'));if(r&&Array.isArray(r.doors)){checkRoad=r.check||'';delete r.check;road=Object.assign(freshRoad(),r)}}catch{}
  if(mode==='loot')showLoot()
  if(mode==='level')level()
  if(mode==='road')showRoad()
@@ -1931,22 +1933,23 @@ function reward(){act=null;
  if(road.elite>=0){gold+=10;profit+=10;minTier=1}
  road.elite=-1
  if(w===10){minTier=0;finish(true);return}
- mode='loot';newOffers();minTier=0;showLoot();hud()
+ mode='loot';newOffers();showLoot();hud()
 }
 function reroll(){if(mode!=='loot'||gold<10||rolls)return;rolls++;gold-=10;newOffers();sound('Frostring',1.45);showLoot();hud()}
 function equip(i){
  if(mode!=='loot'||(i!==-1&&!offers[i]))return
+ minTier=0
  if(i<0)gold+=12
  else{const g=offers[i];gear[g.slot]=g;ring=bonus(0);sound('Frostring',1.1+g.tier*.18)}
  offers=[];$('panel').hidden=true
  if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-1;sound('Aufstieg');level();hud()}else crossroad()
 }
-function bestForge(){let best=-1;gear.forEach((g,i)=>{if(g&&forgeCost(g)&&(best<0||forgeCost(g)<forgeCost(gear[best])))best=i});return best}
+function bestForge(){let best=-1;if(!opened('forge'))return best;gear.forEach((g,i)=>{if(g&&forgeCost(g)&&(best<0||forgeCost(g)<forgeCost(gear[best])))best=i});return best}
 function crossroad(){
  if(w<2||w>=10){next();return}
  if(w===9){road.doors=['rest']}
  else{
-  const pool=['elite','rest','event'].filter(k=>!(k==='rest'&&road.last==='rest')&&!(k==='event'&&road.used.length>=events.length))
+  const pool=['elite','rest','event'].filter(k=>!(k==='rest'&&(road.last==='rest'||w===8))&&!(k==='event'&&road.used.length>=events.length))
   for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
   road.doors=['fight',...pool.slice(0,2)]
  }
@@ -1968,15 +1971,15 @@ function takeDoor(k){
 }
 function enter(){$('panel').hidden=true;next()}
 function showRest(){
- const heal=round(maxhp()*.3),i=bestForge()
- panel(heading('Kapelle','Rast')+'<div class="doors"><button class="tile item door" style="--tone:#8affd4" onclick="restHeal()">'+glyph(9)+'<h3>Ausruhen</h3><b>+'+heal+' LP</b></button><button class="tile item door" style="--tone:#ffd08a" onclick="restForge()" '+(i<0?'disabled':'')+'>'+glyph(4)+'<h3>Am Amboss</h3><b>'+(i<0?'Nichts zu schmieden':itemName(gear[i])+' kostenlos verbessern')+'</b></button></div>')
+ const heal=Math.max(0,Math.min(round(maxhp()*.3),maxhp()-hp)),i=bestForge()
+ panel(heading('Kapelle','Rast')+'<div class="doors"><button class="tile item door" style="--tone:#8affd4" onclick="restHeal()">'+glyph(9)+'<h3>Ausruhen</h3><b>+'+heal+' LP · danach '+(hp+heal)+'/'+maxhp()+'</b></button><button class="tile item door" style="--tone:#ffd08a" onclick="restForge()" '+(i<0?'disabled':'')+'>'+glyph(4)+'<h3>Am Amboss</h3><b>'+(i<0?(opened('forge')?'Nichts zu schmieden':'Schmiede ab Welle '+UNLOCK.forge):itemName(gear[i])+' kostenlos verbessern')+'</b></button></div>')
  persist()
 }
 function restHeal(){if(mode!=='rest')return;hp=Math.min(maxhp(),hp+round(maxhp()*.3));sound('Frostring',.85);enter()}
 function restForge(){const i=bestForge();if(mode!=='rest'||i<0)return;gear[i]=improved(gear[i]);ring=bonus(0);sound('Amboss',.89,.45);enter()}
 function showEvent(){
  const [name,text,choices]=events[road.event]
- panel(heading('Seitengang',name)+'<p class="tale">'+text+'</p><div class="doors">'+choices.map(([label,ok],i)=>'<button class="tile item door" style="--tone:#c9a8ff" onclick="eventPick('+i+')" '+(ok()?'':'disabled')+'><h3>'+(typeof label==='function'?label():label)+'</h3></button>').join('')+'</div>')
+ panel(heading('Seitengang',name)+'<p class="tale">'+text+'</p><div class="doors">'+choices.map(([label,ok],i)=>'<button class="tile item door" style="--tone:#c9a8ff" onclick="eventPick('+i+')" '+(ok()?'':'disabled')+'><h3>'+(typeof label==='function'?label():label)+'</h3></button>').join('')+'</div><div class="row rule"><span>'+hp+'/'+maxhp()+' LP</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div>')
  persist()
 }
 function eventPick(i){

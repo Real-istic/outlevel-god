@@ -160,6 +160,10 @@ load("w=9;mode='road';crossroad();assert.deepEqual(road.doors,['rest']);takeDoor
 store.clear()
 load("w=4;road.last='rest';for(let k=0;k<30;k++){crossroad();assert(!road.doors.includes('rest'),'no two rests in a row')};road.last='';road.used=[];road.doors=['fight','event'];mode='road';takeDoor('event');assert.equal(mode,'event');const e=road.event;persist()")
 load("assert.equal(mode,'event');assert(road.event>=0&&road.used.includes(road.event));const g=gold;eventPick(1);assert.equal(w,5);assert.equal(mode,'ready')")
+store.clear()
+load("for(let k=0;k<40;k++){w=8;road.last='';crossroad();assert(!road.doors.includes('rest'),'no rest right before the fixed rest')};road=freshRoad();road.used=[0,1,2,3,4,5];w=3;crossroad();assert.equal(road.doors.length,3)")
+load("w=5;road=freshRoad();markWave();w=7;road.elite=0;persist();mode='end';wonRun=false;retryWave();assert.equal(w,5);assert.equal(road.elite,-1,'retry starts without the later elite')")
+load("road.used=[0,1,2];mode='end';wonRun=true;ascend();assert.deepEqual(road.used,[],'new storm resets events')")
 console.log("Crossroads: doors, elite, fixed rest before the Abt, events, saved mid-choice OK")
 
 store.clear()
