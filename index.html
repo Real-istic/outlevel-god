@@ -50,7 +50,7 @@ function preloadArt(src){
 <!-- preload-art -->
 <style>
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
-[hidden]{display:none!important}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.87cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
+[hidden]{display:none!important}.trait{font-size:1cqw;color:#d9d0de;margin-top:.1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.9cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.87cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
 .row,nav,.flex,.side,.vitals,.pips,.tools{display:flex;align-items:center;gap:.7cqw}.row{justify-content:space-between}.col{display:grid;gap:.6cqw}.ico{display:inline-block;width:2cqw;aspect-ratio:1;background:url(icons.png) no-repeat;background-size:400% 400%;mix-blend-mode:screen;flex:none;vertical-align:middle}
 header{display:grid;grid-template-columns:1fr 26% 1fr;align-items:start;padding:1.75cqw 2.45cqw 0}header .side{gap:1cqw}.vitals{flex:1;align-items:stretch;flex-direction:column;gap:.48cqw}.portrait{width:6.3cqw;height:6.3cqw;padding:.19cqw;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);background:linear-gradient(125deg,#ffdf94,#734e36 45%,#ca9855);align-self:flex-start}.portrait div{width:100%;height:100%;clip-path:inherit;background-color:#21182c;background-repeat:no-repeat;box-shadow:inset 0 0 1.3cqw #070614;border:.2cqw solid #090715}
 .hero{background-image:var(--art);background-size:615%;background-position:17% 3%}
@@ -501,7 +501,7 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 <div class="cryDock"><button id="cry" onclick="warcry()" aria-describedby="cryHint"></button><button id="cryHelp" aria-label="Kriegsruf erklären" aria-expanded="false" aria-controls="cryDetails" onclick="toggleCryHelp()">?</button><div id="cryHint"></div>
 <div id="cryDetails" hidden></div></div></div></div>
 <div class="place"><small id="wave" class="orn"></small><h1 id="area"></h1><div id="track"></div></div>
-<div id="enemy" class="side"><div class="vitals"><div class="row"><h3 id="name"></h3><span id="ehp" class="num"></span></div><div class="bar"><span class="trail" id="ehTrail"></span><i id="eh"></i><span id="forecast"></span></div><div class="row"><span class="flex" id="guard"></span><span class="weak" id="weak"></span></div></div><div class="portrait"><div id="foepic"></div></div></div>
+<div id="enemy" class="side"><div class="vitals"><div class="row"><h3 id="name"></h3><span id="ehp" class="num"></span></div><div class="bar"><span class="trail" id="ehTrail"></span><i id="eh"></i><span id="forecast"></span></div><div class="row"><span class="flex" id="guard"></span><span class="weak" id="weak"></span></div><div id="trait" class="trait"></div></div><div class="portrait"><div id="foepic"></div></div></div>
 </header>
 <div id="intent" role="img" aria-live="polite"></div>
 <div id="hint" role="status"></div>
@@ -710,6 +710,7 @@ function answer(){
  labels.push({x:kind===1?173:159,y:110,n:'−'+a.cost,k:'#ff8771',word:a.move==='smash'?'SCHWERER TREFFER':'',age:0,power:2})
  sound('Treffer',a.move==='smash'?.66:.87,.62);thump(a.move==='smash'?3:1)
  shake=a.move==='smash'?6:3;freeze=a.move==='smash'?78:44;pulse('hp',true)
+ if(foeType()===2&&rage>0){rage--;rageFeedback('−1 Wut · Kälte');pulse('rage',true)}
  if(!hp){mode='lost';wait=460}
  }else if(a.restore){
  eh+=a.restore
@@ -817,9 +818,10 @@ function bar(id,x){
  $(id).style.width=clamp(x)*100+'%'}
 
 
+const LEGACY_CAP=6
 const foes=['Ziegenkrieger','Ordensritter','Frostgeist','Abt der Leere']
 const sequence=[0,1,2,0,2,1,2,0,1,3]
-let kind=0,plan="block",counterCD=0,guard=2,cap=2,broken=0,shoulderCD=0,breaks=0,peak=0,shards=[],crack=0
+let charge=0,lastMove=0,beat=0;let kind=0,plan="block",counterCD=0,guard=2,cap=2,broken=0,shoulderCD=0,breaks=0,peak=0,shards=[],crack=0
 
 const slots=['Ring','Armschienen','Amulett','Helm','Brustpanzer','Stiefel','Gürtel','Handschuhe']
 const affixes=['des Zorns','der Jagd','der Wut','des Echos','der Ernte','der Nacht']
@@ -848,7 +850,7 @@ function volume(){
  $('sound').title=gain?'Ton ausschalten':'Ton einschalten'
 }
 let saveStatus='Lokaler Spielstand'
-const abilities=['Nimmt 3 Deckung. Dreifacher Schaden bei halbem Gegnerleben oder weniger.','Trifft hart und stoppt den Gegenangriff.','Du heilst dich um 55 % des Schadens, den du austeilst.']
+const abilities=['Nimmt 3 Deckung. Dreifacher Schaden bei halbem Gegnerleben oder weniger.','Viel Schaden. Stoppt einen normalen Angriff und halbiert einen schweren.','Du heilst 30 % des Schadens, den du austeilst.']
 const abilityIcons=[15,2,3]
 function pulse(id,strong=false){
  const el=$(id)
@@ -860,7 +862,7 @@ function gearIcon(i){
 }
 const omens={
  attack:['Angriff','#ff9845','Der Gegner schlägt zurück.'],
- smash:['Schwerer Angriff','#ff4149','Kein Konter möglich. Ein Deckungsbruch oder Donnerfaust stoppt den Angriff.'],
+ smash:['Schwerer Angriff','#ff4149','Nicht konterbar. Brichst du seine Deckung, fällt er aus. Donnerfaust halbiert ihn.'],
  block:['Block','#64caff','Halbiert deinen Schaden, außer du brichst die Deckung.'],
  heal:['Heilung','#57f79c','Der Gegner heilt sich nach deinem Schlag. Ein Deckungsbruch stoppt ihn.'],
  stun:['Betäubt','#c9afff','Der Gegner kann nicht handeln.']
@@ -879,13 +881,35 @@ function showSign(){
  node.className=state
  node.innerHTML=k==='smash'?'<i class="dangerSeal"></i><i class="dangerWave"></i>'+Array.from({length:10},(_,i)=>'<i class="cinder" style="--x:'+((i%2?1:-1)*(2.1+i%5*.28))+'cqw;--lag:-'+(i*.419)+'s"></i>').join('')+sigil(k)+'<strong>UNBLOCKBAR</strong>':sigil(k)
 }
+// 0 Ziegenkrieger, 1 Ordensritter, 2 Frostgeist, 3 Abt, 4 Spiegelgeist (Welle 7)
+function foeType(){return w===7?4:kind}
+function pattern(t,roll,prev){
+ if(t===0){if(charge>=2)return 'smash';return roll<15&&prev!=='block'?'block':'attack'}
+ if(t===1)return roll<45&&prev!=='block'?'block':roll>84&&prev!=='smash'?'smash':'attack'
+ if(t===2)return eh<mx*.75&&prev!=='heal'&&roll<30?'heal':roll<45&&prev!=='block'?'block':roll>78&&prev!=='smash'?'smash':'attack'
+ if(t===4)return ['attack','attack','smash','block','block'][lastMove]
+ if(phase===2)return ['attack','block','smash'][beat%3]
+ return eh<mx*.68&&prev!=='heal'&&roll<12?'heal':roll<28&&prev!=='block'?'block':roll>65&&prev!=='smash'?'smash':'attack'
+}
+function traitLine(){
+ const el=$('trait');if(!el)return
+ const t=foeType(),ab=t===3&&phase===2
+ const name=['Anlauf','Schildwall','Kälte','Leere','Spiegel'][t],rule=ab?'Blutmond':name
+ const text=t===0?(plan==='smash'?'Nächster Zug: schwerer Angriff':'Schwerer Angriff nach 2 Angriffen · noch '+(2-Math.min(charge,2))+' Angriff'+(2-Math.min(charge,2)===1?'':'e')):
+  t===1?'Jeder Block stellt 1 Deckung wieder her':
+  t===2?'Seine Treffer kosten dich 1 Wut · Starke Heilung':
+  t===4?'Konter → Schwer · Stoß → Block · sonst Angriff':
+  ab?(beat%3===0&&plan==='smash'?'Nächster Zug: schwerer Angriff':'Jeder 3. Zug ein schwerer Angriff · in '+(((3-beat%3)%3)||3)+(((3-beat%3)%3)===1?' Zug':' Zügen')):'Ab halben LP: Blutmond'
+ const html='<b>'+rule+'</b> '+text
+ if(el.innerHTML!==html)el.innerHTML=html
+}
 function choose(){
  if(!eh||broken){plan='stun';risk=0;return}
- const roll=rand(100),prev=plan
- plan=!turn?(w===1?'block':['attack','block','attack','smash'][kind]):w===1&&turn===1?'attack':
- eh<mx*.68&&prev!=='heal'&&roll<12?'heal':roll<28&&prev!=='block'?'block':
- roll>65&&prev!=='smash'?'smash':'attack'
- const base=Math.max(3,15+w*2+cycle*5-(hasTalent(11)?3:0)+(w>=5&&w<=9?3:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?6:0))
+ const roll=rand(100),prev=plan,t=foeType()
+ plan=!turn?(w===1?'block':['attack','block','attack','smash','attack'][t]):w===1&&turn===1?'attack':pattern(t,roll,prev)
+ if(t===0){if(plan==='smash')charge=0;else if(plan==='attack')charge++}
+ if(t===3&&phase===2)beat++
+ const base=Math.max(3,15+w*2+(cycle*13+Math.max(0,cycle-2)*8)-(hasTalent(11)?3:0)+(w>=4&&w<=9?5:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?1:0))
  risk=plan==='attack'?base+rand(3):plan==='smash'?round(base*1.65)+rand(4):0
 }
 
@@ -938,7 +962,7 @@ function combatTip(){
  const key=i=>'['+keyOf(i)+'] '+moveName(i)
  if(broken)return 'Betäubt · Dein nächster Treffer macht +'+(100+bonus(3)+(hasTalent(10)?40:0))+' % Schaden.'
  if(!turn&&w===1&&!cycle)return key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
- if(plan==='smash')return 'Unblockbar · '+(skill===1&&rage>=3?key(1)+' unterbricht den Angriff.':'Brich '+guard+' Deckung, um den Angriff zu stoppen.')
+ if(plan==='smash')return 'Unblockbar · '+(skill===1&&rage>=3?key(1)+' '+titles[1]+' halbiert den Schaden.':'Brich '+guard+' Deckung, um den Angriff zu stoppen.')
  if(plan==='heal')return 'Heilung · Brich die Deckung, um die Heilung zu stoppen.'
  if(plan==='block'&&guard<=guardLoss(3)&&!shoulderCD)return key(3)+' bricht den Block. Nächster Treffer ×2.'
  if(plan==='block')return 'Block · Halber Schaden, solange die Deckung hält.'
@@ -1061,6 +1085,7 @@ function hud(){
  $('enemy').hidden=!eh;$('intent').hidden=!eh
  bar('eh',eh/mx);bar('hp',hp/maxhp());bar('xp',lv>=22?1:xp/neededXP())
  $('guard').innerHTML=broken?'<b class="aqua">Betäubt</b>':'Deckung '+pips(guard,cap)
+ traitLine()
  txt('weak',broken?broken+(broken===1?' freier Treffer':' freie Treffer'):guard+' / '+cap)
  showSign()
  actionBar()
@@ -1226,12 +1251,12 @@ function finish(won,restoring=false){
  if(won){
  if(!restoring){sound('Aufstieg',.86,.55);sound('Amboss',.6,.38,.28);sound('Frostring',1.22,.33,.68)}
  const sparks=Array.from({length:34},(_,i)=>'<i style="left:'+(i*37%100)+'%;animation-delay:-'+(i*.39)+'s;animation-duration:'+(3+i%5)+'s"></i>').join('')
- panel('<div class="triumph"><div class="glory">'+sparks+'<div class="figure"></div></div><div class="laurel">'+heading('Sturm '+(cycle+1)+' · Sieg über den Abt','Das Kloster ist gefallen')+'<div class="tally">'+[[peak,'Höchster Treffer'],[breaks,'Deckungsbrüche'],[blocked,'Konter']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join('')+'</div><h3>Vermächtnis gesichert</h3><p>Dein nächster Barbar startet mit +'+Math.min(12,renown+stash)+' Stärke. Der Bonus bleibt auch bei einer Niederlage.</p><div class="challenge"><b>Sturm '+(cycle+2)+' · Das Kloster erhebt sich</b><p>Behalte Talente, Gold und Ausrüstung. Zehn stärkere Gegner warten.'+(lv<22?' Wähle vorher ein Bonustalent.':'')+'</p><button class="primary" onclick="ascend()">Mit diesem Barbaren weiter →</button></div><button class="minor" onclick="restart()">Neuen Barbaren beginnen</button></div></div>')
+ panel('<div class="triumph"><div class="glory">'+sparks+'<div class="figure"></div></div><div class="laurel">'+heading('Sturm '+(cycle+1)+' · Sieg über den Abt','Das Kloster ist gefallen')+'<div class="tally">'+[[peak,'Höchster Treffer'],[breaks,'Deckungsbrüche'],[blocked,'Konter']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join('')+'</div><h3>Vermächtnis gesichert</h3><p>Dein nächster Barbar startet mit +'+Math.min(LEGACY_CAP,renown+stash)+' Stärke. Der Bonus bleibt auch bei einer Niederlage.</p><div class="challenge"><b>Sturm '+(cycle+2)+' · Das Kloster erhebt sich</b><p>Behalte Talente, Gold und Ausrüstung. Zehn stärkere Gegner warten.'+(lv<22?' Wähle vorher ein Bonustalent.':'')+'</p><button class="primary" onclick="ascend()">Mit diesem Barbaren weiter →</button></div><button class="minor" onclick="restart()">Neuen Barbaren beginnen</button></div></div>')
  hud();return
  }
  const cp=checkpoint&&JSON.parse(checkpoint)
  const retry=cp?'<div class="refuge"><small>Rückkehrpunkt · Sturm '+(cp[43]+1)+'</small><h3>Welle '+cp[1]+' · '+(cp[1]>=7?'Kathedrale':'Klosterhof')+'</h3><div class="savedStats"><b>Stufe '+cp[2]+'</b><b>'+cp[4]+' Gold</b><b>'+cp[26].filter(Boolean).length+' / 8 Teile</b><b>'+cp[38]+' Wutplätze</b></div><p>Du kehrst mit vollen LP zurück. Fortschritte nach diesem Punkt gehen verloren.</p><button class="primary" onclick="retryWave()">Ab Welle '+cp[1]+' weiterspielen</button></div>':''
- panel(heading('Sturm '+(cycle+1)+' · Welle '+w,'Gefallen')+retry+'<div class="row rule"><span>Neuer Barbar mit +'+Math.min(12,renown+stash)+' Startstärke</span><button class="minor" onclick="restart()">Neu beginnen</button></div>');hud()
+ panel(heading('Sturm '+(cycle+1)+' · Welle '+w,'Gefallen')+retry+'<div class="row rule"><span>Neuer Barbar mit +'+Math.min(LEGACY_CAP,renown+stash)+' Startstärke</span><button class="minor" onclick="restart()">Neu beginnen</button></div>');hud()
 }
 
 function ascend(){
@@ -1298,7 +1323,7 @@ function restart(){
 $('bag').onclick=()=>{openBag();$('bag').blur()}
 function prepare(){settled=clock;
  kind=sequence[w-1];cap=guard=[2,3,3,3,3,4,4,4,5,5][w-1]
- broken=0;choose();crack=0;shards=[]
+ broken=0;charge=0;lastMove=0;beat=0;choose();crack=0;shards=[]
 }
 function active(){return mode==='run'||mode==='ready'}
 function unlocked(){return loaded&&active()&&eh>0&&!act&&freeze<=0}
@@ -1314,7 +1339,7 @@ function request(i){
  if(!busy())return
  // Schulterstoß still cooling after this exchange can never fire: say so now instead of queueing.
  const left=i===3?(act?.id===3?1:shoulderCD-(act&&!act.hit?1:0)):0
- if(left>0){showNote(moveName(i)+' · Noch '+left+(left===1?' Zug':' Züge'));pulse(actionIDs[i]);return}
+ if(left>0){showNote(moveName(i)+' · bereit in '+left+(left===1?' Zug':' Zügen'));pulse(actionIDs[i]);return}
  queued={i,age:0};sound('Schwung',2.2,.07);actionBar()
 }
 function flushQueue(){
@@ -1413,7 +1438,7 @@ function drawRage(){
 
 function mult(i){return baseMult(i)*(hasTalent(20)&&hp<=maxhp()/2?1.25:1)*(shout&&i!==2?1.35:1)}
 function baseMult(i){
- return i===3?.64:i===2?.72:i===4?1+rageSpend()*(rageBonus()/100):i===1?(1+.18*tal[skill])*(skill===1?1.50:skill===0&&eh<=mx/2?3:1.35):1
+ return i===3?.64:i===2?.72:i===4?1+rageSpend()*(rageBonus()/100):i===1?(1+.18*tal[skill])*(skill===1?1.35:skill===0?(eh<=mx/2?3:1.6):1.2):1
 }
 function strike(i){
  if(!unlocked()||i===1&&(skill<0||rage<3)||i===3&&shoulderCD>0||i===2&&!canCounter()||i===4&&!rage)return
@@ -1814,12 +1839,12 @@ function hit(id){
  const oldRage=rage
  rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(spent||special)stake=1;shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
  if(rage>oldRage){rageFeedback('+'+(rage-oldRage)+' Wut');pulse('rage');if(rage>stake&&stake<maxStrike)pulse('more')}
- if(special&&skill===2)hp=Math.min(maxhp(),hp+round(n*.55))
+ if(special&&skill===2)hp=Math.min(maxhp(),hp+round(n*.30))
  if(eh&&plan==='heal'&&!shattered){
- const recovered=Math.min(mx-eh,round(mx*.08),32)
+ const recovered=foeType()===2?Math.min(mx-eh,round(mx*.12),48):Math.min(mx-eh,round(mx*.08),32)
  act.restore=recovered
  }
- const cost=eh&&!parry&&!heavy&&!shattered?act.risk:0
+ const cost=eh&&!parry&&!shattered?(heavy?(act.move==='smash'?round(act.risk*.5):0):act.risk):0
  act.cost=cost
  act.contact=cost?(act.move==='smash'?367:242):act.restore?277:0
  if(cost)combo=0
@@ -1839,10 +1864,12 @@ function hit(id){
 
  if(shattered)pulse('guard',true)
  if(kind===3&&phase===1&&eh>0&&eh<=mx*.5){
- phase=2;cap=6;if(!broken){guard=Math.max(3,guard)}
+ phase=2;cap=6;beat=0;if(!broken){guard=Math.max(3,guard)}
  sound('Aufstieg',.58,.44)
  labels.push({x:221,y:65,n:'BLUTMOND',k:'#ff7567',word:'PHASE II',age:0,power:1})
  }
+ lastMove=id
+ if(foeType()===1&&plan==='block'&&eh&&!shattered&&!exposed&&guard<cap){guard++;act.wall=true}
  if(!act.contact)choose()
  if(!eh){
  mode='dead';death=0;freeze=Math.max(freeze,125)
@@ -1869,7 +1896,7 @@ function equip(i){
  if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-1;sound('Aufstieg');level();hud()}else next()
 }
 function next(){
- w++;mx=eh=round([0,70,126,150,195,240,290,320,365,405,640][w]*(1+.65*cycle+.085*cycle*cycle));death=0;turn=combo=0;prepare();mode='ready'
+ w++;mx=eh=round([0,70,126,150,195,240,290,320,365,405,640][w]*(1+.6*cycle+.03*cycle*cycle));death=0;turn=combo=0;prepare();mode='ready'
  if(w===1||w===6||!checkpoint)markWave()
  hud()
  if(w===6){sound('Frostring',1.22,.28);showNote('Rückkehrpunkt erreicht · Bei Niederlage weiter ab Welle 6')}
@@ -2213,7 +2240,7 @@ window.addEventListener('load',()=>{
  }
  loaded=true
  for(const [j,key] of [[1,'art'],[3,'foes'],[4,'boss']])document.querySelector('main').style.setProperty('--'+key,'url('+pics[j].src+')')
- try{renown=Math.min(12,Math.max(0,Number(localStorage.getItem(saveKey+'-legacy'))||0));stats[0]+=renown}catch{}
+ try{renown=Math.min(LEGACY_CAP,Math.max(0,Number(localStorage.getItem(saveKey+'-legacy'))||0));stats[0]+=renown}catch{}
  restore();if(active()&&!checkpoint)markWave();hud();render();$('intro').remove();requestAnimationFrame(frame)
 })
 </script></html>

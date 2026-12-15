@@ -221,3 +221,25 @@ assert.equal(queued,null,'enemy death empties the buffer');assert.equal(inputs,1
 for(let i=0;i<300;i++)tick(10);assert.equal(inputs,1,'no stale strike after the fight')
 `)
 console.log("Input buffer: queue, latest wins, expiry OK")
+
+store.clear()
+load(`
+function settle(){let n=0;while((act||freeze>0)&&n<600){tick(10);n++}}
+function enemyAt(wave){w=wave;mx=eh=5000;hp=9999;stats[2]=999;prepare();turn=1}
+// Ziegenkrieger: two attacks, then a Wucht, every time
+enemyAt(4);charge=0;plan='attack';const seen=[];for(let i=0;i<12;i++){choose();seen.push(plan)}
+for(let i=0;i<seen.length;i++)if(seen[i]==='smash')assert.deepEqual(seen.slice(Math.max(0,i-2),i).filter(x=>x==='attack').length>=1,true)
+let atk=0;for(const x of seen){if(x==='attack')atk++;if(x==='smash'){assert.equal(atk,2,'Wucht after exactly two attacks');atk=0}}
+assert(seen.includes('smash'))
+// Ordensritter: block restores 1 guard
+enemyAt(2);guard=2;plan='block';eh=4000;strike(0);settle();assert.equal(guard,2,'punch takes 1, Schildwall gives it back')
+// Frostgeist: landed attack drains 1 rage, heals for 12 %
+enemyAt(3);rage=2;plan='attack';risk=5;guard=cap=9;strike(3);settle();assert.equal(rage,1,'Kälte drains rage')
+// Spiegelgeist answers the last move
+enemyAt(7);lastMove=2;choose();assert.equal(plan,'smash');lastMove=3;choose();assert.equal(plan,'block');lastMove=0;choose();assert.equal(plan,'attack')
+// Abt phase II: fixed rhythm, every third turn a Wucht
+enemyAt(10);phase=2;beat=0;const rhythm=[];for(let i=0;i<6;i++){choose();rhythm.push(plan)}
+assert.deepEqual(rhythm,['attack','block','smash','attack','block','smash'])
+traitLine()
+`)
+console.log("Enemy patterns: Anlauf, Schildwall, Kälte, Spiegel, Blutmond OK")

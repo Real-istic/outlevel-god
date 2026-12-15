@@ -37,7 +37,7 @@ for(const st of ['jab','spam','rush','rage','execute','blood','mixed','str','sel
  const a=[0,0,0,0,0,0,0],waves=Array(11).fill(0)
  for(let i=1;i<=N;i++){
  const el={style:{},classList:{toggle(){}},blur(){}},els={}
- const row=run(st,i*7919,st==='legacy'?12:0,{}, {getElementById:id=>els[id]??={...el},querySelector:()=>({getContext:()=>({scale(){}})})},class{},Object.create(Math))
+ const row=run(st,i*7919,st==='legacy'?6:0,{}, {getElementById:id=>els[id]??={...el},querySelector:()=>({getContext:()=>({scale(){}})})},class{},Object.create(Math))
  row.forEach((v,j)=>a[j]+=v);waves[row[1]]++
  }
  console.log(st,'win%',(100*a[0]/N).toFixed(1),'wave',(a[1]/N).toFixed(1),'hurt%',Math.round(100*a[3]/a[2]),'perfect%',Math.round(100*a[4]/a[1]),'boss',waves[10],(a[5]/(waves[10]||1)).toFixed(1),'turns',Math.round(a[2]/N))
