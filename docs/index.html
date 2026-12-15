@@ -344,11 +344,13 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 #panel .dialog:has(.capacity){gap:.58cqw;padding:1.48cqw 2cqw}
 #rage{white-space:nowrap}
 #panel .dialog:has(.forest){width:86cqw;gap:1cqw;padding:1.55cqw 2cqw}
-.boons{display:grid;grid-template-columns:repeat(4,1fr);gap:.8cqw}
-.boons button{display:grid;gap:.2cqw;text-align:left;padding:.5cqw .8cqw;background:#13111d;border:1px solid #5b5063;color:#ccc0cb}
-.boons b{font:bold 1.36cqw Georgia;color:#ffcf8a}
+#panel .dialog:has(.boons){width:62cqw;gap:1.2cqw;padding:1.55cqw 2cqw}
+.boons{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
+.boons button{display:grid;justify-items:center;gap:.35cqw;padding:1.1cqw .6cqw;background:#13111d;border:1px solid #5b5063;color:#ccc0cb}
+.boons kbd{font-size:.94cqw;color:#b7adc6}
+.boons b{font:bold 1.6cqw Georgia;color:#ffcf8a}
 .boons span{font-size:1.06cqw}
-.boons em{font-style:normal;color:#9fe8b0;font-weight:600}
+.boons em{font-style:normal;font-size:1.2cqw;color:#9fe8b0;font-weight:600}
 .boons button[aria-checked=true]{border-color:#ffb160;background:linear-gradient(90deg,#3a2414,#1a1424);box-shadow:inset 0 -2px #ffb160}
 .boons button:hover{filter:brightness(1.18)}
 .forest{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
@@ -1166,12 +1168,12 @@ function heading(t,h){return '<div><small class="orn">'+t+'</small><h2>'+h+'</h2
 function panel(s){
  const root=$('panel'),fresh=root.hidden
  if(!root.querySelectorAll){root.innerHTML=s;root.hidden=false;return}
- const idx=[...root.querySelectorAll('button')].indexOf(document.activeElement),inBoons=!!document.activeElement?.closest?.('.boons')
+ const idx=[...root.querySelectorAll('button')].indexOf(document.activeElement)
  if(fresh)root.innerHTML='<div class="dialog"></div>'
  root.hidden=false
  root.querySelector('.dialog').innerHTML=s
  const buttons=[...root.querySelectorAll('button')]
- const focus=(inBoons&&root.querySelector('.boons [aria-checked=true]'))||root.querySelector('.forest .selected')||(s.includes('class="routes"')?root.querySelector('.routes button[aria-pressed=true]'):null)|| (s.includes('Lauf aufgeben')?buttons.at(-1):idx>=0&&!buttons[idx]?.disabled?buttons[idx]:undefined)
+ const focus=root.querySelector('.boons [aria-checked=true]')||root.querySelector('.forest .selected')||(s.includes('class="routes"')?root.querySelector('.routes button[aria-pressed=true]'):null)|| (s.includes('Lauf aufgeben')?buttons.at(-1):idx>=0&&!buttons[idx]?.disabled?buttons[idx]:undefined)
  ;(focus||buttons.find(b=>b.matches(".selected"))||buttons.find((b,i)=>i>=idx&&!b.disabled)||buttons.find(b=>!b.disabled))?.focus({preventScroll:true})
 }
 
@@ -1285,7 +1287,7 @@ const parentOf=i=>i<12?treeOf(i):branches(treeOf(i))[(i-12)%3]
 const canLearn=i=>Number.isInteger(i)&&i>=0&&i<talents.length&&!hasTalent(i)&&(i<3||hasTalent(parentOf(i)))
 function switchTree(i){
  treeTab=i
- if(mode==='level'){if(choice>=0&&treeOf(choice)!==i)choice=-1;level()}else viewTrees()
+ if(mode==='level'){if(choice>=0&&treeOf(choice)!==i)choice=-1;if(choice!==-2)level()}else viewTrees()
 }
 function selectTalent(i){
  if(mode!=='level'||!canLearn(i))return
@@ -1312,12 +1314,19 @@ function statLine(i,add=0){
  return ['Schaden '+d+'–'+(d+5),'Abwehr '+(Math.floor(s[1]/2)+bonus(5)),'Max. LP '+(36+8*s[2]+(hasTalent(7)?24:0)),'Krit '+Math.min(70,12+2*s[3]+bonus(1)+(hasTalent(3)?10:0))+' %'][i]
 }
 function boons(){
- return '<div class="boons" role="radiogroup" aria-label="Wert steigern">'+statNames.map((t,i)=>'<button role="radio" aria-checked="'+(statPick===i)+'" onclick="statPick='+i+';level()"><b>'+t+' +5</b><span>'+statLine(i)+' → <em>'+statLine(i,5).replace(/^[^0-9]*/,'')+'</em></span></button>').join('')+'</div>'
+ return '<div class="boons" role="radiogroup" aria-label="Wert steigern">'+statNames.map((t,i)=>'<button role="radio" aria-checked="'+(statPick===i)+'" onclick="takeBoon('+i+')"><kbd>'+(i+1)+'</kbd><b>'+t+' +5</b><span>'+statLine(i)+'</span><em>→ '+statLine(i,5).replace(/^[^0-9]*/,'')+'</em></button>').join('')+'</div>'
+}
+// Level-up step one: a short screen with four values; one click (or 1–4) adds +5 and moves on to the talents.
+function takeBoon(i){
+ if(mode!=='level'||choice!==-2)return
+ statPick=i;stats[i]+=5;choice=-1
+ sound('Frostring',1.2,.3);level()
 }
 function level(){
  persist()
  const ok=canLearn(choice)
- panel(heading('Stufe '+lv+' · +5 auf einen Wert · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+boons()+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?titles[choice]+' ersetzt '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' beginnt bei Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
+ if(choice===-2){panel(heading('Stufe '+lv+' · Aufstieg','Werte steigern')+boons());return}
+ panel(heading('Stufe '+lv+' · '+statNames[statPick]+' +5 · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?titles[choice]+' ersetzt '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' beginnt bei Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
 }
 function finish(won,restoring=false){
  mode='end';wonRun=won;act=null
@@ -1338,7 +1347,7 @@ function ascend(){
  cycle++;phase=1;wonRun=false;hp=maxhp();xp=0;road=freshRoad()
  counterCD=shoulderCD=potionWave=0;broken=freeze=0;labels=[];parts=[];shake=fl=0
  if(talents.some((_,i)=>canLearn(i))){
- lv++;choice=-1;treeTab=Math.max(skill,0);mode='level';level();hud();return
+ lv++;choice=-2;treeTab=Math.max(skill,0);mode='level';level();hud();return
  }
  w=0;$('panel').hidden=true
  next();sound('Aufstieg',1.16,.43);showNote('Sturm '+(cycle+1)+' · Deine Talente und Ausrüstung bleiben aktiv')
@@ -1945,7 +1954,7 @@ function equip(i){
  if(i<0)gold+=12
  else{const g=offers[i];gear[g.slot]=g;ring=bonus(0);sound('Frostring',1.1+g.tier*.18)}
  offers=[];$('panel').hidden=true
- if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-1;sound('Aufstieg');level();hud()}else crossroad()
+ if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-2;sound('Aufstieg');level();hud()}else crossroad()
 }
 // Waves follow each other directly; a short title card opens each one.
 function crossroad(){next()}
@@ -1967,7 +1976,6 @@ function waveCard(){
 function accept(){
  if(mode!=='level'||!canLearn(choice))return
  const tree=treeOf(choice)
- stats[statPick]+=5
  if(choice<3)skill=choice
  else learned|=1<<choice
  tal[tree]++
@@ -2257,6 +2265,7 @@ onkeydown=e=>{
  if(list.length){e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus()}
  return
  }
+ if(mode==='level'&&choice===-2&&/^(Digit|Numpad)[1-4]$/.test(e.code)&&!e.repeat){e.preventDefault();takeBoon(+e.code.at(-1)-1);return}
  if(!$('panel').hidden&&e.code==='Space'){if(e.repeat)e.preventDefault();return}
  
  // Escape leaves any menu that has a way back: forge to loot, otherwise its Zurück/Schließen button.
