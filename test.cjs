@@ -27,7 +27,7 @@ if(technique===-1){
  assert(act.caught&&!act.hit&&freeze>0&&hp===100&&eh===enemyBefore&&hits===1)
  const stop=act.age;assert.equal(freeze,295);advance(270);assert.equal(act.age,stop)
  key('Space');up('Space');advance(150);assert(!act.hit&&eh===enemyBefore&&hits===1)
- advance(100);assert(!act.hit&&act.swing&&eh===enemyBefore);tick(77);assert(!act.hit);tick(1);assert(act.hit&&eh<enemyBefore&&freeze===175);tick(174);assert.equal(freeze,1);tick(1);assert.equal(freeze,0);tick(201);assert(!unlocked());tick(1);assert(unlocked());assert(hp===100&&rage===3&&hits===2)
+ advance(100);assert(!act.hit&&act.swing&&eh===enemyBefore);tick(77);assert(!act.hit);tick(1);assert(act.hit&&eh<enemyBefore&&freeze===175);tick(174);assert.equal(freeze,1);tick(1);assert.equal(freeze,0);tick(201);assert(!unlocked());tick(1);assert(act?.id===0&&!act.hit&&queued===null,'Faustschlag aus dem Puffer');assert(hp===100&&rage===3&&hits===2);while(act||freeze>0)tick(10)
  for(let i=0;i<150&&mode!=='end';i++){
  if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
  if(active()){
@@ -197,3 +197,27 @@ store.clear()
 load("audio=true;assert.equal(outputGain(),.5);$('loudness').oninput({target:{value:'27'}});assert.equal(outputGain(),.27);$('sound').onclick();assert.equal(outputGain(),0);assert.equal(levelPct,27);persist()")
 load("assert.equal(levelPct,27);assert.equal(outputGain(),0);$('sound').onclick();assert.equal(outputGain(),.27);setVolume(0);assert.equal(outputGain(),0);$('sound').onclick();assert.equal(outputGain(),.5);assert.equal(inputs,0)")
 console.log("Volume, mute, reload and zero recovery OK")
+
+store.clear()
+load(`
+function press(code){onkeydown({code,repeat:false,preventDefault(){}});onkeyup({code})}
+function until(f){let t=0;while(!f()&&t<5000){tick(10);t+=10}assert(t<5000);return t}
+guard=cap=2;mx=eh=999;press('Space');assert.equal(inputs,1);tick(60)
+press('KeyE');assert.equal(inputs,1,'buffered, not yet struck');assert.equal(queued.i,3)
+until(()=>inputs===2);assert.equal(act.id,3,'buffered move fires once the hero is free');assert.equal(queued,null)
+press('KeyE');assert.equal(queued,null,'cooling Schulterstoß is not queued')
+until(()=>!act&&freeze<=0);assert.equal(inputs,2)
+press('Space');tick(60);press('KeyE');press('Space');assert.equal(queued.i,0,'latest press wins')
+until(()=>inputs===4);assert.equal(act.id,0)
+until(()=>!act&&freeze<=0);press('Space');tick(10);press('KeyE');queued.age=BUFFER_MS+1
+until(()=>!act&&freeze<=0);assert.equal(inputs,5,'stale press expires');assert.equal(queued,null)
+`)
+store.clear()
+load(`
+function press(code){onkeydown({code,repeat:false,preventDefault(){}});onkeyup({code})}
+guard=cap=2;eh=1;press('Space');tick(20);press('KeyE');assert(queued)
+for(let i=0;i<120&&queued;i++)tick(10)
+assert.equal(queued,null,'enemy death empties the buffer');assert.equal(inputs,1)
+for(let i=0;i<300;i++)tick(10);assert.equal(inputs,1,'no stale strike after the fight')
+`)
+console.log("Input buffer: queue, latest wins, expiry OK")

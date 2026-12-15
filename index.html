@@ -223,6 +223,9 @@ footer .tools kbd,.dialog kbd{font:bold 1cqw Consolas;color:#ffda90;border:1px s
 .manage b{margin-left:auto;color:#ffd69e}
 .manage .ico{width:2.6cqw}
 #actions .action.pressed .state{color:#ffdc86}
+#actions .action.queued,#actions .action.queued:disabled,#actions .action.available.queued:not(.pressed):not(:hover),#actions .action.available.queued:not(.pressed):disabled{opacity:1;border-color:#ffbc67;background:linear-gradient(#3a2730,#1a1320);box-shadow:inset 0 0 .9cqw #ff9a3a55,0 0 .7cqw #ffb24a66;animation:queuedBeat .5s ease-in-out infinite alternate}
+#actions .action.queued .face,#actions .action.queued .label,#actions .action.queued:disabled:not(.pressed) .face,#actions .action.queued:disabled:not(.pressed) .label{opacity:1;filter:none}#actions .action.queued .label{color:#fff0d6}#actions .action.queued .sub{color:#ffd9a0}#actions .action.queued .state{color:#ffe7a8}
+@keyframes queuedBeat{to{box-shadow:inset 0 0 1.1cqw #ff9a3a77,0 0 1.1cqw #ffb24a99}}@media(prefers-reduced-motion:reduce){#actions .action.queued{animation:none}}
 #panel .dialog:has(.folio){width:66cqw;padding:1.75cqw 2.2cqw;overflow:visible;background:linear-gradient(110deg,#1d192b,#100e1e 74%);border-color:#b28a57}
 .folio{text-align:left}
 .bookHeader,.bookEnd,.bookTabs,.filters,.entry,.facts{display:flex;align-items:center}
@@ -921,13 +924,13 @@ function reason(i){
 }
 function actionBar(){
  for(const [i,id] of actionIDs.entries()){
- const b=$(id),why=reason(i),using=act?.id===i,ready=!why&&unlocked()
+ const b=$(id),why=reason(i),using=act?.id===i,ready=!why&&unlocked(),next=queued?.i===i
  const cd=i===2?counterCD:i===3?shoulderCD:0
  const info=using?'Im Einsatz':cd?'Noch '+why:why||['+1 Wut','3 Wut fix',hasTalent(6)?'+3 Wut':'+2 Wut','−'+guardLoss(3)+' Deckung','−'+rageSpend()+' Wut'][i]
  b.disabled=!ready
- for(const [cls,yes] of [['pressed',using],['cooling',cd>0],['available',!why],['primed',i===1&&ready&&stake===1]])b.classList.toggle(cls,!!yes)
- b.innerHTML='<span class="face"><span class="state">'+(using?'Aktiv':ready?i===4?'R · '+stake+'/'+maxStrike:'Bereit':'')+'</span>'+glyph(moveIcon(i))+'<kbd>'+keyOf(i)+'</kbd></span><span class="label">'+moveName(i)+'</span><span class="sub">'+info+'</span>'
- b.setAttribute?.('aria-label',keyOf(i)+' · '+moveName(i)+' · '+(ready?'Bereit · ':'')+info)
+ for(const [cls,yes] of [['queued',next],['pressed',using&&!next],['cooling',cd>0],['available',!why],['primed',i===1&&ready&&stake===1]])b.classList.toggle(cls,!!yes)
+ b.innerHTML='<span class="face"><span class="state">'+(next?'Als Nächstes':using?'Aktiv':ready?i===4?'R · '+stake+'/'+maxStrike:'Bereit':'')+'</span>'+glyph(moveIcon(i))+'<kbd>'+keyOf(i)+'</kbd></span><span class="label">'+moveName(i)+'</span><span class="sub">'+info+'</span>'
+ b.setAttribute?.('aria-label',keyOf(i)+' · '+moveName(i)+' · '+(next?'Als Nächstes · ':ready?'Bereit · ':'')+info)
  }
  $('skills').disabled=!unlocked()
 }
@@ -1254,7 +1257,7 @@ function retryWave(){
  restore(saved)
  audio=volumeSetting;volume()
  hp=maxhp();freeze=death=shake=stagger=fl=crack=wait=0
- act=null;parts=[];labels=[];shards=[];held.clear()
+ act=null;queued=null;parts=[];labels=[];shards=[];held.clear()
  mode='ready';$('panel').hidden=true
  hud();sound('Aufstieg',.84,.32);showNote('Welle '+w+' · Zurück mit vollen LP')
 }
@@ -1299,6 +1302,30 @@ function prepare(){settled=clock;
 }
 function active(){return mode==='run'||mode==='ready'}
 function unlocked(){return loaded&&active()&&eh>0&&!act&&freeze<=0}
+// Input buffer: a move pressed while the previous exchange still plays is kept (latest press wins)
+// and fires the moment the hero can act again. Fighting games buffer only ~150 ms, but one press here
+// is one deliberate turn and exchanges lock input for 325-1050 ms, so the whole lock is buffered.
+// The buffer empties as soon as the fight leaves 'run'; BUFFER_MS is only a safety net.
+const BUFFER_MS=2500
+let queued=null
+function busy(){return loaded&&mode==='run'&&eh>0&&(!!act||freeze>0)}
+function request(i){
+ if(unlocked()){queued=null;strike(i);return}
+ if(!busy())return
+ // Schulterstoß still cooling after this exchange can never fire: say so now instead of queueing.
+ const left=i===3?(act?.id===3?1:shoulderCD-(act&&!act.hit?1:0)):0
+ if(left>0){showNote(moveName(i)+' · Noch '+left+(left===1?' Zug':' Züge'));pulse(actionIDs[i]);return}
+ queued={i,age:0};sound('Schwung',2.2,.07);actionBar()
+}
+function flushQueue(){
+ if(!queued)return
+ if(!active()){queued=null;actionBar();return}
+ if(!unlocked())return
+ const {i,age}=queued;queued=null
+ if(age>BUFFER_MS){actionBar();return}
+ if(reason(i)){showNote(moveName(i)+' · '+reason(i));pulse(actionIDs[i]);actionBar();return}
+ strike(i)
+}
 function guardLoss(i){return i===2?0:(shout?1:0)+(i===3?(hasTalent(5)?3:2):i===4?rageBreak():i===1&&skill===0?3:1)}
 function rageBonus(){return 45+bonus(2)+(hasTalent(13)?15:0)+(hasTalent(4)?12:0)}
 const maxStrike=5
@@ -1862,6 +1889,7 @@ function accept(){
 }
 // Split elapsed time at each gameplay event. Never discard leftover time at hitstop.
 function tick(dt){
+ if(queued){queued.age+=dt;if(mode!=='run'||eh<=0||hp<=0){queued=null;actionBar()}}
  while(dt>1e-7){
  let step=dt
  if(freeze>0)step=Math.min(step,freeze)
@@ -1873,6 +1901,7 @@ function tick(dt){
  }else if(mode==='dead')step=Math.min(step,Math.max(.000001,620-death))
  advanceFight(step)
  dt-=step
+ if(queued&&!act&&freeze<=0)flushQueue()
  }
 }
 function advanceFight(dt){
@@ -2114,11 +2143,11 @@ for(const id of actionIDs){
  button.onfocus=()=>{focusAction=id;inspectAction()}
  button.onblur=()=>{focusAction='';inspectAction()}
 }
-const held=new Set()
+const held=new Set();let spaceAt=-9
 for(const [i,id] of ['one','two','parry','elem','boost'].entries()){
  let b=$(id)
- b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();strike(i)}}
- b.onclick=e=>{if(e.detail===0&&!e.pointerType)strike(i)}
+ b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();request(i)}}
+ b.onclick=e=>{if(e.detail===0&&!e.pointerType&&!held.has('Space')&&clock-spaceAt>.5)request(i)}
 }
 $('loudness').oninput=e=>setVolume(+e.target.value)
 $('loudness').onchange=()=>{if(!act)persist()}
@@ -2158,10 +2187,10 @@ onkeydown=e=>{
  if(!(e.code in keys)||!$('panel').hidden||mode==='level'||mode==='end')return
  e.preventDefault()
  if(e.repeat||held.has(e.code)||e.altKey||e.ctrlKey)return
- held.add(e.code)
+ held.add(e.code);if(e.code==='Space')spaceAt=clock
  const i=e.code==='Space'?0:order[standard.indexOf(keys[e.code])]
  if(unlocked()&&reason(i)){showNote(moveName(i)+' · '+reason(i));pulse(actionIDs[i]);return}
- strike(i)
+ request(i)
 }
 onkeyup=e=>held.delete(e.code)
 onblur=()=>{held.clear();hoverAction=focusAction='';inspectAction()}
