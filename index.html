@@ -694,6 +694,9 @@ function lit(sheet,sx,sy,sw,sh,x,feet,width,height,filter='none',actor=-1){
 }
 // Rage gathers in the ground: the floor under the hero glows, dust swirls up and outward, pebbles lift
 // and hover. Each stake adds dust, stones, height and glow; all motion runs on the charge clock.
+const debrisPic=typeof Image==='function'?Object.assign(new Image(),{src:'debris.png'}):{}
+// Painted rock chunks cut from debris.png (x, y, w, h), largest first.
+const debrisRects=[[0,0,84,69],[86,0,84,65],[172,0,62,50],[236,0,64,47],[302,0,56,58],[360,0,59,41],[421,0,53,46],[476,0,44,40],[522,0,32,35],[556,0,32,32],[590,0,23,20],[615,0,18,16]]
 function drawAura(tex,x,feet,width,height,lvl){
  const cx=157,gy=165,period=1-lvl*.12,beat=(1-(clock%period)/period)**3
  c.save();c.globalCompositeOperation='lighter'
@@ -707,8 +710,7 @@ function drawAura(tex,x,feet,width,height,lvl){
   c.globalAlpha=(1-u)*(.35+.08*lvl)
   haze(px,py,r*1.6,r,'#c9b296',1)
  }
- // rocks: painted chunks (irregular polygons, lit from above, rage-red from below) break loose,
- // rise with a slow spin, hover and drop back; a dust puff marks each lift-off. More and higher per stake.
+ // rocks: painted chunks from debris.png break loose, rise with a slight sway, hover and drop back; a dust puff marks each lift-off. More and higher per stake.
  const stones=[0,1,3,5,7,10][lvl]
  for(let j=0;j<stones;j++){
   const cyc=(clock*.32+j*.29)%1,lift=cyc<.22?cyc/.22:cyc<.82?1:1-(cyc-.82)/.18
@@ -716,16 +718,11 @@ function drawAura(tex,x,feet,width,height,lvl){
   const r=1.3+((j*7)%5)*.3+lvl*.12,hy=gy-.6-ease*(7+lvl*4+((j*19)%8))+sin(clock*2.6+j)*.7*ease
   c.globalAlpha=.45*ease;haze(hx,gy,r*1.8,r*.5,'#06040a',1)
   if(cyc<.12){c.globalAlpha=(1-cyc/.12)*.45;haze(hx,gy-1,r*2.4+cyc*30,r*.9+cyc*8,'#b8a48c',1)}
-  c.save();c.globalAlpha=1;c.translate(hx,hy);c.rotate(clock*(.6+(j%3)*.35)*(j%2?1:-1)+j)
-  c.beginPath()
-  for(let k=0;k<7;k++){const a=k/7*6.283,rr=r*(.72+.28*(((j*31+k*17)%10)/10));k?c.lineTo(cos(a)*rr,sin(a)*rr*.85):c.moveTo(cos(a)*rr,sin(a)*rr*.85)}
-  c.closePath();c.rotate(-(clock*(.6+(j%3)*.35)*(j%2?1:-1)+j))
-  const g=c.createLinearGradient(0,-r,0,r);g.addColorStop(0,'#a596a8');g.addColorStop(.35,'#6b5c72');g.addColorStop(1,'#20182a')
-  c.fillStyle=g;c.fill()
-  const u=c.createLinearGradient(0,-r,0,r);u.addColorStop(.45,'#ff3a1200');u.addColorStop(1,'#ff4a18'+Math.round((.35+.1*lvl)*255).toString(16));c.fillStyle=u;c.fill()
-  c.lineWidth=.35;c.strokeStyle='#14101488';c.stroke()
-  c.globalAlpha=.55;c.fillStyle='#d8c8d8';c.fillRect(-r*.45,-r*.62,r*.7,r*.18)
-  c.restore()
+  const d=debrisRects[11-((j*7)%Math.min(12,4+Math.floor(lvl*1.6)))],k=1/8+lvl*.004
+  if(debrisPic.complete&&debrisPic.naturalWidth){
+   c.save();c.globalAlpha=1;c.translate(hx,hy);c.rotate(sin(clock*(.9+(j%3)*.3)+j)*.28*ease);if(j%2)c.scale(-1,1)
+   c.drawImage(debrisPic,d[0],d[1],d[2],d[3],-d[2]*k/2,-d[3]*k/2,d[2]*k,d[3]*k);c.restore()
+  }
  }
  c.restore()
 }
