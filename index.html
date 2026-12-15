@@ -687,77 +687,37 @@ function lit(sheet,sx,sy,sw,sh,x,feet,width,height,filter='none',actor=-1){
  // Rage aura behind the hero, built from his own silhouette (Super-Saiyan style): golden copies, each larger,
  // pulled upward and flickering, plus rising light streaks. Each stake adds layers, height and speed.
  const aura=mid<187&&!flash?rageAura():0
- if(aura)drawAura(tex,x,feet,width,height,aura)
  c.save();c.filter=filter;c.shadowColor=flash?'#ffbf8fbd':aura>=2?'#ff4a14c0':w>=7?'#ff56339a':'#5ddcffa1';c.shadowBlur=aura>=2?2+aura*1.2:3+rim;c.shadowOffsetX=aura>=2?0:mid<187?1.8:-1.8
  c.drawImage(tex,x,feet-height,width,height);c.restore()
  c.save();c.globalAlpha*=rim*.32;c.shadowColor='#ff882b99';c.shadowBlur=3.5;c.shadowOffsetX=(mid<187?-1:1)*rim*2.7
  c.drawImage(tex,x,feet-height,width,height);c.restore()
 }
-const auraCan=typeof document!=='undefined'&&document.createElement?document.createElement('canvas'):null
+// Rage gathers in the ground: the floor under the hero glows, dust swirls up and outward, pebbles lift
+// and hover. Each stake adds dust, stones, height and glow; all motion runs on the charge clock.
 function drawAura(tex,x,feet,width,height,lvl){
- if(!auraCan||!auraCan.getContext)return
- const S=4,W=Math.ceil(width*S),H=Math.ceil(height*S)
- if(auraCan.width!==W||auraCan.height!==H){auraCan.width=W;auraCan.height=H}
- const a=auraCan.getContext('2d');if(!a)return
- a.globalCompositeOperation='source-over';a.clearRect(0,0,W,H);a.drawImage(tex,0,0,W,H)
- a.globalCompositeOperation='source-in';a.fillStyle='#fff';a.fillRect(0,0,W,H)
- const layers=[0,1,2,3,4,5][lvl],speed=6+lvl*2.2,cx=x+width/2
+ const cx=157,gy=165,period=1-lvl*.12,beat=(1-(clock%period)/period)**3
  c.save();c.globalCompositeOperation='lighter'
- for(let k=layers;k>=1;k--){
-  const f=k/layers,grow=1+.028*k+.006*lvl*k,lift=height*(.012*k)
-  const wob=sin(clock*speed+k*1.9)*(.6+k*.25),flick=.82+.18*sin(clock*speed*1.7+k*2.3)
-  const col=f<.34?'#ffb46a':f<.67?'#ff5a1e':'#c81e0a'
-  c.globalAlpha=(.09+.03*lvl)*(1.15-f*.7)*flick
-  c.filter='blur('+(.4+f*1.2)+'px)'
-  const w2=width*grow,h2=height*(grow+.022*k)
-  c.drawImage(tintAura(col),cx-w2/2+wob,feet-h2-lift+height*.02*k,w2,h2)
+ haze(cx,gy,26+lvl*7,4+lvl,'#ff3a12',(.25+.12*lvl)*(.75+.25*beat));haze(cx,gy,12+lvl*3,2+lvl*.4,'#ffb060',(.15+.08*lvl)*(.6+.4*beat))
+ c.globalCompositeOperation='source-over'
+ // dust: soft puffs born at the feet, drifting out and up, fading as they grow
+ const puffs=lvl*4
+ for(let j=0;j<puffs;j++){
+  const u=(clock*(.45+.08*lvl)+j*.618)%1,side=j%2?1:-1,spread=(8+u*(14+lvl*4))*(.6+((j*37)%10)/25)
+  const px=cx+side*spread,py=gy-u*(6+lvl*4)-((j*13)%5)*.4,r=2+u*(4+lvl)
+  c.globalAlpha=(1-u)*(.35+.08*lvl)
+  haze(px,py,r*1.6,r,'#c9b296',1)
  }
- c.filter='none'
- // egg-shaped shell of upward flame tongues around the whole body (filled teardrops, no lines)
- const cy=feet-height*.5,rx=width*(.5+.05*lvl),ry=height*(.55+.04*lvl),tongues=lvl<2?0:lvl*4,rise=height*(.45+.1*lvl)
- c.filter='none'
- haze(cx,cy+height*.05,rx*1.05,ry*.95,'#ff4a14',.04+.02*lvl)
- for(let j=0;j<tongues;j++){
-  const u=(clock*(1.4+lvl*.35)+j*.618)%1,h=((j*0.381)%1)*2-1
-  const bx=cx+h*rx,by=cy+ry*Math.sqrt(Math.max(0,1-h*h))*.92
-  const px=cx+(bx-cx)*(1-.55*u),py=by-u*rise
-  const len=(5+lvl*2.2)*(1-u*.35)*(1+.35*sin(j*3.7+clock*9)),wid=1.6+lvl*.45
-  c.globalAlpha=Math.pow(1-u,.8)*(.16+.06*lvl)
-  // soft vertical wisp: a radial glow squashed into a tall ellipse, no hard edges
-  const r=wid*1.6,sy=len/r*.55
-  c.save();c.translate(px,py-len*.45);c.scale(1,sy)
-  const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,j%3?'#ff6a24':'#ffb070');g.addColorStop(.55,'#ff3a1460');g.addColorStop(1,'#c81e0a00')
-  c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()
- }
- // rising light streaks along the silhouette edges
- const streaks=lvl<3?0:lvl*3
- for(let j=0;j<streaks;j++){
-  const u=(clock*(.9+lvl*.25)+j*.137)%1,side=j%2?-1:1,off=(.32+((j*37)%20)/60)*width
-  const sx=cx+side*off+sin(j*5.1+clock*3)*1.5,sy=feet-u*height*(1.05+.1*lvl)
-  c.globalAlpha=(1-u)*(.2+.06*lvl)
-  rect(round(sx),round(sy-3-lvl),1,3+lvl*1.2,u<.4?'#ffc08a':'#ff5a1e')
- }
- if(lvl>=5){
-  for(let j=0;j<8;j++){
-   const t=(clock*7+j*.61)%1;if(t>.35)continue
-   const ang=j*2.4+Math.floor(clock*7+j*.61)*1.3,r=width*(.45+.25*((j*13)%7)/7)
-   c.globalAlpha=1-t/.35;rect(round(cx+cos(ang)*r),round(feet-height*.55+sin(ang)*height*.45),1,1,'#ffd0a0')
-  }
-  for(let j=0;j<10;j++){
-   const u=(clock*.5+j*.1)%1
-   c.globalAlpha=(1-u)*.8;rect(round(cx-width*.6+((j*53)%100)/100*width*1.2),round(feet-1-u*height*.6),1.2,1.2,'#a98a62')
-  }
+ // pebbles: lift off, hover with a slow bob, drop back; higher and more of them per stake
+ const stones=[0,1,3,5,7,10][lvl]
+ for(let j=0;j<stones;j++){
+  const cyc=(clock*.35+j*.29)%1,lift=cyc<.25?cyc/.25:cyc<.8?1:1-(cyc-.8)/.2
+  const ease=lift*lift*(3-2*lift),hx=cx+(((j*47)%100)/100-.5)*(40+lvl*6)
+  const hy=gy-ease*(8+lvl*5+((j*19)%8))+sin(clock*3+j)*.8*ease,sz=j%3?2:3
+  c.globalAlpha=.35*ease;rect(round(hx),gy,sz+1,1,'#1a1015')
+  c.globalAlpha=1;rect(round(hx),round(hy),sz,sz,'#7a685c');rect(round(hx),round(hy),sz,1,'#c8b09a')
+  c.globalAlpha=.4+.12*lvl;rect(round(hx),round(hy)+sz-1,sz,1,'#ff5a1e')
  }
  c.restore()
-}
-const auraTints=new Map()
-function tintAura(col){
- // one tinted copy of the current silhouette per colour, redrawn each frame from auraCan
- let t=auraTints.get(col);if(!t){t=document.createElement('canvas');auraTints.set(col,t)}
- if(t.width!==auraCan.width||t.height!==auraCan.height){t.width=auraCan.width;t.height=auraCan.height}
- const g=t.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,t.width,t.height);g.drawImage(auraCan,0,0)
- g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,t.width,t.height)
- return t
 }
 function rageAura(){return active()&&!act&&opened('boost')&&rage?rageSpend():0}
 function sprite(sheet,sx,sy,sw,sh,x,feet,filter='none'){lit(sheet,sx,sy,sw,sh,x,feet,sw*.125,sh*.125,filter)}
@@ -2198,25 +2158,13 @@ function render(){
  const lvl=rageSpend(),t=clamp((clock-chargeTime)/.54),burst=sin(t*3.14159)
  const period=1-lvl*.12,ph=(clock%period)/period,beat=(1-ph)**3
  const hot=['#ff9a3a','#ff7a1e','#ff5a14','#ff3c10','#ff2a0a'][lvl-1],core=lvl>=5?'#ffe0b0':lvl>=3?'#ffb04a':'#ffcf7a'
+ drawAura(0,0,0,0,0,lvl)
  c.save();c.globalCompositeOperation='lighter'
- if(lvl>=2)haze(155,161,22+lvl*5+beat*4,4+lvl,hot,.16*lvl+.22*beat)
- if(lvl>=3){
-  for(let j=0;j<lvl*5;j++){
-   const u=(clock*.8+j*.137)%1,x=142+((j*37)%30),y=104-u*(18+lvl*4)
-   c.globalAlpha=(1-u)*.9;rect(round(x+sin(u*6+j)*2),round(y),1,1.4,j%3?hot:'#ffe08a')
-  }
-  c.globalAlpha=1
- }
  if(lvl>=4){
   const v=c.createRadialGradient(193,109,90,193,109,230);v.addColorStop(0,'#ff200000');v.addColorStop(1,'#ff2a0a'+Math.round((.14+.08*(lvl-4)+.12*beat)*255).toString(16).padStart(2,'0'))
   c.fillStyle=v;c.fillRect(-2,-1,390,220)
  }
  if(lvl>=5){
-  for(let j=0;j<18;j++){
-   const u=(clock*.6+j/18)%1,a=j*.349+clock*2.4,r=24*(1-u)+6
-   c.globalAlpha=(1-u)*.95;rect(round(156+cos(a)*r),round(130-u*70+sin(a)*r*.35),1.2,1.2,j%2?'#fff2c0':'#ffb347')
-  }
-  c.globalAlpha=1
   c.fillStyle='#ff3a10'+Math.round(beat*.07*255).toString(16).padStart(2,'0');c.fillRect(-2,-1,390,220)
  }
  for(const [x,y] of [[148,118],[169,111]]){
