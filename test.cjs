@@ -192,3 +192,8 @@ load("hp=0;finish(false);retryWave();assert.equal(w,6);assert.equal(stash,0);ass
 store.clear()
 load("markWave();w=4;hp=0;finish(false);retryWave();assert.equal(w,1);assert.equal(hp,maxhp());assert(unlocked())")
 console.log("Checkpoint rollback, repeated defeat and reload OK")
+
+store.clear()
+load("audio=true;assert.equal(outputGain(),.5);$('loudness').oninput({target:{value:'27'}});assert.equal(outputGain(),.27);$('sound').onclick();assert.equal(outputGain(),0);assert.equal(levelPct,27);persist()")
+load("assert.equal(levelPct,27);assert.equal(outputGain(),0);$('sound').onclick();assert.equal(outputGain(),.27);setVolume(0);assert.equal(outputGain(),0);$('sound').onclick();assert.equal(outputGain(),.5);assert.equal(inputs,0)")
+console.log("Volume, mute, reload and zero recovery OK")

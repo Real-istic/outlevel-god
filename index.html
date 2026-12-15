@@ -14,6 +14,13 @@ body{margin:0;background:#070610}
 #loadWord{margin:6% 0 0;font:600 clamp(11px,2vh,14px) "Segoe UI",sans-serif;color:#e5b98b;letter-spacing:.06em}
 @keyframes kindle{to{filter:brightness(1.55);transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){#intro .coal{animation:none}}
+footer .tools:first-child{gap:.23cqw}
+footer .tools:first-child button:not(#forge){min-height:2.12cqw;padding-block:.19cqw}
+.mixer{display:flex;align-items:center;gap:.45cqw;background:#15121f;border:1px solid #554535;padding-right:.3cqw}
+footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:1px solid #554535;box-shadow:none}
+#loudness{flex:1;min-width:0;width:0;margin:0;height:1.8cqw;cursor:pointer;accent-color:#f7bd65}
+#percent{font:600 .99cqw "Segoe UI";color:#ffda90;text-align:center;min-width:3.35cqw}
+.mixer:has([aria-pressed=true]) #loudness{opacity:.55}
 </style>
 <div id="intro" role="status"><div class="shrine">
 <svg viewBox="0 0 100 110" fill="none" aria-hidden="true">
@@ -477,6 +484,13 @@ footer .tools .flex:has(#coins){gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 .refuge small{color:#8ff0d9}
 .refuge h3{font:bold 2cqw Georgia}
 .savedStats{display:flex;justify-content:space-around;color:#ffdd9e;border-block:1px solid #82735676;padding:.9cqw 0}
+footer .tools:first-child{gap:.23cqw}
+footer .tools:first-child button:not(#forge){min-height:2.12cqw;padding-block:.19cqw}
+.mixer{display:flex;align-items:center;gap:.45cqw;background:#15121f;border:1px solid #554535;padding-right:.3cqw}
+footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:1px solid #554535;box-shadow:none}
+#loudness{flex:1;min-width:0;width:0;margin:0;height:1.8cqw;cursor:pointer;accent-color:#f7bd65}
+#percent{font:600 .99cqw "Segoe UI";color:#ffda90;text-align:center;min-width:3.35cqw}
+.mixer:has([aria-pressed=true]) #loudness{opacity:.55}
 </style>
 <main><canvas width="1152" height="648"></canvas><section>
 <header>
@@ -491,8 +505,9 @@ footer .tools .flex:has(#coins){gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 <div id="chargeHalo" hidden><div id="chargeLabel"></div><div id="chargeBars"></div></div><div id="rageFly"   aria-hidden="true"></div>
 <footer><div class="tools">
 <button id="forge" onclick="openForge()" title="Gold für angelegte Ausrüstung ausgeben">Schmiede <kbd>G</kbd></button><div class="flex"><span id="coins"></span><b id="gold"></b><button id="heal"></button></div>
-<div class="flex"><button id="bag"></button><button id="sound" aria-label="Ton"></button><button id="help" aria-label="Spielhilfe">?</button></div>
-<button id="skills">Fähigkeiten <kbd>F</kbd></button></div>
+<div class="flex"><button id="bag"></button><button id="help" aria-label="Spielhilfe">?</button></div>
+<button id="skills">Fähigkeiten <kbd>F</kbd></button>
+<div class="mixer"><button id="sound" aria-label="Ton"></button><input id="loudness" aria-label="Spiellautstärke" type="range" min="0" max="100" value="50"><output id="percent" for="loudness">50 %</output></div></div>
 <nav id="actions" aria-label="Kampfaktionen"><button id="one" class="action"></button><button id="two" class="action"></button><button id="parry" class="action"></button><button id="elem" class="action"></button><button id="boost" class="action"></button></nav>
 <div class="wager" id="wager"><button id="expand" onclick="expandRage()"></button>
 <div class="row"><b id="boostTitle"></b><strong id="stake" aria-live="polite"></strong></div>
@@ -763,16 +778,29 @@ function enemyAction(){
 }
 
 const sounds={Amboss:'sounds/Amboss.wav',Sog:'sounds/Sog.wav',Wucht:'sounds/Wucht.wav',Schwung:'sounds/Schwung.wav',Treffer:'sounds/Treffer.wav',Krit:'sounds/Krit.wav',Frostring:'sounds/Frostring.wav',Aufstieg:'sounds/Aufstieg.wav'}
-let audio=true,ac,clips={}
+let audio=true,ac,master,clips={},levelPct=50
+const volumeKey='outlevel-god-volume',playing=new Map()
+try{
+ const saved=localStorage.getItem(volumeKey)
+ if(saved!==null&&Number.isInteger(+saved)&&+saved>=0&&+saved<=100)levelPct=+saved
+}catch{}
+function outputGain(){return audio?levelPct/100:0}
+function setVolume(value){
+ levelPct=Math.min(100,Math.max(0,Math.round(value)))
+ audio=levelPct>0
+ try{localStorage.setItem(volumeKey,String(levelPct))}catch{}
+ volume()
+}
 function initAudio(){
  if(ac){if(ac.state==="suspended")ac.resume();return}if(!window.AudioContext)return
  ac=new AudioContext()
+ master=ac.createGain();master.gain.value=outputGain();master.connect(ac.destination)
  for(let k in sounds){let src=sounds[k];if(src.startsWith('data:'))ac.decodeAudioData(Uint8Array.from(atob(src.split(',')[1]),x=>x.charCodeAt(0)).buffer).then(b=>clips[k]=b)}
 }
 function sound(k,rate=1,vol=.5,delay=0){
  if(!audio||!ac)return
- if(!clips[k]){let a=new Audio(sounds[k]);a.volume=vol;a.playbackRate=rate;a.play().catch(()=>{});return}
- let s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start(ac.currentTime+delay)
+ if(!clips[k]){let a=new Audio(sounds[k]);playing.set(a,vol);a.onended=a.onerror=()=>playing.delete(a);a.volume=vol*outputGain();a.playbackRate=rate;a.play().catch(()=>playing.delete(a));return}
+ let s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(master);s.start(ac.currentTime+delay)
 }
 let cycle=0,treeTab=0;let learned=0,marks=0,shout=false,shoutTime=-10;let rageMax=3,stake=1;let potionWave=0;let mode='ready',w=1,lv=1,xp=0,gold=0,hp=100,eh=70,mx=70,stats=[10,6,8,3],tal=[0,0,0],ring=0,skill=-1,rage=0,turn=0,risk=0,act=null,freeze=0,shake=0,fl=0,stagger=0,death=0,time=0,parts=[],labels=[],wait=0,choice=-1,combo=0,blocked=0
 const titles=['Todesstoß','Donnerfaust','Blutrausch'],rand=n=>Math.floor(Math.random()*n),maxhp=()=>36+stats[2]*8+(hasTalent(7)?24:0)
@@ -807,8 +835,14 @@ function roll(slot,exclude){
 const glyph=n=>'<span aria-hidden="true" class="ico" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%"></span>'
 const pips=(n,total,style='lit')=>'<span class="pips">'+Array.from({length:total},(_,i)=>'<span class="pip '+(i<n?style:'')+'"></span>').join('')+'</span>'
 function volume(){
- $('sound').innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z"/><path d="'+(audio?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15')+'"/></svg>'
- $('sound').title=audio?'Ton ausschalten':'Ton einschalten'
+ const gain=outputGain()
+ if(master)master.gain.setTargetAtTime(gain,ac.currentTime,.012)
+ for(const [clip,base] of playing)clip.volume=base*gain
+ $('loudness').value=levelPct
+ $('percent').textContent=gain?levelPct+' %':'Aus'
+ $('sound').setAttribute?.('aria-pressed',String(!gain))
+ $('sound').innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L13 4V20L7 15H3Z"/><path d="'+(gain?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15')+'"/></svg>'
+ $('sound').title=gain?'Ton ausschalten':'Ton einschalten'
 }
 let saveStatus='Lokaler Spielstand'
 const abilities=['Nimmt 3 Deckung. Dreifacher Schaden bei halbem Gegnerleben oder weniger.','Trifft hart und stoppt den Gegenangriff.','Du heilst dich um 55 % des Schadens, den du austeilst.']
@@ -1369,7 +1403,7 @@ function thump(weight){
  const osc=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime
  osc.frequency.setValueAtTime(136,now);osc.frequency.exponentialRampToValueAtTime(36,now+.115)
  g.gain.setValueAtTime(.09*weight,now);g.gain.exponentialRampToValueAtTime(.001,now+.19)
- osc.connect(g);g.connect(ac.destination);osc.start();osc.stop(now+.2)
+ osc.connect(g);g.connect(master);osc.start();osc.stop(now+.2)
 }
 function smooth(u){u=clamp(u);return u*u*(3-2*u)}
 function boxer(i,dx=0){
@@ -2086,11 +2120,14 @@ for(const [i,id] of ['one','two','parry','elem','boost'].entries()){
  b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();strike(i)}}
  b.onclick=e=>{if(e.detail===0&&!e.pointerType)strike(i)}
 }
-$('sound').onclick=()=>{audio=!audio;volume();if(!act)persist();$('sound').blur()}
+$('loudness').oninput=e=>setVolume(+e.target.value)
+$('loudness').onchange=()=>{if(!act)persist()}
+$('loudness').onpointerup=()=>$('loudness').blur()
+$('sound').onclick=()=>{if(!levelPct)setVolume(50);else audio=!audio;volume();if(!act)persist();$('sound').blur()}
 $('heal').onclick=()=>{if(!unlocked()||potionWave===w||gold<15||hp>=maxhp())return;potionWave=w;gold-=15;hp=Math.min(maxhp(),hp+(hasTalent(19)?42:30));sound('Frostring',.85);hud();$('heal').blur()}
 const keys={KeyE:3,KeyB:4,Digit1:0,Numpad1:0,Space:0,Digit2:1,Numpad2:1,KeyQ:2}
 onkeydown=e=>{
- if(!loaded)return
+ if(!loaded||e.target===$('loudness')||e.target===$('sound')&&e.code==='Space')return
  if(e.code==='Escape'&&!$('cryDetails').hidden){toggleCryHelp(false);return}
  if(unlocked()&&e.code==='KeyG'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)openForge();return}
  if(active()&&e.code==='KeyT'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)warcry();return}
@@ -2132,13 +2169,13 @@ let last=performance.now()
 function frame(now){if(notice&&clock>=expiry){notice='';inspectAction()}let dt=Math.min(48,now-last);last=now;clock+=dt*.001;tick(dt);render();requestAnimationFrame(frame)}
 window.addEventListener('click',event=>{
  const button=event.target.closest('button')
- if(!button||button.disabled||button.classList.contains('action')||!audio)return
+ if(!button||button.id==='sound'||button.disabled||button.classList.contains('action')||!audio)return
  initAudio()
  if(!ac)return
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime
  o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(100,t+.045)
  g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.06)
- o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.065)
+ o.connect(g);g.connect(master);o.start();o.stop(t+.065)
 },true)
 window.addEventListener('load',()=>{
  if(pics.some(img=>!img.naturalWidth)){
