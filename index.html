@@ -51,21 +51,12 @@ function preloadArt(src){
 <style>
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
 [hidden]{display:none!important}
-#panel.crypt{background:#040312;backdrop-filter:none;place-items:stretch}
-#panel.crypt .dialog{outline:0;position:absolute;inset:0;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:url(crypt.png) center/cover;animation:fadeIn .35s ease-out}
-@keyframes fadeIn{from{opacity:0}}
-.cryptView{position:absolute;inset:0}
-.cryptView .chead{position:absolute;top:1.6%;left:50%;translate:-50% 0;text-align:center;padding:.55cqw 3.2cqw .7cqw;background:linear-gradient(#0a0712f2,#0a0712e0);border:1px solid #71604a;border-radius:.35cqw;box-shadow:0 .4cqw 1.6cqw #000c}
-.cryptView .chead h2{font:normal 2.5cqw Georgia,serif;color:#fff0d6;margin:.15cqw 0 0}
-.cryptView .chead small{font-size:1.05cqw}
-.cryptView .cdoor{position:absolute;padding:0;border:0;cursor:pointer;background:url(doors.png) 0 0/500% 100% no-repeat;image-rendering:auto;transition:filter .18s,translate .18s}
-.cryptView .cdoor:hover,.cryptView .cdoor:focus-visible{filter:brightness(1.25) drop-shadow(0 0 1.1cqw color-mix(in srgb,var(--tone) 80%,transparent));outline:none}
-.cryptView .cdoor.shut{background:#05030ad0;pointer-events:none;clip-path:polygon(0 30%,50% 0,100% 30%,100% 100%,0 100%)}
-.cryptView .ccap{position:absolute;top:73.5%;text-align:center;display:grid;gap:.25cqw;pointer-events:none;padding:.6cqw .7cqw .7cqw;background:linear-gradient(#0c0914f5,#08060ef0);border:1px solid #71604a;border-top:2px solid var(--tone);border-radius:.3cqw;box-shadow:0 .3cqw 1.2cqw #000d}
-.cryptView .ccap b{font:normal 1.75cqw Georgia,serif;color:var(--tone)}
-.cryptView .ccap span{font-size:1.12cqw;color:#f4ead8;line-height:1.35}
-.cryptView .cfoot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;font-size:1.15cqw;color:#f4ead8;padding:.7cqw 2cqw;background:#08060ef2;border-top:1px solid #71604a}
-.cryptView .cfoot .gold{display:flex;align-items:center;gap:.4cqw}.cryptView .cfoot .ico{width:1.6cqw;height:1.6cqw}
+#waveCard{position:absolute;left:0;right:0;top:34%;z-index:5;pointer-events:none;display:grid;justify-items:center;gap:.3cqw;padding:1.1cqw 0 1.3cqw;background:linear-gradient(90deg,transparent,#07050ee6 22%,#07050ee6 78%,transparent);border-block:1px solid transparent;border-image:linear-gradient(90deg,transparent,#a8865a,transparent) 1;opacity:0}
+#waveCard small{font-size:1.15cqw;letter-spacing:.2em}
+#waveCard b{font:normal 3.6cqw Georgia,serif;color:#fff0d6;text-shadow:0 .2cqw 1cqw #000}
+#waveCard.show{animation:waveCard 2.1s ease-out forwards}
+@keyframes waveCard{0%{opacity:0;translate:0 .8cqw}12%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0}}
+
 .doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1cqw;margin:1cqw 0}.doors .door{display:grid;justify-items:center;text-align:center;gap:.45cqw;padding:1.3cqw 1cqw;min-height:11cqw}.doors .door .ico{width:4.2cqw;height:4.2cqw}.doors .door h3{color:var(--tone)}.doors .door b{font-weight:normal;color:#e6dbe8;font-size:1.04cqw}.doors .door:disabled{opacity:.5}.tale{font:1.25cqw/1.5 Georgia,serif;color:#efe2d0;text-align:center;margin:.4cqw 0 .6cqw}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
 .row,nav,.flex,.side,.vitals,.pips,.tools{display:flex;align-items:center;gap:.7cqw}.row{justify-content:space-between}.col{display:grid;gap:.6cqw}.ico{display:inline-block;width:2cqw;aspect-ratio:1;background:url(icons.png) no-repeat;background-size:400% 400%;mix-blend-mode:screen;flex:none;vertical-align:middle}
 header{display:grid;grid-template-columns:1fr 26% 1fr;align-items:start;padding:1.75cqw 2.45cqw 0}header .side{gap:1cqw}.vitals{flex:1;align-items:stretch;flex-direction:column;gap:.48cqw}.portrait{width:6.3cqw;height:6.3cqw;padding:.19cqw;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);background:linear-gradient(125deg,#ffdf94,#734e36 45%,#ca9855);align-self:flex-start}.portrait div{width:100%;height:100%;clip-path:inherit;background-color:#21182c;background-repeat:no-repeat;box-shadow:inset 0 0 1.3cqw #070614;border:.2cqw solid #090715}
@@ -458,7 +449,7 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 #percent{font:600 .99cqw "Segoe UI";color:#ffda90;text-align:center;min-width:3.35cqw}
 .mixer:has([aria-pressed=true]) #loudness{opacity:.55}
 </style>
-<main><canvas width="1152" height="648"></canvas><section>
+<main><canvas width="1152" height="648"></canvas><div id="waveCard" aria-live="polite"></div><section>
 <header>
 <div class="side"><div class="portrait"><div class="hero"></div></div><div class="vitals"><div class="row"><h3>Barbar</h3><span id="exp"></span><span id="lv" class="tag"></span></div><div class="bar"><span class="trail" id="hpTrail"></span><i id="hp"></i></div><div class="row"><span class="num" id="health"></span><div class="flex reserve"><span class="flex" id="rage"></span></div></div>
 </div></div>
@@ -781,8 +772,6 @@ let seenWave=0,fresh=new Set()
 // Between waves the hero picks one of up to three doors (wave 2 onward); a rest is fixed before the Abt.
 const freshRoad=()=>({doors:[],elite:-1,last:'',used:[],event:-1,stun:false})
 let road=freshRoad(),minTier=0,checkRoad=''
-const eliteMods=[['Gepanzert','+2 Deckung zu Beginn'],['Rasend','+25 % Schaden'],['Zäh','+35 % LP']]
-const doorInfo={fight:['Kreuzgang','Normaler Kampf',0],shop:['Vorratskammer','Händler · Wutplatz und Schmiede gegen Gold',10],elite:['Krypta','Elite · harter Kampf, seltene Beute, +10 Gold',3],rest:['Kapelle','Rast · Heilen oder kostenlos schmieden',9],event:['Seitengang','Ein Ereignis vor dem Kampf',5]}
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
 const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
 const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Drück ['+keyOf(2)+'], wenn der Gegner ein Schwert zeigt: Du wehrst ab und bekommst 2 Wut.'},
@@ -875,7 +864,7 @@ function traitLine(){
   t===2?'Seine Treffer kosten dich 1 Wut · heilt sich stark':
   t===4?'Dein Konter → schwer · Schulterstoß oder Wutschlag → Block · sonst Angriff':
   ab?(beat%3===0&&plan==='smash'?'Nächster Zug: schwerer Angriff':'Jeder 3. Zug ein schwerer Angriff · nächster in '+(((3-beat%3)%3)||3)+(((3-beat%3)%3)===1?' Zug':' Zügen')):'Ab der Hälfte seiner LP: Blutmond'
- const html=(road.elite>=0?'<b>Elite</b> '+eliteMods[road.elite][1]+'<br>':'')+'<b>'+rule+'</b> '+text
+ const html='<b>'+rule+'</b> '+text
  if(el.innerHTML!==html)el.innerHTML=html
 }
 function choose(){
@@ -884,9 +873,8 @@ function choose(){
  plan=!turn?(w===1?'block':['attack','block','attack','smash','attack'][t]):w===1&&turn===1?'attack':pattern(t,roll,prev)
  if(t===0){if(plan==='smash')charge=0;else if(plan==='attack')charge++}
  if(t===3&&phase===2)beat++
- const base=Math.max(3,15+w*2+(cycle*13+Math.max(0,cycle-2)*8)-(hasTalent(11)?3:0)+(w>=4&&w<=9?5:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?1:0)+(w===10?5:0))
+ const base=Math.max(3,15+w*2+(cycle*13+Math.max(0,cycle-2)*8)-(hasTalent(11)?3:0)+(w>=4&&w<=9?5:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?1:0))
  risk=plan==='attack'?base+rand(3):plan==='smash'?round(base*1.65)+rand(4):0
- if(road.elite===1)risk=round(risk*1.25)
 }
 
 function gearPool(){
@@ -1052,7 +1040,7 @@ function hud(){
  $('track').innerHTML=Array.from({length:10},(_,i)=>'<span class="pip '+(i===9?'boss ':'')+([0,5].includes(i)?'camp ':'')+(i+1<w?'lit':i+1===w?'current':'')+'"></span>').join('')
  txt('gold',gold+' Gold');txt('lv','Stufe '+lv);txt('health',hp+' / '+maxhp()+' LP');txt('exp',lv>=22?'Alle Talente':xp+' / '+neededXP()+' EP')
  drawRage()
- txt('name',(w===7?'Spiegelgeist':foes[kind])+(kind===3?' · '+(phase===1?'I':'II'):'')+(road.elite>=0?' · '+eliteMods[road.elite][0]:''))
+ txt('name',(w===7?'Spiegelgeist':foes[kind])+(kind===3?' · '+(phase===1?'I':'II'):''))
  txt('ehp',eh+' / '+mx+' LP')
  $('foepic').className='g'+kind
  if($('foepic').dataset&&$('foepic').dataset.kind!==String(kind)){
@@ -1080,12 +1068,11 @@ function hud(){
 function heading(t,h){return '<div><small class="orn">'+t+'</small><h2>'+h+'</h2></div>'}
 function panel(s){
  const root=$('panel'),fresh=root.hidden
- if(!root.querySelectorAll){root.innerHTML=s;root.hidden=false;root.classList.toggle('crypt',s.includes('class="cryptView"'));return}
+ if(!root.querySelectorAll){root.innerHTML=s;root.hidden=false;return}
  const idx=[...root.querySelectorAll('button')].indexOf(document.activeElement)
  if(fresh)root.innerHTML='<div class="dialog"></div>'
  root.hidden=false
  root.querySelector('.dialog').innerHTML=s
- root.classList.toggle('crypt',s.includes('class="cryptView"'))
  const buttons=[...root.querySelectorAll('button')]
  const focus=root.querySelector('.forest .selected')||(s.includes('class="routes"')?root.querySelector('.routes button[aria-pressed=true]'):null)|| (s.includes('Lauf aufgeben')?buttons.at(-1):idx>=0&&!buttons[idx]?.disabled?buttons[idx]:undefined)
  ;(focus||buttons.find(b=>b.matches(".selected"))||buttons.find((b,i)=>i>=idx&&!b.disabled)||buttons.find(b=>!b.disabled))?.focus({preventScroll:true})
@@ -1098,7 +1085,7 @@ const forgeCost=g=>[20,35,50][g.rank||0]
 const improved=g=>({...g,rank:(g.rank||0)+1,value:g.value+[1,2,3,4,2,1][g.effect]})
 let forgeSlot=-1
 function openForge(i=gear.findIndex(Boolean),result=''){
- if(mode!=='shop'&&mode!=='forge')return
+ if(mode!=='loot'&&mode!=='forge')return
  mode='forge';hud()
  forgeSlot=i
  const g=gear[i],price=g&&forgeCost(g),up=g&&price?improved(g):null
@@ -1107,15 +1094,16 @@ function openForge(i=gear.findIndex(Boolean),result=''){
  return '<button class="smithItem '+(i===j?'selected':'')+'" '+(item?'onclick="openForge('+j+')"':'disabled')+' aria-pressed="'+(j===i)+'">'+gearIcon(j)+'<span>'+name+'</span><b>'+(item?'+'+(item.rank||0):'Frei')+'</b></button>'
  }).join('')
  const preview=g?'<div style="color:'+tones[g.tier]+'">'+gearIcon(i)+'<h3>'+itemName(g)+'</h3></div><div class="metal"><span>Jetzt</span><b>'+stat(g)+'</b></div>'+(up?'<div class="metal"><span>Nach dem Schmieden</span><b>'+stat(up)+'</b></div>':'<b class="aqua">Maximum erreicht</b>')+'<p>'+(result||'Ersetzt du das Teil, verlierst du auch seine Verbesserung.')+'</p>'+(up?'<button class="primary" '+(gold<price?'disabled':'')+' onclick="smith('+i+')">'+(gold>=price?'Verbessern · '+price+' Gold':'Noch '+(price-gold)+' Gold nötig')+'</button>':''):'<h3>Noch keine Ausrüstung</h3><p>Lege nach einem Sieg einen Fund an. Hier kannst du seinen Bonus dreimal verbessern.</p>'
- panel(heading('Ausrüstung verbessern · '+gold+' Gold','Schmiede')+'<div class="smith"><div class="smithList">'+list+'</div><div class="anvil">'+preview+'</div></div><div class="row rule"><span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="showShop()">Zurück zum Händler</button></div>')
+ panel(heading('Ausrüstung verbessern · '+gold+' Gold','Schmiede')+'<div class="smith"><div class="smithList">'+list+'</div><div class="anvil">'+preview+'</div></div><div class="row rule"><span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="backToLoot()">Zurück zur Beute</button></div>')
 }
+function backToLoot(){if(mode!=='forge')return;mode='loot';showLoot()}
 function smith(i){
  const g=gear[i]
  if(mode!=='forge'||forgeSlot!==i||!g||!forgeCost(g)||gold<forgeCost(g))return
  const price=forgeCost(g)
  gear[i]=improved(g);gold-=price;ring=bonus(0)
  initAudio();sound('Amboss',.89,.45);sound('Frostring',1.45,.32,.14)
- mode='shop';persist()
+ mode='loot';persist()
  openForge(i,'✓ Verbessert · −'+price+' Gold · An dieses Teil gebunden')
  pulse('gold')
 }
@@ -1168,17 +1156,9 @@ function reviewLoot(i){
  $('panel').querySelector?.('.minor')?.focus()
 }
 function showLoot(){
- panel(heading('Welle '+w+' geschafft · +25 EP · +'+profit+' Gold'+(combo===turn?' (inkl. 5 für Makellos)':''),'Wähle deine Beute') +'<div class="dress">'+paperDoll()+'<div class="offers"><b>Wähle einen Fund. Jeder Platz fasst nur ein Teil.</b>'+offers.map(lootCard).join('')+'</div></div><div class="row rule"><button class="minor" onclick="reroll()" '+(gold<10||rolls?'disabled':'')+'>'+(rolls?'Neu gewürfelt':'Neu würfeln · 10 G')+'</button><span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="equip(-1)">Beute verkaufen · +12 G</button></div>')
+ panel(heading('Welle '+w+' geschafft · +25 EP · +'+profit+' Gold'+(combo===turn?' (inkl. 5 für Makellos)':''),'Wähle deine Beute') +'<div class="dress">'+paperDoll()+'<div class="offers"><b>Wähle einen Fund. Jeder Platz fasst nur ein Teil.</b>'+offers.map(lootCard).join('')+'</div></div><div class="row rule"><button class="minor" onclick="reroll()" '+(gold<10||rolls?'disabled':'')+'>'+(rolls?'Neu gewürfelt':'Neu würfeln · 10 G')+'</button><button class="minor" onclick="openForge()" '+(gear.some(Boolean)?'':'disabled')+'>Schmiede</button>'+(opened('boost')&&rageMax<6?'<button class="minor" onclick="expandRage()" '+(gold<capacityPrice()?'disabled':'')+'>+1 Wutplatz · '+capacityPrice()+' G</button>':'')+'<span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="equip(-1)">Beute verkaufen · +12 G</button></div>')
  persist()
 }
-const events=[
- ['Blutaltar','Auf dem Altar liegt ein Messer. Das Blut daran ist noch nicht trocken.',[['20 LP opfern · +1 Wutplatz',()=>hp>20&&rageMax<6&&opened('boost'),()=>{hp-=20;rageMax++}],['Weitergehen',()=>true,()=>{}]]],
- ['Mönch in Ketten','Ein Mönch hängt in Ketten an der Wand und bittet um Wasser.',[['Befreien · er heilt dich um 30 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+30)}],['Seine Börse nehmen · +25 Gold',()=>true,()=>{gold+=25}]]],
- ['Offene Gruft','Aus einer Gruft steigt kalte Luft. Unten glänzt Metall.',[['Hinabsteigen · −20 LP, +2 Stärke',()=>hp>20,()=>{hp-=20;stats[0]+=2}],['Weitergehen',()=>true,()=>{}]]],
- ['Brunnen der Novizen','Das Wasser ist klar, auf dem Grund liegen Münzen.',[['Trinken · +35 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+35)}],['Münzen herausfischen · +15 Gold',()=>true,()=>{gold+=15}]]],
- ['Sturmglocke','Vom Glockenturm hängt ein Seil herab.',[['Läuten · der nächste Gegner beginnt betäubt',()=>true,()=>{road.stun=true}],['Weitergehen',()=>true,()=>{}]]],
- ['Verlassene Esse','In der Klosterschmiede glüht noch Kohle, aber niemand ist da.',[[()=>{const i=bestForge();return i<0?'Ein Teil kostenlos verbessern':itemName(gear[i])+' kostenlos verbessern'},()=>bestForge()>=0,()=>{const i=bestForge();if(i>=0){gear[i]=improved(gear[i]);ring=bonus(0)}}],['Werkzeug mitnehmen · +10 Gold',()=>true,()=>{gold+=10}]]]
-]
 const paths=['Berserker','Sturmbrecher','Blutpakt']
 const talents=[
  ...titles.map((t,i)=>[t,abilityIcons[i],abilities[i]]),
@@ -1295,10 +1275,8 @@ function restore(snapshot){
  try{const r=JSON.parse(localStorage.getItem(saveKey+'-road'));if(r&&Array.isArray(r.doors)){checkRoad=r.check||'';delete r.check;road=Object.assign(freshRoad(),r)}}catch{}
  if(mode==='loot')showLoot()
  if(mode==='level')level()
- if(mode==='road')showRoad()
- if(mode==='rest')showRest()
- if(mode==='shop'||mode==='forge')showShop()
- if(mode==='event'&&events[road.event])showEvent()
+ if(mode==='forge'){mode='loot';showLoot()}
+ if(['road','rest','shop','event'].includes(mode)){mode='ready';$('panel').hidden=true;next()}
  if(!snapshot&&!checkpoint&&mode==='end'&&!wonRun){
  const old=stateData()
  old[0]='ready';old[6]=mx;old[12]=0;old[13]=0;old[14]=0;old[17]='block';old[18]=old[19];old[20]=0;old[28]=1;old[34]=Math.max(0,stash-(w>=5?1:0))
@@ -1360,9 +1338,9 @@ function rageFeedback(label){
 const capacityPrice=()=>20+(rageMax-3)*10
 function expandRage(){
  const price=capacityPrice()
- if(mode!=='shop'||rageMax>=6||gold<price)return
+ if(mode!=='loot'||rageMax>=6||gold<price)return
  gold-=price;rageMax++
- initAudio();sound('Aufstieg',1.35,.35);hud();showShop()
+ initAudio();sound('Aufstieg',1.35,.35);hud();showLoot()
  rageFeedback('Wutvorrat +1')
  showNote('Ausgebaut · '+rageMax+' Wut speicherbar · −'+price+' Gold')
 }
@@ -1821,8 +1799,6 @@ function newOffers(){
 }
 function reward(){act=null;
  profit=rand(12)+6+(combo===turn?5:0);gold+=profit;xp+=25;if(hasTalent(14))rage=Math.min(rageMax,rage+2);hp=Math.min(maxhp(),hp+(hasTalent(18)?24:8));rolls=0;sound('Frostring')
- if(road.elite>=0){gold+=10;profit+=10;minTier=1}
- road.elite=-1
  if(w===10){minTier=0;finish(true);return}
  mode='loot';newOffers();showLoot();hud()
 }
@@ -1835,76 +1811,22 @@ function equip(i){
  offers=[];$('panel').hidden=true
  if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-1;sound('Aufstieg');level();hud()}else crossroad()
 }
-function bestForge(){let best=-1;gear.forEach((g,i)=>{if(g&&forgeCost(g)&&(best<0||forgeCost(g)<forgeCost(gear[best])))best=i});return best}
-function crossroad(){
- if(w<2||w>=10){next();return}
- if(w===9){road.doors=['rest']}
- else{
-  const pool=['elite','rest','event','shop'].filter(k=>!(k==='shop'&&!opened('boost'))&&!(k==='rest'&&(road.last==='rest'||w===8))&&!(k==='event'&&road.used.length>=events.length))
-  for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
-  road.doors=['fight',...pool.slice(0,2)]
-  const f=rand(3);[road.doors[0],road.doors[f]]=[road.doors[f],road.doors[0]]
- }
- mode='road';showRoad()
-}
-// The crossroads is a painted crypt with three doors; each door is a button
-// laid over its painted frame (positions measured on crypt.png, in % of the stage).
-const doorFrames=[[27.52,36.27,10.85,36.88],[44.7,36.27,10.85,36.88],[61.89,36.27,10.85,36.88]],doorArt={fight:0,elite:1,rest:2,event:3,shop:4}
-const doorTone={fight:'#ffd08a',elite:'#ff8a6a',rest:'#8affd4',event:'#c9a8ff',shop:'#ffd26b'}
-function showRoad(){
- const fixed=road.doors.length===1,slots=fixed?[null,road.doors[0],null]:road.doors
- const next=w+1===10?'der Abt':w+1===7?'Spiegelgeist':foes[sequence[w]]
- const doors=slots.map((k,n)=>{const [x,y,wd,ht]=doorFrames[n],box='left:'+x+'%;top:'+y+'%;width:'+wd+'%;height:'+ht+'%'
-  if(!k)return '<div class="cdoor shut" style="'+box+'"></div>'
-  const [name,desc,icon]=doorInfo[k]
-  return '<button class="cdoor" style="'+box+';--tone:'+doorTone[k]+';background-position:'+doorArt[k]*25+'% 0" onclick="takeDoor(\''+k+'\')" aria-label="'+name+' · '+desc+'"></button><div class="ccap" style="left:'+(x-3)+'%;width:'+(wd+6)+'%;--tone:'+doorTone[k]+'"><b>'+name+'</b><span>'+desc+'</span></div>'}).join('')
- panel('<div class="cryptView">'+doors+'<div class="chead"><small class="orn">Welle '+w+' geschafft · Nächste: '+next+'</small><h2>'+(fixed?'Vor dem Abt':'Wohin gehst du?')+'</h2></div><div class="cfoot"><span>'+(fixed?'Eine letzte Rast in der Kapelle, dann wartet der Abt.':'Jede Tür führt zur nächsten Welle.')+'</span><span>'+hp+'/'+maxhp()+' LP</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div></div>')
- persist()
-}
-function takeDoor(k){
- if(mode!=='road'||!road.doors.includes(k))return
- road.last=k;sound('Frostring',1.2,.3)
- if(k==='rest'){mode='rest';showRest();return}
- if(k==='shop'){mode='shop';showShop();return}
- if(k==='event'){const left=events.map((_,i)=>i).filter(i=>!road.used.includes(i));road.event=left[rand(left.length)];road.used.push(road.event);mode='event';showEvent();return}
- road.elite=k==='elite'?rand(eliteMods.length):-1
- enter()
-}
-function enter(){$('panel').hidden=true;next()}
-function showShop(){
- mode='shop'
- const price=capacityPrice(),slot=opened('boost')&&rageMax<6,anyGear=gear.some(Boolean)
- panel(heading('Vorratskammer','Händler')+'<div class="doors">'+
-  '<button class="tile item door" style="--tone:#ffd08a" onclick="openForge()" '+(anyGear?'':'disabled')+'>'+glyph(4)+'<h3>Schmiede</h3><b>'+(anyGear?'Angelegte Ausrüstung verbessern':'Noch keine Ausrüstung')+'</b></button>'+
-  (slot?'<button class="tile item door" style="--tone:#ffb25a" onclick="expandRage()" '+(gold<price?'disabled':'')+'>'+glyph(3)+'<h3>+1 Wutplatz</h3><b>'+(gold>=price?price+' Gold · Wut bis '+(rageMax+1):'Noch '+(price-gold)+' Gold nötig')+'</b></button>':'')+
-  '<button class="tile item door" style="--tone:#c9a8ff" onclick="leaveShop()">'+glyph(0)+'<h3>Weiter</h3><b>Zur nächsten Welle</b></button></div><div class="row rule"><span>'+hp+'/'+maxhp()+' LP</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div>')
- persist()
-}
-function leaveShop(){if(mode!=='shop')return;sound('Frostring',1.1,.3);enter()}
-function showRest(){
- const heal=Math.max(0,Math.min(round(maxhp()*.3),maxhp()-hp)),i=bestForge()
- panel(heading('Kapelle','Rast')+'<div class="doors"><button class="tile item door" style="--tone:#8affd4" onclick="restHeal()">'+glyph(9)+'<h3>Ausruhen</h3><b>+'+heal+' LP · danach '+(hp+heal)+'/'+maxhp()+'</b></button><button class="tile item door" style="--tone:#ffd08a" onclick="restForge()" '+(i<0?'disabled':'')+'>'+glyph(4)+'<h3>Am Amboss</h3><b>'+(i<0?'Nichts zu schmieden':itemName(gear[i])+' kostenlos verbessern')+'</b></button></div>')
- persist()
-}
-function restHeal(){if(mode!=='rest')return;hp=Math.min(maxhp(),hp+round(maxhp()*.3));sound('Frostring',.85);enter()}
-function restForge(){const i=bestForge();if(mode!=='rest'||i<0)return;gear[i]=improved(gear[i]);ring=bonus(0);sound('Amboss',.89,.45);enter()}
-function showEvent(){
- const [name,text,choices]=events[road.event]
- panel(heading('Seitengang',name)+'<p class="tale">'+text+'</p><div class="doors">'+choices.map(([label,ok],i)=>'<button class="tile item door" style="--tone:#c9a8ff" onclick="eventPick('+i+')" '+(ok()?'':'disabled')+'><h3>'+(typeof label==='function'?label():label)+'</h3></button>').join('')+'</div><div class="row rule"><span>'+hp+'/'+maxhp()+' LP</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div>')
- persist()
-}
-function eventPick(i){
- if(mode!=='event')return
- const c=events[road.event]?.[2][i];if(!c||!c[1]())return
- c[2]();sound('Frostring',1.1,.3);road.event=-1;enter()
-}
+// Waves follow each other directly; a short title card opens each one.
+function crossroad(){next()}
 function next(){
- w++;mx=eh=round([0,70,126,150,195,240,290,320,365,405,800][w]*(1+.6*cycle+.03*cycle*cycle));death=0;turn=combo=0;prepare();mode='ready'
- if(road.elite===0){cap+=2;guard=cap}else if(road.elite===2){mx=eh=round(mx*1.35)}
- if(road.stun){road.stun=false;broken=1;plan='stun';risk=0}
+ w++;mx=eh=round([0,70,126,150,195,240,290,320,365,405,560][w]*(1+.6*cycle+.03*cycle*cycle));death=0;turn=combo=0;prepare();mode='ready'
  if(w===1||w===6||!checkpoint)markWave()
  hud()
  if(w===6){sound('Frostring',1.22,.28);showNote('Rückkehrpunkt erreicht · Bei Niederlage weiter ab Welle 6')}
+ if(w===10){const heal=Math.min(round(maxhp()*.3),maxhp()-hp);hp+=heal;if(heal>0)showNote('Vor dem Abt · +'+heal+' LP')}
+ waveCard()
+}
+// Title card: wave, place and foe, in and out within two seconds; it never blocks input.
+function waveCard(){
+ const el=$('waveCard');if(!el||!el.classList)return
+ const name=w===7?'Spiegelgeist':kind===3?'Abt der Leere':foes[kind]
+ el.innerHTML='<small class="orn">Welle '+w+' von 10 · '+(w>=7?'Kathedrale':'Klosterhof')+'</small><b>'+name+'</b>'
+ if(el.classList.remove){el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 }
 function accept(){
  if(mode!=='level'||!canLearn(choice))return

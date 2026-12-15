@@ -7,11 +7,7 @@ Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 stats[0]+=legacy;prepare()
 let wounds=0,clean=0,boss=0,rounds=0,uses=0
 for(let step=0;step<600&&mode!=='end';step++){
- if(mode==='loot'){equip(strategy==='sell'?-1:0);continue}
- if(mode==='road'){takeDoor(road.doors.includes('rest')&&hp<maxhp()*.6?'rest':road.doors.includes('elite')&&hp>maxhp()*.85?'elite':road.doors.includes('shop')&&gold>=40?'shop':road.doors.includes('event')?'event':road.doors[0]);continue}
- if(mode==='shop'||mode==='forge'){showShop();if(opened('boost')&&rageMax<6&&gold>=capacityPrice())expandRage();const i=gear.findIndex(g=>g&&forgeCost(g)&&forgeCost(g)<=gold);if(i>=0){openForge(i);smith(i);showShop()}leaveShop();continue}
- if(mode==='rest'){restHeal();continue}
- if(mode==='event'){eventPick(events[road.event][2][0][1]()?0:1);continue}
+ if(mode==='loot'){if(opened('boost')&&rageMax<6&&gold>=capacityPrice())expandRage();const i=gear.findIndex(g=>g&&forgeCost(g)&&forgeCost(g)<=gold);if(i>=0){openForge(i);smith(i);mode='loot'}equip(strategy==='sell'?-1:0);continue}
  if(mode==='level'){const path=strategy==='blood'?2:strategy==='execute'||strategy==='str'?0:1;choice=(strategy==='str'?[0,1,2]:[path,3+2*path,4+2*path]).find(canLearn);accept();continue}
  if(!unlocked())throw Error(mode)
  if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()

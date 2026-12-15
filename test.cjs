@@ -29,7 +29,7 @@ if(technique===-1){
  key('Space');up('Space');advance(150);assert(!act.hit&&eh===enemyBefore&&hits===1)
  advance(100);assert(!act.hit&&act.swing&&eh===enemyBefore);tick(77);assert(!act.hit);tick(1);assert(act.hit&&eh<enemyBefore&&freeze===175);tick(174);assert.equal(freeze,1);tick(1);assert.equal(freeze,0);tick(201);assert(!unlocked());tick(1);assert(act?.id===0&&!act.hit&&queued===null,'Faustschlag aus dem Puffer');assert(hp===100&&rage===3&&hits===2);while(act||freeze>0)tick(10)
  for(let i=0;i<400&&mode!=='end';i++){
- if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='road'){takeDoor(road.doors[0])};if(mode==='shop'||mode==='forge'){showShop();leaveShop()};if(mode==='rest'){restHeal()};if(mode==='event'){eventPick(1)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
+ if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='rest'){restHeal()};if(mode==='event'){eventPick(1)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
  if(active()){
  assert.strictEqual($('one').disabled,false,'Faustschlag Welle '+w)
  assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
@@ -129,7 +129,7 @@ load("tal=[1,0,1];skill=0;editor();filterBook(2);assert.equal(pages().join(), '1
 console.log("Filters, locked preview, tabs and assignment OK")
 
 store.clear()
-load("mode='shop';gold=100;rage=3;expandRage();expandRage();expandRage();expandRage();assert.equal(rageMax,6);assert.equal(gold,10);mode='ready';rage=6;plan='attack';risk=0;guard=cap=6;eh=mx=1000;onkeydown({code:'KeyR',preventDefault(){}});assert.equal(inputs,0);persist()")
+load("mode='loot';offers=[roll(0)];gold=100;rage=3;expandRage();expandRage();expandRage();expandRage();assert.equal(rageMax,6);assert.equal(gold,10);mode='ready';rage=6;plan='attack';risk=0;guard=cap=6;eh=mx=1000;onkeydown({code:'KeyR',preventDefault(){}});assert.equal(inputs,0);persist()")
 load("assert.equal(rageMax,6);assert.equal(rageSpend(),5);strike(4);tick(1500);assert.equal(rage,1);assert.equal(guard,2)")
 console.log("Rage upgrades, selection, storage, spending and reserve OK")
 
@@ -145,28 +145,17 @@ console.log("Charge preview, activation and max feedback OK")
 
 store.clear()
 load("mode='level';choice=-1;selectTalent(5);assert.equal(choice,-1);selectTalent(1);accept();assert.equal(skill,1);mode='level';choice=-1;selectTalent(5);persist()")
-load("assert.equal(choice,5);accept();if(mode==='road')takeDoor('fight');assert.equal(guardLoss(3),3);assert(!canLearn(5));assert(canLearn(6));assert(canLearn(0));assert.equal(tal[1],2);persist()")
+load("assert.equal(choice,5);accept();assert.equal(guardLoss(3),3);assert(!canLearn(5));assert(canLearn(6));assert(canLearn(0));assert.equal(tal[1],2);persist()")
 load("assert(hasTalent(5));assert.equal(guardLoss(3),3);plan='attack';risk=6;guard=cap=6;mx=eh=3000;strike(2);tick(1600);strike(0);tick(1600);assert.equal(inputs,2)")
 load("learned|=1<<17;rage=0;rageMax=5;plan='block';risk=0;guard=cap=1;mx=eh=3000;strike(0);while(act||freeze>0)tick(10);assert.equal(rage,2,'Wucht: guard break gives 1 extra rage on top of the jab')")
 store.clear()
 load("mode='loot';gear[0]={slot:0,effect:0,tier:0,value:5};offers=[{slot:0,effect:2,tier:1,value:8},roll(2)];reviewLoot(0);assert.equal(bonus(0),5);assert($('panel').innerHTML.includes('Jetzt ersetzen'));showLoot();reviewLoot(0);equip(0);assert.equal(bonus(0),0);assert.equal(bonus(2),8);assert.equal(gear.filter(Boolean).length,1)")
 store.clear()
-load("gold=19;mode='shop';showShop();assert($('panel').innerHTML.includes('Noch 1 Gold'));expandRage();assert.equal(rageMax,3);gold=20;expandRage();assert.equal(rageMax,4);assert.equal(gold,0)")
+load("gold=19;mode='loot';offers=[roll(0)];showLoot();assert($('panel').innerHTML.includes('+1 Wutplatz · 20 G'));expandRage();assert.equal(rageMax,3);gold=20;expandRage();assert.equal(rageMax,4);assert.equal(gold,0)")
 console.log("Talent prerequisites, passive effects, Wucht, gear replacement and upgrade cost OK")
 store.clear()
-load("w=1;xp=0;mode='loot';offers=[roll(0)];equip(0);assert.equal(mode,'ready','no doors after wave 1');eh=0;mode='loot';w=2;xp=0;offers=[roll(0)];equip(0);assert.equal(mode,'road');assert(road.doors.includes('fight'));assert.equal(road.doors.length,3);assert(new Set(road.doors).size===3)")
-load("assert.equal(mode,'road');showRoad();const d=road.doors.find(k=>k!=='fight');takeDoor('elite')||0;if(road.doors.includes('elite')){assert.equal(w,3);assert(road.elite>=0);assert($('name').textContent.includes(eliteMods[road.elite][0]));eh=0;reward();assert(offers.every(g=>g.tier>=1),'elite loot is rare');assert.equal(road.elite,-1)}")
-store.clear()
-load("w=9;mode='road';crossroad();assert.deepEqual(road.doors,['rest']);takeDoor('rest');assert.equal(mode,'rest');hp=10;restHeal();assert.equal(w,10);assert(hp>10)")
-store.clear()
-load("w=4;road.last='rest';for(let k=0;k<30;k++){crossroad();assert(!road.doors.includes('rest'),'no two rests in a row')};road.last='';road.used=[];road.doors=['fight','event'];mode='road';takeDoor('event');assert.equal(mode,'event');const e=road.event;persist()")
-load("assert.equal(mode,'event');assert(road.event>=0&&road.used.includes(road.event));const g=gold;eventPick(1);assert.equal(w,5);assert.equal(mode,'ready')")
-store.clear()
-load("for(let k=0;k<40;k++){w=8;road.last='';crossroad();assert(!road.doors.includes('rest'),'no rest right before the fixed rest')};road=freshRoad();road.used=[0,1,2,3,4,5];w=3;crossroad();assert.equal(road.doors.length,3)")
-load("w=5;road=freshRoad();markWave();w=7;road.elite=0;persist();mode='end';wonRun=false;retryWave();assert.equal(w,5);assert.equal(road.elite,-1,'retry starts without the later elite')")
-load("road.used=[0,1,2];mode='end';wonRun=true;ascend();assert.deepEqual(road.used,[],'new storm resets events')")
-load("const seen=new Set();for(let k=0;k<60;k++){w=3+k%5;road.last='';crossroad();road.doors.forEach(d=>seen.add(d))};assert(seen.has('shop'),'merchant door appears');mode='ready';onkeydown({code:'KeyG',preventDefault(){}});assert.equal(mode,'ready','no forge in combat')")
-console.log("Crossroads: doors, elite, fixed rest before the Abt, events, saved mid-choice OK")
+load("w=2;xp=0;mode='loot';offers=[roll(0)];equip(0);assert.equal(w,3);assert.equal(mode,'ready','waves follow directly');assert($('waveCard').innerHTML.includes('Welle 3'))")
+console.log("Waves follow each other with a title card OK")
 
 store.clear()
 load("rageMax=4;rage=4;assert.equal(rageSpend(),4);assert.equal(guardLoss(4),3);assert.equal(mult(4),2.8);rage=6;rageMax=6;assert.equal(rageSpend(),5);assert.equal(mult(4),3.25);assert.equal(guardLoss(4),4);assert.equal(inputs,0);assert.equal(rage,6);guard=cap=6;eh=mx=1000;persist()")
@@ -184,7 +173,7 @@ load("assert.equal(w,1);assert.equal(cycle,1);assert.equal(stash,2);assert.equal
 store.clear()
 load("assert.equal(talents.length,21);for(let t=0;t<3;t++){assert(canLearn(t));tal[t]=1;for(let i=0;i<3;i++){const a=branches(t)[i],b=12+t*3+i;assert(canLearn(a)&&!canLearn(b));learned|=1<<a;assert(canLearn(b));assert.equal(treeOf(b),t);learned|=1<<b;assert(!canLearn(b))}}")
 store.clear()
-load("gold=20;openBag();expandRage();assert.equal(rageMax,3);mode='shop';expandRage();assert.equal(rageMax,4);assert.equal(inputs,0);assert.equal(gold,0)")
+load("gold=20;openBag();expandRage();assert.equal(rageMax,3);mode='loot';offers=[roll(0)];expandRage();assert.equal(rageMax,4);assert.equal(inputs,0);assert.equal(gold,0)")
 console.log("21 talents, victory bonus, ascension, save and merchant-only upgrade OK")
 
 store.clear()
@@ -194,10 +183,10 @@ delete els.panel.querySelectorAll
 console.log("Hero charge indicator, equipment glow OK")
 
 store.clear()
-load("gold=110;gear[0]={slot:0,effect:0,tier:0,value:5};mode='shop';openForge();smith(0);assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);assert.equal(inputs,0)")
-load("assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);openForge();smith(0);smith(0);smith(0);assert.equal(ring,8);assert.equal(gold,5);assert.equal(gear[0].rank,3);showShop();assert.equal(mode,'shop');leaveShop();assert.equal(mode,'ready')")
+load("gold=110;gear[0]={slot:0,effect:0,tier:0,value:5};mode='loot';openForge();smith(0);assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);assert.equal(inputs,0)")
+load("assert.equal(gold,90);assert.equal(ring,6);assert.equal(gear[0].rank,1);openForge();smith(0);smith(0);smith(0);assert.equal(ring,8);assert.equal(gold,5);assert.equal(gear[0].rank,3);backToLoot();assert.equal(mode,'loot');xp=0;offers=[roll(0)];equip(-1);assert.equal(mode,'ready')")
 store.clear()
-load("gold=19;gear[2]={slot:2,effect:2,tier:0,value:4};mode='shop';openForge(2);smith(2);assert.equal(gold,19);assert.equal(rageBonus(),49)")
+load("gold=19;gear[2]={slot:2,effect:2,tier:0,value:4};mode='loot';offers=[roll(0)];openForge(2);smith(2);assert.equal(gold,19);assert.equal(rageBonus(),49)")
 console.log("Forge prices, cap, affordability and storage OK")
 
 store.clear()
