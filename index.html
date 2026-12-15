@@ -50,7 +50,7 @@ function preloadArt(src){
 <!-- preload-art -->
 <style>
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
-[hidden]{display:none!important}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
+[hidden]{display:none!important}.doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1cqw;margin:1cqw 0}.doors .door{display:grid;justify-items:center;text-align:center;gap:.45cqw;padding:1.3cqw 1cqw;min-height:11cqw}.doors .door .ico{width:4.2cqw;height:4.2cqw}.doors .door h3{color:var(--tone)}.doors .door b{font-weight:normal;color:#e6dbe8;font-size:1.04cqw}.doors .door:disabled{opacity:.5}.tale{font:1.25cqw/1.5 Georgia,serif;color:#efe2d0;text-align:center;margin:.4cqw 0 .6cqw}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
 .row,nav,.flex,.side,.vitals,.pips,.tools{display:flex;align-items:center;gap:.7cqw}.row{justify-content:space-between}.col{display:grid;gap:.6cqw}.ico{display:inline-block;width:2cqw;aspect-ratio:1;background:url(icons.png) no-repeat;background-size:400% 400%;mix-blend-mode:screen;flex:none;vertical-align:middle}
 header{display:grid;grid-template-columns:1fr 26% 1fr;align-items:start;padding:1.75cqw 2.45cqw 0}header .side{gap:1cqw}.vitals{flex:1;align-items:stretch;flex-direction:column;gap:.48cqw}.portrait{width:6.3cqw;height:6.3cqw;padding:.19cqw;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);background:linear-gradient(125deg,#ffdf94,#734e36 45%,#ca9855);align-self:flex-start}.portrait div{width:100%;height:100%;clip-path:inherit;background-color:#21182c;background-repeat:no-repeat;box-shadow:inset 0 0 1.3cqw #070614;border:.2cqw solid #090715}
 .hero{background-image:var(--art);background-size:615%;background-position:17% 3%}
@@ -824,6 +824,10 @@ const LEGACY_CAP=6
 // Onboarding: one new system per wave on the first climb. Reaching a wave once unlocks it for good.
 const UNLOCK={parry:2,boost:3,cry:4,forge:5}
 let seenWave=0,fresh=new Set()
+// Between waves the hero picks one of up to three doors (wave 2 onward); a rest is fixed before the Abt.
+let road={doors:[],elite:-1,last:'',used:[],event:-1},minTier=0
+const eliteMods=[['Gepanzert','Startet mit 2 Deckung mehr'],['Rasend','Trifft 25 % härter'],['Zäh','Hat 35 % mehr LP']]
+const doorInfo={fight:['Kreuzgang','Normaler Kampf',0],elite:['Krypta','Elite · sichere seltene Beute, +10 Gold',3],rest:['Kapelle','Rast · Heilung oder freie Schmiede',9],event:['Seitengang','Ein Ereignis vor dem Kampf',5]}
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
 const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
 const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Zeigt er ein Schwert, wehrst du den Schlag ab und bekommst 2 Wut.'},
@@ -851,7 +855,7 @@ function roll(slot,exclude){
  let effect=rand(6);if(effect===exclude)effect=(effect+1+rand(5))%6
  const soon=k=>cycle>0||w+1>=UNLOCK[k]||seenWave>=UNLOCK[k]
  for(let n=0;n<6&&(effect===exclude||effect===2&&!soon('boost')||effect===4&&!soon('parry'));n++)effect=(effect+1)%6
- let r=rand(100)+Math.min(15,stats[3]),tier=r>=96?2:r>=68?1:0
+ let r=rand(100)+Math.min(15,stats[3]),tier=Math.max(minTier,r>=96?2:r>=68?1:0)
  let q=2+tier*2+Math.floor(w/3)+rand(2)
  return {slot,effect,tier,value:Math.round(q*[.75,1.75,3,4,1.35,.7][effect])}
 }
@@ -918,7 +922,7 @@ function traitLine(){
   t===2?'Seine Treffer kosten dich 1 Wut · heilt sich stark':
   t===4?'Dein Konter → schwer · Schulterstoß oder Wutschlag → Block · sonst Angriff':
   ab?(beat%3===0&&plan==='smash'?'Nächster Zug: schwerer Angriff':'Jeder 3. Zug ein schwerer Angriff · nächster in '+(((3-beat%3)%3)||3)+(((3-beat%3)%3)===1?' Zug':' Zügen')):'Ab der Hälfte seiner LP: Blutmond'
- const html='<b>'+rule+'</b> '+text
+ const html=(road.elite>=0?'<b>Elite</b> '+eliteMods[road.elite][1]+'<br>':'')+'<b>'+rule+'</b> '+text
  if(el.innerHTML!==html)el.innerHTML=html
 }
 function choose(){
@@ -927,8 +931,9 @@ function choose(){
  plan=!turn?(w===1?'block':['attack','block','attack','smash','attack'][t]):w===1&&turn===1?'attack':pattern(t,roll,prev)
  if(t===0){if(plan==='smash')charge=0;else if(plan==='attack')charge++}
  if(t===3&&phase===2)beat++
- const base=Math.max(3,15+w*2+(cycle*13+Math.max(0,cycle-2)*8)-(hasTalent(11)?3:0)+(w>=4&&w<=9?5:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?1:0))
+ const base=Math.max(3,15+w*2+(cycle*13+Math.max(0,cycle-2)*8)-(hasTalent(11)?3:0)+(w>=4&&w<=9?5:0)-Math.floor(stats[1]/2)-bonus(5)+(kind===3&&phase===2?1:0)+(w===10?5:0))
  risk=plan==='attack'?base+rand(3):plan==='smash'?round(base*1.65)+rand(4):0
+ if(road.elite===1)risk=round(risk*1.25)
 }
 
 function gearPool(){
@@ -1094,7 +1099,7 @@ function hud(){
  $('track').innerHTML=Array.from({length:10},(_,i)=>'<span class="pip '+(i===9?'boss ':'')+([0,5].includes(i)?'camp ':'')+(i+1<w?'lit':i+1===w?'current':'')+'"></span>').join('')
  txt('gold',gold+' Gold');txt('lv','Stufe '+lv);txt('health',hp+' / '+maxhp()+' LP');txt('exp',lv>=22?'Alle Talente':xp+' / '+neededXP()+' EP')
  drawRage()
- txt('name',(w===7?'Spiegelgeist':foes[kind])+(kind===3?' · '+(phase===1?'I':'II'):''))
+ txt('name',(w===7?'Spiegelgeist':foes[kind])+(kind===3?' · '+(phase===1?'I':'II'):'')+(road.elite>=0?' · '+eliteMods[road.elite][0]:''))
  txt('ehp',eh+' / '+mx+' LP')
  $('foepic').className='g'+kind
  if($('foepic').dataset&&$('foepic').dataset.kind!==String(kind)){
@@ -1215,6 +1220,14 @@ function showLoot(){
  panel(heading('Welle '+w+' geschafft · +25 EP · +'+profit+' Gold'+(combo===turn?' (inkl. 5 für Makellos)':''),'Wähle deine Beute') +'<div class="dress">'+paperDoll()+'<div class="offers"><b>Wähle einen Fund. Jeder Platz fasst nur ein Teil.</b>'+offers.map(lootCard).join('')+'</div></div><div class="row rule"><button class="minor" onclick="reroll()" '+(gold<10||rolls?'disabled':'')+'>'+(rolls?'Neu gewürfelt':'Neu würfeln · 10 G')+'</button><span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="equip(-1)">Beute verkaufen · +12 G</button></div>')
  persist()
 }
+const events=[
+ ['Blutaltar','Auf dem Altar liegt ein Messer. Das Blut daran ist noch nicht trocken.',[['20 LP opfern · +1 Wutplatz',()=>hp>20&&rageMax<6,()=>{hp-=20;rageMax++}],['Weitergehen',()=>true,()=>{}]]],
+ ['Mönch in Ketten','Ein Mönch hängt in Ketten an der Wand und bittet um Wasser.',[['Befreien · er heilt dich um 30 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+30)}],['Seine Börse nehmen · +25 Gold',()=>true,()=>{gold+=25}]]],
+ ['Offene Gruft','Aus einer Gruft steigt kalte Luft. Unten glänzt Metall.',[['Hinabsteigen · −20 LP, +2 Stärke',()=>hp>20,()=>{hp-=20;stats[0]+=2}],['Weitergehen',()=>true,()=>{}]]],
+ ['Brunnen der Novizen','Auf dem Grund des Brunnens liegen Münzen.',[['Trinken · +35 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+35)}],['Münzen herausfischen · +15 Gold',()=>true,()=>{gold+=15}]]],
+ ['Die Sturmglocke','Vom Glockenturm hängt ein Seil herab.',[['Läuten · der nächste Gegner beginnt betäubt',()=>true,()=>{road.stun=true}],['Leise vorbeigehen · +10 Gold',()=>true,()=>{gold+=10}]]],
+ ['Kalte Esse','In der Klosterschmiede glüht noch Kohle.',[['Ein Teil kostenlos verbessern',()=>gear.some(g=>g&&forgeCost(g)),()=>{const i=bestForge();if(i>=0){gear[i]=improved(gear[i]);ring=bonus(0)}}],['Kohle verkaufen · +10 Gold',()=>true,()=>{gold+=10}]]]
+]
 const paths=['Berserker','Sturmbrecher','Blutpakt']
 const talents=[
  ...titles.map((t,i)=>[t,abilityIcons[i],abilities[i]]),
@@ -1311,7 +1324,7 @@ function retryWave(){
 function persist(){
  if(!loaded||mode==='layout'||mode==='bag'||mode==='help'||mode==='dead'||mode==='lost')return
  try{
- localStorage.setItem(saveKey,JSON.stringify([...stateData(),checkpoint]))
+ localStorage.setItem(saveKey,JSON.stringify([...stateData(),checkpoint]));localStorage.setItem(saveKey+'-road',JSON.stringify(road))
  saveStatus='Lokal gespeichert'
  }catch{saveStatus='Speichern nicht verfügbar'}
 }
@@ -1327,8 +1340,12 @@ function restore(snapshot){
  charge=plan==='attack'?1:0;lastMove=0;beat=phase===2?['attack','block','smash'].indexOf(plan)+1:0
  if(!omens[plan])plan=broken?'stun':risk?'attack':'block'
  if(skill>=0)$('two').innerHTML='<kbd>'+keyOf(1)+'</kbd> '+titles[skill]
+ try{const r=JSON.parse(localStorage.getItem(saveKey+'-road'));if(r&&Array.isArray(r.doors))road=Object.assign(road,r)}catch{}
  if(mode==='loot')showLoot()
  if(mode==='level')level()
+ if(mode==='road')showRoad()
+ if(mode==='rest')showRest()
+ if(mode==='event'&&events[road.event])showEvent()
  if(!snapshot&&!checkpoint&&mode==='end'&&!wonRun){
  const old=stateData()
  old[0]='ready';old[6]=mx;old[12]=0;old[13]=0;old[14]=0;old[17]='block';old[18]=old[19];old[20]=0;old[28]=1;old[34]=Math.max(0,stash-(w>=5?1:0))
@@ -1340,7 +1357,7 @@ function restore(snapshot){
 }
 function restart(){
  let next=renown+stash
- try{localStorage.removeItem(saveKey);localStorage.setItem(saveKey+'-legacy',String(next))}catch{}
+ try{localStorage.removeItem(saveKey);localStorage.removeItem(saveKey+'-road');localStorage.setItem(saveKey+'-legacy',String(next))}catch{}
  location.reload()
 }
 $('bag').onclick=()=>{openBag();$('bag').blur()}
@@ -1911,8 +1928,10 @@ function newOffers(){
 }
 function reward(){act=null;
  profit=rand(12)+6+(combo===turn?5:0);gold+=profit;xp+=25;if(hasTalent(14))rage=Math.min(rageMax,rage+2);hp=Math.min(maxhp(),hp+(hasTalent(18)?24:8));rolls=0;sound('Frostring')
- if(w===10){finish(true);return}
- mode='loot';newOffers();showLoot();hud()
+ if(road.elite>=0){gold+=10;profit+=10;minTier=1}
+ road.elite=-1
+ if(w===10){minTier=0;finish(true);return}
+ mode='loot';newOffers();minTier=0;showLoot();hud()
 }
 function reroll(){if(mode!=='loot'||gold<10||rolls)return;rolls++;gold-=10;newOffers();sound('Frostring',1.45);showLoot();hud()}
 function equip(i){
@@ -1920,10 +1939,55 @@ function equip(i){
  if(i<0)gold+=12
  else{const g=offers[i];gear[g.slot]=g;ring=bonus(0);sound('Frostring',1.1+g.tier*.18)}
  offers=[];$('panel').hidden=true
- if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-1;sound('Aufstieg');level();hud()}else next()
+ if(xp>=neededXP()&&talents.some((_,i)=>canLearn(i))){xp-=neededXP();lv++;treeTab=Math.max(skill,0);mode='level';choice=-1;sound('Aufstieg');level();hud()}else crossroad()
+}
+function bestForge(){let best=-1;gear.forEach((g,i)=>{if(g&&forgeCost(g)&&(best<0||forgeCost(g)<forgeCost(gear[best])))best=i});return best}
+function crossroad(){
+ if(w<2||w>=10){next();return}
+ if(w===9){road.doors=['rest']}
+ else{
+  const pool=['elite','rest','event'].filter(k=>!(k==='rest'&&road.last==='rest')&&!(k==='event'&&road.used.length>=events.length))
+  for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
+  road.doors=['fight',...pool.slice(0,2)]
+ }
+ mode='road';showRoad()
+}
+function showRoad(){
+ const fixed=road.doors.length===1
+ const tile=k=>{const [name,desc,icon]=doorInfo[k];return '<button class="tile item door" style="--tone:'+({fight:'#ffd08a',elite:'#ff8a6a',rest:'#8affd4',event:'#c9a8ff'})[k]+'" onclick="takeDoor(\''+k+'\')">'+glyph(icon)+'<h3>'+name+'</h3><b>'+desc+'</b></button>'}
+ panel(heading('Welle '+w+' geschafft · Nächste: '+(w+1===10?'der Abt':(w+1===7?'Spiegelgeist':foes[sequence[w]])),fixed?'Vor dem Abt':'Wohin gehst du?')+'<div class="doors">'+road.doors.map(tile).join('')+'</div><div class="row rule"><span>'+(fixed?'Vor dem letzten Kampf rastest du in der Kapelle.':'Jedes Tor führt zur nächsten Welle.')+'</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div>')
+ persist()
+}
+function takeDoor(k){
+ if(mode!=='road'||!road.doors.includes(k))return
+ road.last=k;sound('Frostring',1.2,.3)
+ if(k==='rest'){mode='rest';showRest();return}
+ if(k==='event'){const left=events.map((_,i)=>i).filter(i=>!road.used.includes(i));road.event=left[rand(left.length)];road.used.push(road.event);mode='event';showEvent();return}
+ road.elite=k==='elite'?rand(eliteMods.length):-1
+ enter()
+}
+function enter(){$('panel').hidden=true;next()}
+function showRest(){
+ const heal=round(maxhp()*.3),i=bestForge()
+ panel(heading('Kapelle','Rast')+'<div class="doors"><button class="tile item door" style="--tone:#8affd4" onclick="restHeal()">'+glyph(9)+'<h3>Ausruhen</h3><b>+'+heal+' LP</b></button><button class="tile item door" style="--tone:#ffd08a" onclick="restForge()" '+(i<0?'disabled':'')+'>'+glyph(4)+'<h3>Am Amboss</h3><b>'+(i<0?'Nichts zu schmieden':itemName(gear[i])+' kostenlos verbessern')+'</b></button></div>')
+ persist()
+}
+function restHeal(){if(mode!=='rest')return;hp=Math.min(maxhp(),hp+round(maxhp()*.3));sound('Frostring',.85);enter()}
+function restForge(){const i=bestForge();if(mode!=='rest'||i<0)return;gear[i]=improved(gear[i]);ring=bonus(0);sound('Amboss',.89,.45);enter()}
+function showEvent(){
+ const [name,text,choices]=events[road.event]
+ panel(heading('Seitengang',name)+'<p class="tale">'+text+'</p><div class="doors">'+choices.map(([label,ok],i)=>'<button class="tile item door" style="--tone:#c9a8ff" onclick="eventPick('+i+')" '+(ok()?'':'disabled')+'><h3>'+label+'</h3></button>').join('')+'</div>')
+ persist()
+}
+function eventPick(i){
+ if(mode!=='event')return
+ const c=events[road.event]?.[2][i];if(!c||!c[1]())return
+ c[2]();sound('Frostring',1.1,.3);road.event=-1;enter()
 }
 function next(){
- w++;mx=eh=round([0,70,126,150,195,240,290,320,365,405,640][w]*(1+.6*cycle+.03*cycle*cycle));death=0;turn=combo=0;prepare();mode='ready'
+ w++;mx=eh=round([0,70,126,150,195,240,290,320,365,405,800][w]*(1+.6*cycle+.03*cycle*cycle));death=0;turn=combo=0;prepare();mode='ready'
+ if(road.elite===0){cap+=2;guard=cap}else if(road.elite===2){mx=eh=round(mx*1.35)}
+ if(road.stun){road.stun=false;broken=1;plan='stun';risk=0}
  if(w===1||w===6||!checkpoint)markWave()
  hud()
  if(w===6){sound('Frostring',1.22,.28);showNote('Rückkehrpunkt erreicht · Bei Niederlage weiter ab Welle 6')}
@@ -1937,7 +2001,7 @@ function accept(){
  tal[tree]++
  if(w===10)w=0
  hp=maxhp();$('panel').hidden=true
- sound('Aufstieg',1.25,.34);next()
+ sound('Aufstieg',1.25,.34);crossroad()
  if(w===6){showNote(talents[choice][0]+' gelernt · Rückkehrpunkt Welle 6 gespeichert');return}
  showNote(choice<3?titles[skill]+' ausgerüstet · Taste '+keyOf(1):talents[choice][0]+' aktiv · '+talents[choice][2])
 }

@@ -28,8 +28,8 @@ if(technique===-1){
  const stop=act.age;assert.equal(freeze,295);advance(270);assert.equal(act.age,stop)
  key('Space');up('Space');advance(150);assert(!act.hit&&eh===enemyBefore&&hits===1)
  advance(100);assert(!act.hit&&act.swing&&eh===enemyBefore);tick(77);assert(!act.hit);tick(1);assert(act.hit&&eh<enemyBefore&&freeze===175);tick(174);assert.equal(freeze,1);tick(1);assert.equal(freeze,0);tick(201);assert(!unlocked());tick(1);assert(act?.id===0&&!act.hit&&queued===null,'Faustschlag aus dem Puffer');assert(hp===100&&rage===3&&hits===2);while(act||freeze>0)tick(10)
- for(let i=0;i<150&&mode!=='end';i++){
- if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
+ for(let i=0;i<400&&mode!=='end';i++){
+ if(mode==='loot'){equip(technique===2?-1:technique)};if(mode==='road'){takeDoor(road.doors[0])};if(mode==='rest'){restHeal()};if(mode==='event'){eventPick(1)};if(mode==='level'){const path=technique;choice=[path,3+2*path,4+2*path].find(canLearn);accept()}
  if(active()){
  assert.strictEqual($('one').disabled,false,'Faustschlag Welle '+w)
  assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
@@ -145,13 +145,22 @@ console.log("Charge preview, activation and max feedback OK")
 
 store.clear()
 load("mode='level';choice=-1;selectTalent(5);assert.equal(choice,-1);selectTalent(1);accept();assert.equal(skill,1);mode='level';choice=-1;selectTalent(5);persist()")
-load("assert.equal(choice,5);accept();assert.equal(guardLoss(3),3);assert(!canLearn(5));assert(canLearn(6));assert(canLearn(0));assert.equal(tal[1],2);marks=3;warcry();assert(shout);warcry();assert(!shout&&marks===3);warcry();persist()")
+load("assert.equal(choice,5);accept();if(mode==='road')takeDoor('fight');assert.equal(guardLoss(3),3);assert(!canLearn(5));assert(canLearn(6));assert(canLearn(0));assert.equal(tal[1],2);marks=3;warcry();assert(shout);warcry();assert(!shout&&marks===3);warcry();persist()")
 load("assert(shout&&hasTalent(5));assert.equal(mult(0),1.35);assert.equal(guardLoss(3),4);plan='attack';risk=6;guard=cap=6;mx=eh=3000;strike(2);tick(1600);assert(shout);strike(0);tick(1600);assert(!shout&&marks===0&&guard===4);assert.equal(inputs,2)")
 store.clear()
 load("mode='loot';gear[0]={slot:0,effect:0,tier:0,value:5};offers=[{slot:0,effect:2,tier:1,value:8},roll(2)];reviewLoot(0);assert.equal(bonus(0),5);assert($('panel').innerHTML.includes('Jetzt ersetzen'));showLoot();reviewLoot(0);equip(0);assert.equal(bonus(0),0);assert.equal(bonus(2),8);assert.equal(gear.filter(Boolean).length,1)")
 store.clear()
 load("gold=19;hud();assert($('expand').innerHTML.includes('Noch 1 Gold'));expandRage();assert.equal(rageMax,3);gold=20;expandRage();assert.equal(rageMax,4);assert.equal(gold,0)")
 console.log("Talent prerequisites, passive effects, warcry, gear replacement and upgrade cost OK")
+store.clear()
+load("w=1;xp=0;mode='loot';offers=[roll(0)];equip(0);assert.equal(mode,'ready','no doors after wave 1');eh=0;mode='loot';w=2;xp=0;offers=[roll(0)];equip(0);assert.equal(mode,'road');assert.equal(road.doors[0],'fight');assert.equal(road.doors.length,3);assert(new Set(road.doors).size===3)")
+load("assert.equal(mode,'road');showRoad();const d=road.doors.find(k=>k!=='fight');takeDoor('elite')||0;if(road.doors.includes('elite')){assert.equal(w,3);assert(road.elite>=0);assert($('name').textContent.includes(eliteMods[road.elite][0]));eh=0;reward();assert(offers.every(g=>g.tier>=1),'elite loot is rare');assert.equal(road.elite,-1)}")
+store.clear()
+load("w=9;mode='road';crossroad();assert.deepEqual(road.doors,['rest']);takeDoor('rest');assert.equal(mode,'rest');hp=10;restHeal();assert.equal(w,10);assert(hp>10)")
+store.clear()
+load("w=4;road.last='rest';for(let k=0;k<30;k++){crossroad();assert(!road.doors.includes('rest'),'no two rests in a row')};road.last='';road.used=[];road.doors=['fight','event'];mode='road';takeDoor('event');assert.equal(mode,'event');const e=road.event;persist()")
+load("assert.equal(mode,'event');assert(road.event>=0&&road.used.includes(road.event));const g=gold;eventPick(1);assert.equal(w,5);assert.equal(mode,'ready')")
+console.log("Crossroads: doors, elite, fixed rest before the Abt, events, saved mid-choice OK")
 
 store.clear()
 load("rageMax=4;rage=4;for(let i=0;i<5;i++)adjustRage(1);assert.equal(stake,4);assert.equal(guardLoss(4),3);assert.equal(mult(4),2.8);rage=6;rageMax=6;adjustRage(1);adjustRage(1);assert.equal(stake,5);assert.equal(mult(4),3.25);assert.equal(guardLoss(4),4);assert($('more').disabled);assert.equal(inputs,0);assert.equal(rage,6);guard=cap=6;eh=mx=1000;persist()")
