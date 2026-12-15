@@ -826,13 +826,13 @@ const UNLOCK={parry:2,boost:3,cry:4,forge:5}
 let seenWave=0,fresh=new Set()
 // Between waves the hero picks one of up to three doors (wave 2 onward); a rest is fixed before the Abt.
 let road={doors:[],elite:-1,last:'',used:[],event:-1},minTier=0
-const eliteMods=[['Gepanzert','Startet mit 2 Deckung mehr'],['Rasend','Trifft 25 % härter'],['Zäh','Hat 35 % mehr LP']]
-const doorInfo={fight:['Kreuzgang','Normaler Kampf',0],elite:['Krypta','Elite · sichere seltene Beute, +10 Gold',3],rest:['Kapelle','Rast · Heilung oder freie Schmiede',9],event:['Seitengang','Ein Ereignis vor dem Kampf',5]}
+const eliteMods=[['Gepanzert','+2 Deckung zu Beginn'],['Rasend','+25 % Schaden'],['Zäh','+35 % LP']]
+const doorInfo={fight:['Kreuzgang','Normaler Kampf',0],elite:['Krypta','Elite · harter Kampf, seltene Beute, +10 Gold',3],rest:['Kapelle','Rast · Heilen oder kostenlos schmieden',9],event:['Seitengang','Ein Ereignis vor dem Kampf',5]}
 const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
 const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
-const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Zeigt er ein Schwert, wehrst du den Schlag ab und bekommst 2 Wut.'},
- get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Gibt deine Wut aus. [R] lädt mehr Wut hinein.'},
- cry:'Neu: [T] Kriegsruf · Konter und Deckungsbrüche laden ihn. Voll stärkt er deinen nächsten Angriff.',
+const intros={get parry(){return 'Neu: ['+keyOf(2)+'] Konter · Drück ['+keyOf(2)+'], wenn der Gegner ein Schwert zeigt: Du wehrst ab und bekommst 2 Wut.'},
+ get boost(){return 'Neu: ['+keyOf(4)+'] Wutschlag · Setzt Wut in Schaden um. Drück vorher [R], um mehr Wut einzusetzen.'},
+ cry:'Neu: [T] Kriegsruf · Konter und Deckungsbrüche laden ihn. Ist die Leiste voll, drück [T]: Dein nächster Angriff trifft härter.',
  forge:'Neu: [G] Schmiede · Verbessere deine angelegte Ausrüstung mit Gold.'}
 function meetWave(){
  fresh.clear()
@@ -1224,9 +1224,9 @@ const events=[
  ['Blutaltar','Auf dem Altar liegt ein Messer. Das Blut daran ist noch nicht trocken.',[['20 LP opfern · +1 Wutplatz',()=>hp>20&&rageMax<6,()=>{hp-=20;rageMax++}],['Weitergehen',()=>true,()=>{}]]],
  ['Mönch in Ketten','Ein Mönch hängt in Ketten an der Wand und bittet um Wasser.',[['Befreien · er heilt dich um 30 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+30)}],['Seine Börse nehmen · +25 Gold',()=>true,()=>{gold+=25}]]],
  ['Offene Gruft','Aus einer Gruft steigt kalte Luft. Unten glänzt Metall.',[['Hinabsteigen · −20 LP, +2 Stärke',()=>hp>20,()=>{hp-=20;stats[0]+=2}],['Weitergehen',()=>true,()=>{}]]],
- ['Brunnen der Novizen','Auf dem Grund des Brunnens liegen Münzen.',[['Trinken · +35 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+35)}],['Münzen herausfischen · +15 Gold',()=>true,()=>{gold+=15}]]],
- ['Die Sturmglocke','Vom Glockenturm hängt ein Seil herab.',[['Läuten · der nächste Gegner beginnt betäubt',()=>true,()=>{road.stun=true}],['Leise vorbeigehen · +10 Gold',()=>true,()=>{gold+=10}]]],
- ['Kalte Esse','In der Klosterschmiede glüht noch Kohle.',[['Ein Teil kostenlos verbessern',()=>gear.some(g=>g&&forgeCost(g)),()=>{const i=bestForge();if(i>=0){gear[i]=improved(gear[i]);ring=bonus(0)}}],['Kohle verkaufen · +10 Gold',()=>true,()=>{gold+=10}]]]
+ ['Brunnen der Novizen','Das Wasser ist klar, auf dem Grund liegen Münzen.',[['Trinken · +35 LP',()=>true,()=>{hp=Math.min(maxhp(),hp+35)}],['Münzen herausfischen · +15 Gold',()=>true,()=>{gold+=15}]]],
+ ['Sturmglocke','Vom Glockenturm hängt ein Seil herab.',[['Läuten · der nächste Gegner beginnt betäubt',()=>true,()=>{road.stun=true}],['Weitergehen',()=>true,()=>{}]]],
+ ['Verlassene Esse','In der Klosterschmiede glüht noch Kohle, aber niemand ist da.',[[()=>{const i=bestForge();return i<0?'Ein Teil kostenlos verbessern':itemName(gear[i])+' kostenlos verbessern'},()=>gear.some(g=>g&&forgeCost(g)),()=>{const i=bestForge();if(i>=0){gear[i]=improved(gear[i]);ring=bonus(0)}}],['Werkzeug mitnehmen · +10 Gold',()=>true,()=>{gold+=10}]]]
 ]
 const paths=['Berserker','Sturmbrecher','Blutpakt']
 const talents=[
@@ -1278,7 +1278,7 @@ function viewTrees(){
 function level(){
  persist()
  const ok=canLearn(choice)
- panel(heading('Stufe '+lv+' · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?'Ersetzt deine Technik '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' startet mit Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
+ panel(heading('Stufe '+lv+' · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?titles[choice]+' ersetzt '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' beginnt bei Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
 }
 function finish(won,restoring=false){
  mode='end';wonRun=won;act=null
@@ -1955,7 +1955,7 @@ function crossroad(){
 function showRoad(){
  const fixed=road.doors.length===1
  const tile=k=>{const [name,desc,icon]=doorInfo[k];return '<button class="tile item door" style="--tone:'+({fight:'#ffd08a',elite:'#ff8a6a',rest:'#8affd4',event:'#c9a8ff'})[k]+'" onclick="takeDoor(\''+k+'\')">'+glyph(icon)+'<h3>'+name+'</h3><b>'+desc+'</b></button>'}
- panel(heading('Welle '+w+' geschafft · Nächste: '+(w+1===10?'der Abt':(w+1===7?'Spiegelgeist':foes[sequence[w]])),fixed?'Vor dem Abt':'Wohin gehst du?')+'<div class="doors">'+road.doors.map(tile).join('')+'</div><div class="row rule"><span>'+(fixed?'Vor dem letzten Kampf rastest du in der Kapelle.':'Jedes Tor führt zur nächsten Welle.')+'</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div>')
+ panel(heading('Welle '+w+' geschafft · Nächste: '+(w+1===10?'der Abt':(w+1===7?'Spiegelgeist':foes[sequence[w]])),fixed?'Vor dem Abt':'Wohin gehst du?')+'<div class="doors">'+road.doors.map(tile).join('')+'</div><div class="row rule"><span>'+(fixed?'Eine letzte Rast in der Kapelle, dann wartet der Abt.':'Jedes Tor führt zur nächsten Welle.')+'</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div>')
  persist()
 }
 function takeDoor(k){
@@ -1976,7 +1976,7 @@ function restHeal(){if(mode!=='rest')return;hp=Math.min(maxhp(),hp+round(maxhp()
 function restForge(){const i=bestForge();if(mode!=='rest'||i<0)return;gear[i]=improved(gear[i]);ring=bonus(0);sound('Amboss',.89,.45);enter()}
 function showEvent(){
  const [name,text,choices]=events[road.event]
- panel(heading('Seitengang',name)+'<p class="tale">'+text+'</p><div class="doors">'+choices.map(([label,ok],i)=>'<button class="tile item door" style="--tone:#c9a8ff" onclick="eventPick('+i+')" '+(ok()?'':'disabled')+'><h3>'+label+'</h3></button>').join('')+'</div>')
+ panel(heading('Seitengang',name)+'<p class="tale">'+text+'</p><div class="doors">'+choices.map(([label,ok],i)=>'<button class="tile item door" style="--tone:#c9a8ff" onclick="eventPick('+i+')" '+(ok()?'':'disabled')+'><h3>'+(typeof label==='function'?label():label)+'</h3></button>').join('')+'</div>')
  persist()
 }
 function eventPick(i){
