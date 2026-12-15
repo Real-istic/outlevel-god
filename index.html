@@ -50,7 +50,25 @@ function preloadArt(src){
 <!-- preload-art -->
 <style>
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
-[hidden]{display:none!important}.doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1cqw;margin:1cqw 0}.doors .door{display:grid;justify-items:center;text-align:center;gap:.45cqw;padding:1.3cqw 1cqw;min-height:11cqw}.doors .door .ico{width:4.2cqw;height:4.2cqw}.doors .door h3{color:var(--tone)}.doors .door b{font-weight:normal;color:#e6dbe8;font-size:1.04cqw}.doors .door:disabled{opacity:.5}.tale{font:1.25cqw/1.5 Georgia,serif;color:#efe2d0;text-align:center;margin:.4cqw 0 .6cqw}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
+[hidden]{display:none!important}
+#panel.crypt{background:#040312;backdrop-filter:none;place-items:stretch}
+#panel.crypt .dialog{position:absolute;inset:0;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:url(crypt.png) center/cover;animation:fadeIn .35s ease-out}
+@keyframes fadeIn{from{opacity:0}}
+.cryptView{position:absolute;inset:0}
+.cryptView .chead{position:absolute;top:2.2%;left:0;right:0;text-align:center;text-shadow:0 .2cqw .8cqw #000}
+.cryptView .chead h2{font:normal 2.6cqw Georgia,serif;color:#fff0d6;margin:.2cqw 0 0}
+.cryptView .cdoor{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;border-radius:46% 46% 0 0/22% 22% 0 0;transition:box-shadow .18s,background .18s}
+.cryptView .cdoor:hover .plaque,.cryptView .cdoor:focus-visible .plaque{scale:1.12}
+.cryptView .cdoor:hover,.cryptView .cdoor:focus-visible{background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--tone) 38%,transparent),transparent 75%);box-shadow:0 0 3cqw color-mix(in srgb,var(--tone) 70%,transparent),inset 0 0 2.4cqw color-mix(in srgb,var(--tone) 65%,transparent);outline:none}
+.cryptView .cdoor.shut{background:linear-gradient(#0b0814e6,#0b0814f2);border-radius:46% 46% 0 0/22% 22% 0 0;pointer-events:none}
+.cryptView .plaque{position:absolute;left:50%;top:22%;translate:-50% 0;width:4.2cqw;height:4.2cqw;display:grid;place-items:center;background:radial-gradient(#1a1222f0,#0d0915e8);border:1px solid var(--tone);border-radius:50%;box-shadow:0 0 1.2cqw color-mix(in srgb,var(--tone) 60%,transparent)}
+.cryptView .plaque .ico{width:3.2cqw;height:3.2cqw}
+.cryptView .ccap{position:absolute;top:75%;text-align:center;display:grid;gap:.15cqw;pointer-events:none;text-shadow:0 .15cqw .5cqw #000,0 0 .3cqw #000}
+.cryptView .ccap b{font:normal 1.55cqw Georgia,serif;color:var(--tone)}
+.cryptView .ccap span{font-size:1.02cqw;color:#f1e6f3;line-height:1.3}
+.cryptView .cfoot{position:absolute;left:2%;right:2%;bottom:2.4%;display:flex;justify-content:space-between;align-items:center;font-size:1.04cqw;color:#e6dbe8;text-shadow:0 .1cqw .4cqw #000;padding:.5cqw 1cqw;background:#08061099;border-top:1px solid #6b514077}
+.cryptView .cfoot .gold{display:flex;align-items:center;gap:.4cqw}.cryptView .cfoot .ico{width:1.6cqw;height:1.6cqw}
+.doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1cqw;margin:1cqw 0}.doors .door{display:grid;justify-items:center;text-align:center;gap:.45cqw;padding:1.3cqw 1cqw;min-height:11cqw}.doors .door .ico{width:4.2cqw;height:4.2cqw}.doors .door h3{color:var(--tone)}.doors .door b{font-weight:normal;color:#e6dbe8;font-size:1.04cqw}.doors .door:disabled{opacity:.5}.tale{font:1.25cqw/1.5 Georgia,serif;color:#efe2d0;text-align:center;margin:.4cqw 0 .6cqw}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
 .row,nav,.flex,.side,.vitals,.pips,.tools{display:flex;align-items:center;gap:.7cqw}.row{justify-content:space-between}.col{display:grid;gap:.6cqw}.ico{display:inline-block;width:2cqw;aspect-ratio:1;background:url(icons.png) no-repeat;background-size:400% 400%;mix-blend-mode:screen;flex:none;vertical-align:middle}
 header{display:grid;grid-template-columns:1fr 26% 1fr;align-items:start;padding:1.75cqw 2.45cqw 0}header .side{gap:1cqw}.vitals{flex:1;align-items:stretch;flex-direction:column;gap:.48cqw}.portrait{width:6.3cqw;height:6.3cqw;padding:.19cqw;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);background:linear-gradient(125deg,#ffdf94,#734e36 45%,#ca9855);align-self:flex-start}.portrait div{width:100%;height:100%;clip-path:inherit;background-color:#21182c;background-repeat:no-repeat;box-shadow:inset 0 0 1.3cqw #070614;border:.2cqw solid #090715}
 .hero{background-image:var(--art);background-size:615%;background-position:17% 3%}
@@ -1064,11 +1082,12 @@ function hud(){
 function heading(t,h){return '<div><small class="orn">'+t+'</small><h2>'+h+'</h2></div>'}
 function panel(s){
  const root=$('panel'),fresh=root.hidden
- if(!root.querySelectorAll){root.innerHTML=s;root.hidden=false;return}
+ if(!root.querySelectorAll){root.innerHTML=s;root.hidden=false;root.classList.toggle('crypt',s.includes('class="cryptView"'));return}
  const idx=[...root.querySelectorAll('button')].indexOf(document.activeElement)
  if(fresh)root.innerHTML='<div class="dialog"></div>'
  root.hidden=false
  root.querySelector('.dialog').innerHTML=s
+ root.classList.toggle('crypt',s.includes('class="cryptView"'))
  const buttons=[...root.querySelectorAll('button')]
  const focus=root.querySelector('.forest .selected')||(s.includes('class="routes"')?root.querySelector('.routes button[aria-pressed=true]'):null)|| (s.includes('Lauf aufgeben')?buttons.at(-1):idx>=0&&!buttons[idx]?.disabled?buttons[idx]:undefined)
  ;(focus||buttons.find(b=>b.matches(".selected"))||buttons.find((b,i)=>i>=idx&&!b.disabled)||buttons.find(b=>!b.disabled))?.focus({preventScroll:true})
@@ -1827,13 +1846,22 @@ function crossroad(){
   const pool=['elite','rest','event','shop'].filter(k=>!(k==='rest'&&(road.last==='rest'||w===8))&&!(k==='event'&&road.used.length>=events.length))
   for(let i=pool.length-1;i>0;i--){const j=rand(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
   road.doors=['fight',...pool.slice(0,2)]
+  const f=rand(3);[road.doors[0],road.doors[f]]=[road.doors[f],road.doors[0]]
  }
  mode='road';showRoad()
 }
+// The crossroads is a painted crypt with three doors; each door is a button
+// laid over its painted frame (positions measured on crypt.png, in % of the stage).
+const doorFrames=[[27.8,30,10.6,43],[45,30,10.6,43],[62.2,30,10.6,43]]
+const doorTone={fight:'#ffd08a',elite:'#ff8a6a',rest:'#8affd4',event:'#c9a8ff',shop:'#ffd26b'}
 function showRoad(){
- const fixed=road.doors.length===1
- const tile=k=>{const [name,desc,icon]=doorInfo[k];return '<button class="tile item door" style="--tone:'+({fight:'#ffd08a',elite:'#ff8a6a',rest:'#8affd4',event:'#c9a8ff',shop:'#ffd26b'})[k]+'" onclick="takeDoor(\''+k+'\')">'+glyph(icon)+'<h3>'+name+'</h3><b>'+desc+'</b></button>'}
- panel(heading('Welle '+w+' geschafft · Nächste: '+(w+1===10?'der Abt':(w+1===7?'Spiegelgeist':foes[sequence[w]])),fixed?'Vor dem Abt':'Wohin gehst du?')+'<div class="doors">'+road.doors.map(tile).join('')+'</div><div class="row rule"><span>'+(fixed?'Eine letzte Rast in der Kapelle, dann wartet der Abt.':'Jedes Tor führt zur nächsten Welle.')+'</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div>')
+ const fixed=road.doors.length===1,slots=fixed?[null,road.doors[0],null]:road.doors
+ const next=w+1===10?'der Abt':w+1===7?'Spiegelgeist':foes[sequence[w]]
+ const doors=slots.map((k,n)=>{const [x,y,wd,ht]=doorFrames[n],box='left:'+x+'%;top:'+y+'%;width:'+wd+'%;height:'+ht+'%'
+  if(!k)return '<div class="cdoor shut" style="'+box+'"></div>'
+  const [name,desc,icon]=doorInfo[k]
+  return '<button class="cdoor" style="'+box+';--tone:'+doorTone[k]+'" onclick="takeDoor(\''+k+'\')" aria-label="'+name+' · '+desc+'"><span class="plaque">'+glyph(icon)+'</span></button><div class="ccap" style="left:'+(x-3)+'%;width:'+(wd+6)+'%;--tone:'+doorTone[k]+'"><b>'+name+'</b><span>'+desc+'</span></div>'}).join('')
+ panel('<div class="cryptView">'+doors+'<div class="chead"><small class="orn">Welle '+w+' geschafft · Nächste: '+next+'</small><h2>'+(fixed?'Vor dem Abt':'Wohin gehst du?')+'</h2></div><div class="cfoot"><span>'+(fixed?'Eine letzte Rast in der Kapelle, dann wartet der Abt.':'Jede Tür führt zur nächsten Welle.')+'</span><span>'+hp+'/'+maxhp()+' LP</span><span class="gold">'+glyph(10)+' '+gold+' Gold</span></div></div>')
  persist()
 }
 function takeDoor(k){
