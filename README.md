@@ -21,3 +21,6 @@ python audio.py und python resonance.py erzeugen die Sounds, python build.py die
 
 Grafikprüfung vor dem Build
 Mit python review.py die Prüfbögen review.html und poses.html aus dem aktuellen Spiel erstellen. Beide vergrößert kontrollieren. Die Standposen in guard.png und foeguard.png mit check.png und dem laufenden Spiel vergleichen. Für jede Figur Schulteransätze, Verlauf beider Arme, Finger, Füße, Lichtkanten und benachbarte Pixel prüfen. Windup, Kontakt und Rückzug auch im Spiel prüfen. Fehlerhafte Bilder ersetzen und die Prüfung wiederholen. Erst nach Sichtprüfung die betroffenen SHA-256-Werte in approved.json aktualisieren. Die Prüfsummen erkennen Änderungen, keine Anatomiefehler.
+## Tonquellen
+
+- `sounds/Wutauf.wav`, `sounds/Wutab.wav`: „anime charge 03“ von freesound_community, Pixabay Content License, https://pixabay.com/sound-effects/film-special-effects-anime-charge-03-96230/ (gekürzt, Wutab rückwärts).
