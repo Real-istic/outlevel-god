@@ -50,7 +50,7 @@ function preloadArt(src){
 <!-- preload-art -->
 <style>
 *{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100dvh;background:#050410;color:#fff4db;font-family:"Segoe UI",sans-serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;--brass:#ad8150;--gold:#ffda8b;--muted:#bdbacb;--ink:#0d0c19}section,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{font-size:1.07cqw;text-shadow:0 2px 3px #02010b;font-variant-numeric:tabular-nums;background:linear-gradient(#050410fa,#050416a8 14%,transparent 34%,transparent 72%,#060416d6 83%,#050512 100%)}
-[hidden]{display:none!important}.trait{font-size:1cqw;color:#d9d0de;margin-top:.1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.9cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.87cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
+[hidden]{display:none!important}.trait{font-size:1cqw;line-height:1.25;color:#d9d0de;margin-top:.1cqw}.trait b{color:var(--gold);font-weight:600;margin-right:.35cqw;text-transform:uppercase;letter-spacing:.08em;font-size:.94cqw}h1,h2,h3,b,p{margin:0}h1,h2,h3,.serif{font:normal 1.65cqw Georgia,serif}h2{font-size:2.55cqw}h3{font-size:1.45cqw}small,.tag{font-size:.94cqw;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--gold)}button{color:inherit;text-shadow:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;transition:filter .14s,transform .12s}button:focus-visible{outline:2px solid #fff3ae;outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.35)}button:active:not(:disabled){transform:translateY(.17cqw)}button:disabled{cursor:default}
 .row,nav,.flex,.side,.vitals,.pips,.tools{display:flex;align-items:center;gap:.7cqw}.row{justify-content:space-between}.col{display:grid;gap:.6cqw}.ico{display:inline-block;width:2cqw;aspect-ratio:1;background:url(icons.png) no-repeat;background-size:400% 400%;mix-blend-mode:screen;flex:none;vertical-align:middle}
 header{display:grid;grid-template-columns:1fr 26% 1fr;align-items:start;padding:1.75cqw 2.45cqw 0}header .side{gap:1cqw}.vitals{flex:1;align-items:stretch;flex-direction:column;gap:.48cqw}.portrait{width:6.3cqw;height:6.3cqw;padding:.19cqw;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);background:linear-gradient(125deg,#ffdf94,#734e36 45%,#ca9855);align-self:flex-start}.portrait div{width:100%;height:100%;clip-path:inherit;background-color:#21182c;background-repeat:no-repeat;box-shadow:inset 0 0 1.3cqw #070614;border:.2cqw solid #090715}
 .hero{background-image:var(--art);background-size:615%;background-position:17% 3%}
@@ -90,7 +90,7 @@ button:focus-visible{outline-offset:3px}
 .action .face .ico{width:4cqw;height:4cqw}
 .action .face:before,.action .face:after{display:none}
 .action .label{font-size:1.13cqw;color:#fff0d6}
-.action .sub{font-size:.92cqw;color:#cfbaa0}
+.action .sub{font-size:.94cqw;color:#cfbaa0}
 .action .face kbd{right:-1.22cqw;bottom:2.22cqw;background:linear-gradient(#54434a,#211726);color:#fff3d4;border:1px solid #ab8864;box-shadow:0 2px #090611;font-weight:bold}
 .action.hot,.action:enabled:hover{border-color:#f5be71;background:radial-gradient(ellipse at 50% 0,#884024,#281b23 80%);box-shadow:inset 0 2px #ffdb9d,inset 0 -3px #40271c,0 3px #130a0b,0 0 1.05cqw #ffa13655}
 .action.hot .face,.action:enabled:hover .face{box-shadow:none}
@@ -125,7 +125,7 @@ button:focus-visible{outline-offset:3px}
 
 #actions{gap:.7cqw}.action:not(:hover) .face{box-shadow:none;border:0}
 .action:enabled:not(:hover){background:linear-gradient(#33283b,#1a1524);border-color:#80644d}
-.action .sub{font-size:.9cqw}
+.action .sub{font-size:.94cqw}
 #hint{font-size:1.1cqw}
 .dialog:has(.sheet){width:76cqw}
 .sheet{grid-template-columns:17cqw 1fr;gap:1.3cqw}
@@ -208,7 +208,7 @@ footer .tools kbd,.dialog kbd{font:bold 1cqw Consolas;color:#ffda90;border:1px s
 
 
 
-#actions .state{position:absolute;top:.16cqw;left:.12cqw;font-size:.88cqw;color:#b9edce;font-weight:600;letter-spacing:.015em}
+#actions .state{position:absolute;top:.16cqw;left:.12cqw;font-size:.94cqw;color:#b9edce;font-weight:600;letter-spacing:.015em}
 #actions .pressed .state{color:#ffdd91}
 #actions .action .face .ico{margin-top:.45cqw;width:4.05cqw;height:4.05cqw}
 #actions .action .face kbd{top:0}
@@ -255,7 +255,7 @@ footer .tools kbd,.dialog kbd{font:bold 1cqw Consolas;color:#ffda90;border:1px s
 .entry:hover,.filters button:hover,.bookTabs button:hover{background-color:#392d41;color:white}
 .page,.emptyPage{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:1.5cqw 2.6cqw;background:radial-gradient(ellipse at 50% 20%,#3b2b47,#171222 63%);border:1px solid #584351}
 .page .ico{width:6.7cqw;filter:drop-shadow(0 0 .95cqw #f58b582a)}
-.page small{color:#e6bc84;font-size:.84cqw;margin-top:.36cqw}
+.page small{color:#e6bc84;font-size:.94cqw;margin-top:.36cqw}
 #panel .page h2{font-size:2.13cqw;margin:.24cqw 0 .72cqw}
 .facts{color:#d4c7df;font-size:1.04cqw;gap:.9cqw}
 .facts span+span{border-left:1px solid #776076;padding-left:.9cqw;color:#ffb07a}
@@ -354,7 +354,7 @@ footer .tools .flex:first-child{gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 #cry:enabled{background:linear-gradient(#165551,#0c212d);border-color:#6bfce3;box-shadow:0 0 .8cqw #4effd644}
 #cry.armed{background:linear-gradient(#1b7572,#123840);outline:1px solid #aaffec}
 #cryHint{grid-column:1/-1;font:1cqw/1.36 "Segoe UI";color:#e2dae6;padding:.25cqw .6cqw .44cqw;text-align:left;border-top:1px solid #a7bcca26}
-#cryHint b{font-size:.87cqw;color:#ffd380;letter-spacing:.07em;margin-right:.55cqw}
+#cryHint b{font-size:.94cqw;color:#ffd380;letter-spacing:.07em;margin-right:.55cqw}
 #cryDetails{position:absolute;top:100%;left:-.18cqw;width:80%;padding:.9cqw;background:#110e20fa;border:1px solid #c39b68;text-align:left;z-index:4;font:1.04cqw/1.48 "Segoe UI";box-shadow:0 .45cqw 1cqw #0009}
 #cryDetails b{color:#ffd380}
 #boostTitle,#actions #boost.available .label{color:#ffc270}
@@ -474,7 +474,7 @@ footer .tools .flex:has(#coins){gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 .smith{display:grid;grid-template-columns:45% 1fr;gap:1cqw}
 .smithList{display:grid;grid-template-columns:1fr 1fr;gap:.52cqw}
 .smithItem{display:grid;justify-items:center;align-content:center;gap:.22cqw;position:relative;background:#171421;border:1px solid #625268;padding:.54cqw}
-.smithItem b{position:absolute;top:.42cqw;right:.62cqw;font-size:.93cqw;color:#ffcc87}
+.smithItem b{position:absolute;top:.42cqw;right:.62cqw;font-size:.94cqw;color:#ffcc87}
 .smithItem:disabled{opacity:.52}
 .smithItem.selected,.smithItem:enabled:hover{border-color:#ffcd7d;box-shadow:inset 0 0 1.4cqw #ffa21d55;background:#3e2525}
 .anvil{display:grid;align-content:center;gap:.9cqw;padding:1.35cqw;background:radial-gradient(ellipse at top,#57332d,#12101f 70%);border:1px solid #794f31}
@@ -498,7 +498,7 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 <main><canvas width="1152" height="648"></canvas><section>
 <header>
 <div class="side"><div class="portrait"><div class="hero"></div></div><div class="vitals"><div class="row"><h3>Barbar</h3><span id="exp"></span><span id="lv" class="tag"></span></div><div class="bar"><span class="trail" id="hpTrail"></span><i id="hp"></i></div><div class="row"><span class="num" id="health"></span><div class="flex reserve"><span class="flex" id="rage"></span></div></div>
-<div class="cryDock"><button id="cry" onclick="warcry()" aria-describedby="cryHint"></button><button id="cryHelp" aria-label="Kriegsruf erklären" aria-expanded="false" aria-controls="cryDetails" onclick="toggleCryHelp()">?</button><div id="cryHint"></div>
+<div class="cryDock" id="cryDock"><button id="cry" onclick="warcry()" aria-describedby="cryHint"></button><button id="cryHelp" aria-label="Kriegsruf erklären" aria-expanded="false" aria-controls="cryDetails" onclick="toggleCryHelp()">?</button><div id="cryHint"></div>
 <div id="cryDetails" hidden></div></div></div></div>
 <div class="place"><small id="wave" class="orn"></small><h1 id="area"></h1><div id="track"></div></div>
 <div id="enemy" class="side"><div class="vitals"><div class="row"><h3 id="name"></h3><span id="ehp" class="num"></span></div><div class="bar"><span class="trail" id="ehTrail"></span><i id="eh"></i><span id="forecast"></span></div><div class="row"><span class="flex" id="guard"></span><span class="weak" id="weak"></span></div><div id="trait" class="trait"></div></div><div class="portrait"><div id="foepic"></div></div></div>
@@ -819,6 +819,19 @@ function bar(id,x){
 
 
 const LEGACY_CAP=6
+// Onboarding: one new system per wave on the first climb. Reaching a wave once unlocks it for good.
+const UNLOCK={parry:2,boost:3,cry:4,forge:5}
+let seenWave=0,fresh=new Set()
+const opened=k=>cycle>0||w>=UNLOCK[k]||seenWave>=UNLOCK[k]
+const actionOpen=i=>i===2?opened('parry'):i===4?opened('boost'):true
+const intros={parry:'Neu: [Q] Konter · Zeigt er ein Schwert, wehrst du den Schlag ab und bekommst 2 Wut.',
+ boost:'Neu: [B] Wutschlag · Gibt deine Wut aus. [R] lädt mehr Wut hinein.',
+ cry:'Neu: [T] Kriegsruf · Konter und Deckungsbrüche laden ihn. Voll stärkt er deinen nächsten Angriff.',
+ forge:'Neu: [G] Schmiede · Verbessere deine angelegte Ausrüstung mit Gold.'}
+function meetWave(){
+ if(cycle===0&&seenWave<w)for(const k in UNLOCK)if(UNLOCK[k]===w)fresh.add(k)
+ if(w>seenWave){seenWave=w;try{localStorage.setItem(saveKey+'-seen',String(seenWave))}catch{}}
+}
 const foes=['Ziegenkrieger','Ordensritter','Frostgeist','Abt der Leere']
 const sequence=[0,1,2,0,2,1,2,0,1,3]
 let charge=0,lastMove=0,beat=0;let kind=0,plan="block",counterCD=0,guard=2,cap=2,broken=0,shoulderCD=0,breaks=0,peak=0,shards=[],crack=0
@@ -862,7 +875,7 @@ function gearIcon(i){
 }
 const omens={
  attack:['Angriff','#ff9845','Der Gegner schlägt zurück.'],
- smash:['Schwerer Angriff','#ff4149','Nicht konterbar. Brichst du seine Deckung, fällt er aus. Donnerfaust halbiert ihn.'],
+ smash:['Schwerer Angriff','#ff4149','Weder blockbar noch konterbar. Brichst du die Deckung des Gegners, fällt der Angriff aus. Donnerfaust halbiert ihn.'],
  block:['Block','#64caff','Halbiert deinen Schaden, außer du brichst die Deckung.'],
  heal:['Heilung','#57f79c','Der Gegner heilt sich nach deinem Schlag. Ein Deckungsbruch stoppt ihn.'],
  stun:['Betäubt','#c9afff','Der Gegner kann nicht handeln.']
@@ -895,11 +908,11 @@ function traitLine(){
  const el=$('trait');if(!el)return
  const t=foeType(),ab=t===3&&phase===2
  const name=['Anlauf','Schildwall','Kälte','Leere','Spiegel'][t],rule=ab?'Blutmond':name
- const text=t===0?(plan==='smash'?'Nächster Zug: schwerer Angriff':'Schwerer Angriff nach 2 Angriffen · noch '+(2-Math.min(charge,2))+' Angriff'+(2-Math.min(charge,2)===1?'':'e')):
+ const text=t===0?(plan==='smash'?'Nächster Zug: schwerer Angriff':'Nach 2 Angriffen ein schwerer · noch '+(2-Math.min(charge,2))):
   t===1?'Jeder Block stellt 1 Deckung wieder her':
-  t===2?'Seine Treffer kosten dich 1 Wut · Starke Heilung':
-  t===4?'Konter → Schwer · Stoß → Block · sonst Angriff':
-  ab?(beat%3===0&&plan==='smash'?'Nächster Zug: schwerer Angriff':'Jeder 3. Zug ein schwerer Angriff · in '+(((3-beat%3)%3)||3)+(((3-beat%3)%3)===1?' Zug':' Zügen')):'Ab halben LP: Blutmond'
+  t===2?'Seine Treffer kosten dich 1 Wut · heilt sich stark':
+  t===4?'Dein Konter → schwer · Schulterstoß → Block · sonst Angriff':
+  ab?(beat%3===0&&plan==='smash'?'Nächster Zug: schwerer Angriff':'Jeder 3. Zug ein schwerer Angriff · nächster in '+(((3-beat%3)%3)||3)+(((3-beat%3)%3)===1?' Zug':' Zügen')):'Ab der Hälfte seiner LP: Blutmond'
  const html='<b>'+rule+'</b> '+text
  if(el.innerHTML!==html)el.innerHTML=html
 }
@@ -952,8 +965,8 @@ function actionBar(){
  const cd=i===2?counterCD:i===3?shoulderCD:0
  const info=using?'Im Einsatz':cd?'Noch '+why:why||['+1 Wut','3 Wut fix',hasTalent(6)?'+3 Wut':'+2 Wut','−'+guardLoss(3)+' Deckung','−'+rageSpend()+' Wut'][i]
  b.disabled=!ready
- for(const [cls,yes] of [['queued',next],['pressed',using&&!next],['cooling',cd>0],['available',!why],['primed',i===1&&ready&&stake===1]])b.classList.toggle(cls,!!yes)
- b.innerHTML='<span class="face"><span class="state">'+(next?'Als Nächstes':using?'Aktiv':ready?i===4?'R · '+stake+'/'+maxStrike:'Bereit':'')+'</span>'+glyph(moveIcon(i))+'<kbd>'+keyOf(i)+'</kbd></span><span class="label">'+moveName(i)+'</span><span class="sub">'+info+'</span>'
+ for(const [cls,yes] of [['fresh',(i===2&&fresh.has('parry'))||(i===4&&fresh.has('boost'))],['queued',next],['pressed',using&&!next],['cooling',cd>0],['available',!why],['primed',i===1&&ready&&stake===1]])b.classList.toggle(cls,!!yes)
+ b.innerHTML='<span class="face"><span class="state">'+(next?'Als Nächstes':(i===2&&fresh.has('parry'))||(i===4&&fresh.has('boost'))?'Neu':using?'Aktiv':ready?i===4?'R · '+stake+'/'+maxStrike:'Bereit':'')+'</span>'+glyph(moveIcon(i))+'<kbd>'+keyOf(i)+'</kbd></span><span class="label">'+moveName(i)+'</span><span class="sub">'+info+'</span>'
  b.setAttribute?.('aria-label',keyOf(i)+' · '+moveName(i)+' · '+(next?'Als Nächstes · ':ready?'Bereit · ':'')+info)
  }
  $('skills').disabled=!unlocked()
@@ -962,8 +975,9 @@ function combatTip(){
  const key=i=>'['+keyOf(i)+'] '+moveName(i)
  if(broken)return 'Betäubt · Dein nächster Treffer macht +'+(100+bonus(3)+(hasTalent(10)?40:0))+' % Schaden.'
  if(!turn&&w===1&&!cycle)return key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
- if(plan==='smash')return 'Unblockbar · '+(skill===1&&rage>=3?key(1)+' '+titles[1]+' halbiert den Schaden.':'Brich '+guard+' Deckung, um den Angriff zu stoppen.')
+ if(plan==='smash')return 'Nicht blockbar, nicht konterbar · '+(skill===1&&rage>=3?key(1)+' '+titles[1]+' halbiert ihn.':'Brich '+guard+' Deckung, um ihn zu stoppen.')
  if(plan==='heal')return 'Heilung · Brich die Deckung, um die Heilung zu stoppen.'
+ for(const k of fresh)if(intros[k])return intros[k]
  if(plan==='block'&&guard<=guardLoss(3)&&!shoulderCD)return key(3)+' bricht den Block. Nächster Treffer ×2.'
  if(plan==='block')return 'Block · Halber Schaden, solange die Deckung hält.'
  if(canCounter())return 'Ein Schwert · '+key(2)+' wehrt den Schlag ab und gibt '+(hasTalent(6)?3:2)+' Wut.'
@@ -1091,6 +1105,7 @@ function hud(){
  actionBar()
  $('coins').innerHTML=glyph(10)
  $('bag').innerHTML=glyph(8)+' Inventar <kbd>I</kbd>'
+ $('parry').hidden=!opened('parry');$('boost').hidden=$('wager').hidden=!opened('boost');$('cryDock').hidden=!opened('cry');$('forge').hidden=!opened('forge')
  $('forge').disabled=!unlocked();$('bag').disabled=!unlocked();$('help').disabled=!unlocked()
  $('heal').innerHTML=glyph(9)+(potionWave===w?' Verbraucht':' Trank · 15 G')+' <kbd>H</kbd>'
  $('heal').title='Heilt '+(hasTalent(19)?42:30)+' LP. Ein Trank pro Welle.';$('heal').disabled=!unlocked()||potionWave===w||gold<15||hp>=maxhp()
@@ -1119,7 +1134,8 @@ const forgeCost=g=>[20,35,50][g.rank||0]
 const improved=g=>({...g,rank:(g.rank||0)+1,value:g.value+[1,2,3,4,2,1][g.effect]})
 let forgeSlot=-1
 function openForge(i=gear.findIndex(Boolean),result=''){
- if(mode!=='bag'&&!unlocked())return
+ if(!opened('forge')||mode!=='bag'&&!unlocked())return
+ fresh.delete('forge')
  mode='bag';hud()
  forgeSlot=i
  const g=gear[i],price=g&&forgeCost(g),up=g&&price?improved(g):null
@@ -1155,12 +1171,12 @@ $('help').onclick=()=>{
  mode='help';hud()
  panel(heading('Outlevel God','Kampfregeln')+'<div class="col" style="text-align:left"><div class="legend">'+['attack','smash','block','heal'].map(k=>'<div>'+sigil(k)+'<div><b style="color:'+omens[k][1]+'">'+omens[k][0]+'</b><p>'+omens[k][2]+'</p></div></div>').join('')+'</div>'+[
  [0,keyOf(0)+' / Leertaste · Faustschlag','Gibt 1 Wut und nimmt 1 Deckung. Pro Welle kannst du einen Heiltrank trinken.'],
- [1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
+ opened('parry')&&[1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
  [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
- [7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Vorrat unten beim Wutschlag kaufen.'],
+ opened('boost')&&[7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Vorrat unten beim Wutschlag kaufen.'],
  [2,keyOf(1)+' · Technik','Kostet immer 3 Wut. Jedes Talent im Baum stärkt die Technik.'],
- [5,'T · Kriegsruf','Sammle 3 Ladungen durch Konter und Deckungsbrüche. T verstärkt den nächsten Angriff außer Konter. Erneut drücken zum Abwählen.']
- ].map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
+ opened('cry')&&[5,'T · Kriegsruf','Sammle 3 Ladungen durch Konter und Deckungsbrüche. T verstärkt den nächsten Angriff außer Konter. Erneut drücken zum Abwählen.']
+ ].filter(Boolean).map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
 function paperDoll(selected=-1){
  return '<div class="doll"><div class="figure"></div>'+slots.map((name,i)=>{
@@ -1243,7 +1259,7 @@ function viewTrees(){
 function level(){
  persist()
  const ok=canLearn(choice)
- panel(heading('Stufe '+lv+' · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut':'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
+ panel(heading('Stufe '+lv+' · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?'Ersetzt deine Technik '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' startet mit Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
 }
 function finish(won,restoring=false){
  mode='end';wonRun=won;act=null
@@ -1321,7 +1337,7 @@ function restart(){
  location.reload()
 }
 $('bag').onclick=()=>{openBag();$('bag').blur()}
-function prepare(){settled=clock;
+function prepare(){settled=clock;meetWave();
  kind=sequence[w-1];cap=guard=[2,3,3,3,3,4,4,4,5,5][w-1]
  broken=0;charge=0;lastMove=0;beat=0;choose();crack=0;shards=[]
 }
@@ -1335,6 +1351,7 @@ const BUFFER_MS=2500
 let queued=null
 function busy(){return loaded&&mode==='run'&&eh>0&&(!!act||freeze>0)}
 function request(i){
+ if(!actionOpen(i))return
  if(unlocked()){queued=null;strike(i);return}
  if(!busy())return
  // Schulterstoß still cooling after this exchange can never fire: say so now instead of queueing.
@@ -1364,7 +1381,7 @@ function rageFeedback(label){
  flyAnimation=el.animate?.([{opacity:0,transform:'translateY(1cqw) scale(.8)'},{opacity:1,transform:'scale(1.09)',offset:.13},{opacity:1,transform:'scale(1)',offset:.65},{opacity:0,transform:'translateY(-1.6cqw)'}],{duration:1150})
 }
 function adjustRage(change){
- if(!unlocked())return
+ if(!opened('boost')||!unlocked())return
  const target=rageSpend()+change
  if(target<1||target>Math.min(maxStrike,rage)){
  showNote(!rage?'Faustschlag gibt 1 Wut, Konter gibt '+(hasTalent(6)?3:2)+' Wut':change<0?'Mindestens 1 Wut':stake===maxStrike?'Voll aufgeladen · '+keyOf(4)+' für Wutschlag':stake===rageMax?'Erweitere den Wutvorrat über I auf '+(rageMax+1):'Noch 1 Wut nötig · Faustschlag oder Konter')
@@ -1380,6 +1397,7 @@ function adjustRage(change){
 }
 const capacityPrice=()=>20+(rageMax-3)*10
 function expandRage(){
+ if(!opened('boost'))return
  const price=capacityPrice()
  if(!unlocked()||rageMax>=6||gold<price)return
  gold-=price;rageMax++
@@ -1393,7 +1411,8 @@ function toggleCryHelp(open=$('cryDetails').hidden){
  $('cryHelp').setAttribute?.('aria-expanded',String(open))
 }
 function warcry(){
- if(!unlocked())return
+ if(!opened('cry')||!unlocked())return
+ fresh.delete('cry')
  if(marks<3){pulse('cryHint');toggleCryHelp(true);return}
  shout=!shout;shoutTime=shout?clock:-10
  initAudio();hud();pulse('cry')
@@ -1443,6 +1462,7 @@ function baseMult(i){
 function strike(i){
  if(!unlocked()||i===1&&(skill<0||rage<3)||i===3&&shoulderCD>0||i===2&&!canCounter()||i===4&&!rage)return
  flyAnimation?.cancel();chargeTime=-10;notice='';initAudio();inputs++;mode='run'
+ if(i===2)fresh.delete('parry');if(i===4)fresh.delete('boost')
  const blockAt=plan==='smash'?215:165
  const style=motion[i===1?4+skill:i===2?1:i===3?2:i===4?3:0]
  const delay=i===2?blockAt+303:style.start
@@ -1835,7 +1855,7 @@ function hit(id){
  marks=Math.min(3,marks+(shattered&&hasTalent(17)?2:1));pulse('cry')
  if(marks===3)sound('Aufstieg',1.57,.29,.12)
  }
- counterCD=parry?(hasTalent(16)?1:2):Math.max(0,counterCD-1);hits++;turn++;eh=Math.max(0,eh-n)
+ counterCD=parry?(hasTalent(16)?1:2):Math.max(0,counterCD-1);hits++;turn++;if(turn>=3)fresh.clear();eh=Math.max(0,eh-n)
  const oldRage=rage
  rage=special?rage-3:Math.min(rageMax,rage-spent+(parry?(hasTalent(6)?3:2):spent||id===3?0:1));if(spent||special)stake=1;shoulderCD=id===3?(hasTalent(15)?2:3):Math.max(0,shoulderCD-1)
  if(rage>oldRage){rageFeedback('+'+(rage-oldRage)+' Wut');pulse('rage');if(rage>stake&&stake<maxStrike)pulse('more')}
@@ -2241,6 +2261,7 @@ window.addEventListener('load',()=>{
  loaded=true
  for(const [j,key] of [[1,'art'],[3,'foes'],[4,'boss']])document.querySelector('main').style.setProperty('--'+key,'url('+pics[j].src+')')
  try{renown=Math.min(LEGACY_CAP,Math.max(0,Number(localStorage.getItem(saveKey+'-legacy'))||0));stats[0]+=renown}catch{}
+ try{seenWave=Math.max(seenWave,Number(localStorage.getItem(saveKey+'-seen'))||0)}catch{}
  restore();if(active()&&!checkpoint)markWave();hud();render();$('intro').remove();requestAnimationFrame(frame)
 })
 </script></html>

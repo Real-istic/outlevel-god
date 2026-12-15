@@ -4,7 +4,7 @@ const els={}
 const document={getElementById(id){if(!ids.has(id))return null;return els[id]??={hidden:true,style:{},classList:{toggle(){}},blur(){}}},querySelector:()=>({getContext:()=>({scale(){}})})}
 const src=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('window.addEventListener')[0]
 for(let technique=-1;technique<3;technique++)vm.runInNewContext(src+`
-loaded=true;audio=false;document.getElementById("panel").hidden=true
+loaded=true;audio=false;seenWave=10;document.getElementById("panel").hidden=true
 let runSeed=348;Math.random=()=>((runSeed=(Math.imul(runSeed,1664525)+1013904223)>>>0)/4294967296)
 function advance(ms){for(let j=0;j<ms;j+=10)tick(10)}
 function key(code='Space',repeat=false){onkeydown({code,repeat,preventDefault(){}})}
@@ -50,7 +50,7 @@ if(technique===-1){
 `,{technique,assert,Image:class{},window:{},document,performance,console})
 
 vm.runInNewContext(src+`
-loaded=true;audio=false;document.getElementById("panel").hidden=true;w=10;mx=eh=5000;hp=1000;prepare();rage=3
+loaded=true;audio=false;seenWave=10;document.getElementById("panel").hidden=true;w=10;mx=eh=5000;hp=1000;prepare();rage=3
 function step(i){strike(i);for(let n=0;n<145;n++)tick(10)}
 adjustRage(1);adjustRage(1);step(4);assert.equal(guard,2);assert.equal(rage,0)
 step(3);assert.equal(broken,1);assert.equal(shoulderCD,3)
@@ -62,7 +62,7 @@ console.log('Wutschlag, Schulterstoß und Deckung OK')
 `,{assert,Image:class{},window:{},document,performance,console})
 
 const store=new Map(),localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}
-function load(code){return vm.runInNewContext(src+';loaded=true;audio=false;document.getElementById("panel").hidden=true;restore();'+code,{assert,Image:class{},window:{},document,performance,console,localStorage})}
+function load(code){return vm.runInNewContext(src+';loaded=true;audio=false;seenWave=10;document.getElementById("panel").hidden=true;restore();'+code,{assert,Image:class{},window:{},document,performance,console,localStorage})}
 let initial=load("gold=20;eh=0;reward();reroll();JSON.stringify(offers)")
 assert.equal(load("assert(mode==='loot'&&rolls===1);JSON.stringify(offers)"),initial)
 load("equip(0);selectTalent(1)")
@@ -94,7 +94,7 @@ console.log("Technique swap, counter range, flawless bonus OK")
 
 for(const hz of [30,60,120,144])for(const move of ['attack'])for(const noise of [0,100]){
  vm.runInNewContext(src+`
- loaded=true;audio=false;let seq=27;Math.random=()=>((seq=(Math.imul(seq,1664525)+1013904223)>>>0)/4294967296)
+ loaded=true;audio=false;seenWave=10;let seq=27;Math.random=()=>((seq=(Math.imul(seq,1664525)+1013904223)>>>0)/4294967296)
  prepare();plan=move;risk=20;eh=mx=200;strike(2)
  let t=0
  function until(target){while(target-t>1e-8){const dt=Math.min(1000/hz,target-t);for(let n=0;n<noise;n++)visualRandom();tick(dt);t+=dt}}
@@ -243,3 +243,15 @@ assert.deepEqual(rhythm,['attack','block','smash','attack','block','smash'])
 traitLine()
 `)
 console.log("Enemy patterns: Anlauf, Schildwall, Kälte, Spiegel, Blutmond OK")
+
+store.clear()
+load(`
+seenWave=0;w=1;prepare();fresh.clear()
+function press(code){onkeydown({code,repeat:false,preventDefault(){}});onkeyup({code})}
+plan='attack';risk=5;counterCD=0;const n=inputs;press('KeyQ');assert.equal(inputs,n,'Konter is locked in wave 1')
+assert(!opened('parry')&&!opened('boost')&&!opened('cry')&&!opened('forge'))
+w=2;prepare();assert(opened('parry')&&fresh.has('parry')&&!opened('boost'),'wave 2 opens Konter with an intro')
+assert.equal(seenWave,2);w=1;assert(opened('parry'),'reaching a wave once keeps it open')
+w=5;prepare();assert(opened('forge')&&opened('cry')&&opened('boost'))
+`)
+console.log("Onboarding: one system per wave, intro, kept after reaching OK")
