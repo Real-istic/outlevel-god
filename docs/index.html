@@ -699,7 +699,7 @@ function lit(sheet,sx,sy,sw,sh,x,feet,width,height,filter='none',actor=-1){
  // pulled upward and flickering, plus rising light streaks. Each stake adds layers, height and speed.
  const aura=mid<187&&!flash?rageAura():0
  if(aura)drawAura(tex,x,feet,width,height,aura)
- c.save();c.filter=filter;c.shadowColor=flash?'#ffbf8fbd':aura>=2?'#ffd24ad8':w>=7?'#ff56339a':'#5ddcffa1';c.shadowBlur=aura>=2?2+aura*1.6:3+rim;c.shadowOffsetX=aura>=2?0:mid<187?1.8:-1.8
+ c.save();c.filter=filter;c.shadowColor=flash?'#ffbf8fbd':aura>=2?'#ff4a14c0':w>=7?'#ff56339a':'#5ddcffa1';c.shadowBlur=aura>=2?2+aura*1.2:3+rim;c.shadowOffsetX=aura>=2?0:mid<187?1.8:-1.8
  c.drawImage(tex,x,feet-height,width,height);c.restore()
  c.save();c.globalAlpha*=rim*.32;c.shadowColor='#ff882b99';c.shadowBlur=3.5;c.shadowOffsetX=(mid<187?-1:1)*rim*2.7
  c.drawImage(tex,x,feet-height,width,height);c.restore()
@@ -712,44 +712,44 @@ function drawAura(tex,x,feet,width,height,lvl){
  const a=auraCan.getContext('2d');if(!a)return
  a.globalCompositeOperation='source-over';a.clearRect(0,0,W,H);a.drawImage(tex,0,0,W,H)
  a.globalCompositeOperation='source-in';a.fillStyle='#fff';a.fillRect(0,0,W,H)
- const layers=[0,2,3,5,6,8][lvl],speed=6+lvl*2.2,cx=x+width/2
+ const layers=[0,1,2,3,4,5][lvl],speed=6+lvl*2.2,cx=x+width/2
  c.save();c.globalCompositeOperation='lighter'
  for(let k=layers;k>=1;k--){
   const f=k/layers,grow=1+.028*k+.006*lvl*k,lift=height*(.012*k)
   const wob=sin(clock*speed+k*1.9)*(.6+k*.25),flick=.82+.18*sin(clock*speed*1.7+k*2.3)
-  const col=f<.34?'#fff6c8':f<.67?'#ffd23e':'#ff9a1e'
-  c.globalAlpha=(.16+.05*lvl)*(1.15-f*.7)*flick
+  const col=f<.34?'#ffb46a':f<.67?'#ff5a1e':'#c81e0a'
+  c.globalAlpha=(.09+.03*lvl)*(1.15-f*.7)*flick
   c.filter='blur('+(.4+f*1.2)+'px)'
   const w2=width*grow,h2=height*(grow+.022*k)
   c.drawImage(tintAura(col),cx-w2/2+wob,feet-h2-lift+height*.02*k,w2,h2)
  }
  c.filter='none'
  // egg-shaped shell of upward flame tongues around the whole body (filled teardrops, no lines)
- const cy=feet-height*.5,rx=width*(.5+.05*lvl),ry=height*(.55+.04*lvl),tongues=lvl<2?0:4+lvl*7,rise=height*(.45+.1*lvl)
+ const cy=feet-height*.5,rx=width*(.5+.05*lvl),ry=height*(.55+.04*lvl),tongues=lvl<2?0:lvl*4,rise=height*(.45+.1*lvl)
  c.filter='none'
- haze(cx,cy+height*.05,rx*1.05,ry*.95,'#ffc93a',.06+.035*lvl)
+ haze(cx,cy+height*.05,rx*1.05,ry*.95,'#ff4a14',.04+.02*lvl)
  for(let j=0;j<tongues;j++){
   const u=(clock*(1.4+lvl*.35)+j*.618)%1,h=((j*0.381)%1)*2-1
   const bx=cx+h*rx,by=cy+ry*Math.sqrt(Math.max(0,1-h*h))*.92
   const px=cx+(bx-cx)*(1-.55*u),py=by-u*rise
   const len=(5+lvl*2.2)*(1-u*.35)*(1+.35*sin(j*3.7+clock*9)),wid=1.6+lvl*.45
-  c.globalAlpha=Math.pow(1-u,.8)*(.30+.09*lvl)
-  const g=c.createLinearGradient(px,py,px,py-len);g.addColorStop(0,j%3?'#ffd23e':'#fff6c8');g.addColorStop(1,'#ff9a1e00')
+  c.globalAlpha=Math.pow(1-u,.8)*(.16+.06*lvl)
+  const g=c.createLinearGradient(px,py,px,py-len);g.addColorStop(0,j%3?'#ff6a24':'#ffb070');g.addColorStop(1,'#c81e0a00')
   c.fillStyle=g;c.beginPath();c.moveTo(px-wid,py);c.quadraticCurveTo(px-wid*.6,py-len*.55,px+sin(j+clock*6)*wid*.6,py-len);c.quadraticCurveTo(px+wid*.6,py-len*.55,px+wid,py);c.closePath();c.fill()
  }
  // rising light streaks along the silhouette edges
- const streaks=lvl<2?0:lvl*7
+ const streaks=lvl<3?0:lvl*3
  for(let j=0;j<streaks;j++){
   const u=(clock*(.9+lvl*.25)+j*.137)%1,side=j%2?-1:1,off=(.32+((j*37)%20)/60)*width
   const sx=cx+side*off+sin(j*5.1+clock*3)*1.5,sy=feet-u*height*(1.05+.1*lvl)
-  c.globalAlpha=(1-u)*(.35+.1*lvl)
-  rect(round(sx),round(sy-3-lvl),1,3+lvl*1.6,u<.4?'#fff4c0':'#ffc93a')
+  c.globalAlpha=(1-u)*(.2+.06*lvl)
+  rect(round(sx),round(sy-3-lvl),1,3+lvl*1.2,u<.4?'#ffc08a':'#ff5a1e')
  }
  if(lvl>=5){
-  for(let j=0;j<16;j++){
+  for(let j=0;j<8;j++){
    const t=(clock*7+j*.61)%1;if(t>.35)continue
    const ang=j*2.4+Math.floor(clock*7+j*.61)*1.3,r=width*(.45+.25*((j*13)%7)/7)
-   c.globalAlpha=1-t/.35;rect(round(cx+cos(ang)*r),round(feet-height*.55+sin(ang)*height*.45),1,1,'#fffbe0')
+   c.globalAlpha=1-t/.35;rect(round(cx+cos(ang)*r),round(feet-height*.55+sin(ang)*height*.45),1,1,'#ffd0a0')
   }
   for(let j=0;j<10;j++){
    const u=(clock*.5+j*.1)%1
@@ -2205,7 +2205,7 @@ function render(){
  // 5 white-hot fists, a flame pillar and a screen pulse. The stake-up flash below scales with the level.
  const lvl=rageSpend(),t=clamp((clock-chargeTime)/.54),burst=sin(t*3.14159)
  const period=1-lvl*.12,ph=(clock%period)/period,beat=(1-ph)**3
- const hot=['#ffc23a','#ffb428','#ffa21a','#ff8f12','#ff7a0a'][lvl-1],core=lvl>=4?'#fff6d0':lvl>=3?'#ffe07a':'#ffd98a'
+ const hot=['#ff9a3a','#ff7a1e','#ff5a14','#ff3c10','#ff2a0a'][lvl-1],core=lvl>=5?'#ffe0b0':lvl>=3?'#ffb04a':'#ffcf7a'
  c.save();c.globalCompositeOperation='lighter'
  if(lvl>=2)haze(155,161,22+lvl*5+beat*4,4+lvl,hot,.16*lvl+.22*beat)
  if(lvl>=3){
@@ -2216,7 +2216,7 @@ function render(){
   c.globalAlpha=1
  }
  if(lvl>=4){
-  const v=c.createRadialGradient(193,109,90,193,109,230);v.addColorStop(0,'#ff200000');v.addColorStop(1,'#ffae1a'+Math.round((.14+.08*(lvl-4)+.12*beat)*255).toString(16).padStart(2,'0'))
+  const v=c.createRadialGradient(193,109,90,193,109,230);v.addColorStop(0,'#ff200000');v.addColorStop(1,'#ff2a0a'+Math.round((.14+.08*(lvl-4)+.12*beat)*255).toString(16).padStart(2,'0'))
   c.fillStyle=v;c.fillRect(-2,-1,390,220)
  }
  if(lvl>=5){
@@ -2225,7 +2225,7 @@ function render(){
    c.globalAlpha=(1-u)*.95;rect(round(156+cos(a)*r),round(130-u*70+sin(a)*r*.35),1.2,1.2,j%2?'#fff2c0':'#ffb347')
   }
   c.globalAlpha=1
-  c.fillStyle='#ffc040'+Math.round(beat*.08*255).toString(16).padStart(2,'0');c.fillRect(-2,-1,390,220)
+  c.fillStyle='#ff3a10'+Math.round(beat*.07*255).toString(16).padStart(2,'0');c.fillRect(-2,-1,390,220)
  }
  for(const [x,y] of [[148,118],[169,111]]){
   glow(x,y,4+lvl*1.5+beat*(1+lvl*.4)+burst*4,hot+(lvl>=3?'b0':'90'))
