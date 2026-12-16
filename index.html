@@ -487,9 +487,9 @@ footer .tools .flex:has(#coins){gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 #track .camp{outline:1px solid #a6ebdf;outline-offset:.14cqw}
 .pair{display:flex;gap:.6cqw}
 .hasPip{position:relative}
-.smithItem:has(.pip) b{right:1.25cqw}
-#bag .pip{right:-.02cqw}
-.pip{position:absolute;top:-.32cqw;right:-.32cqw;width:.78cqw;height:.78cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#e8231c 60%,#a5100f);box-shadow:0 0 0 .14cqw #140d16,0 0 .55cqw #ff2b1f88;pointer-events:none}
+.smithItem:has(.updot) b{right:1.25cqw}
+#bag .updot{right:-.02cqw}
+.updot{position:absolute;top:-.32cqw;right:-.32cqw;width:.78cqw;height:.78cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#e8231c 60%,#a5100f);box-shadow:0 0 0 .14cqw #140d16,0 0 .55cqw #ff2b1f88;pointer-events:none}
 .refuge{display:grid;gap:1cqw;padding:1.55cqw;border:1px solid #558780;background:radial-gradient(ellipse at top,#234446,#101523)}
 .refuge small{color:#8ff0d9}
 .refuge h3{font:bold 2cqw Georgia}
@@ -1508,7 +1508,7 @@ function rageButton(){
 }
 // Red dots mark upgrades the player can afford right now (actionable, not just new). The inventory
 // button gathers them and goes dark once the inventory or loot screen has shown the current set.
-const pip='<i class="pip" aria-hidden="true"></i>'
+const pip='<i class="updot" aria-hidden="true"></i>'
 const forgeable=i=>{const g=gear[i];return !!g&&!!forgeCost(g)&&gold>=forgeCost(g)}
 const canExpand=()=>opened('boost')&&rageMax<6&&gold>=capacityPrice()
 const upgrades=()=>slots.map((_,i)=>forgeable(i)?'f'+i+'.'+(gear[i].rank||0):'').filter(Boolean).concat(canExpand()?['r'+rageMax]:[])
