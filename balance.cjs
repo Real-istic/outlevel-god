@@ -25,6 +25,8 @@ for(let step=0;step<600&&mode!=='end';step++){
  E&&guard===2?3:risk&&B?4:canCounter()?2:tech&&(risk||skill!==1)?1:
  plan==='block'&&E?3:0
  }
+ // With every learned technique on its own key, pick the one that fits: stop a swing, finish, or heal.
+ if(i===1){const t=knows(1)&&risk?1:knows(0)&&eh<=mx/2?0:knows(2)&&hp<maxhp()*.6?2:skill;i=techAction(t)}
  const prev=hp
  if(w===10)boss++
  if(i===3)uses++

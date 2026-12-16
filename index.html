@@ -513,7 +513,7 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 <div class="flex"><button id="bag"></button><button id="help" aria-label="Spielhilfe">?</button></div>
 <button id="skills">Fähigkeiten <kbd>F</kbd></button>
 <div class="mixer"><button id="sound" aria-label="Ton"></button><input id="loudness" aria-label="Spiellautstärke" type="range" min="0" max="100" value="50"><output id="percent" for="loudness">50 %</output></div></div>
-<nav id="actions" aria-label="Kampfaktionen"><button id="one" class="action"></button><button id="two" class="action"></button><button id="parry" class="action"></button><button id="elem" class="action"></button><button id="boost" class="action"></button></nav>
+<nav id="actions" aria-label="Kampfaktionen"><button id="one" class="action"></button><button id="two" class="action"></button><button id="three" class="action"></button><button id="four" class="action"></button><button id="parry" class="action"></button><button id="elem" class="action"></button><button id="boost" class="action"></button></nav>
 <div class="wager" id="wager">
 <div class="row"><b id="boostTitle"></b><strong id="stake" aria-live="polite"></strong></div>
 <div class="row"><button id="less" aria-label="Einsatz senken" title="Umschalt + R oder Minus" onclick="adjustRage(-1)">−</button><button id="more" title="R erhöht den Einsatz um 1 Wut" onclick="adjustRage(1)"><kbd>R</kbd> Aufladen</button></div>
@@ -977,22 +977,26 @@ function gearPool(){
 
 function canCounter(){return plan==='attack'&&risk>0&&!broken&&counterCD===0}
 function counterWait(){return counterCD===1?'1 Zug':'2 Züge'}
-const actionIDs=['one','two','parry','elem','boost'],slotsKeys=['1','2','Q','E','B'],standard=[0,1,2,3,4]
+const actionIDs=['one','two','parry','elem','boost','three','four'],slotsKeys=['1','2','Q','E','B'],standard=[0,1,2,3,4]
+// Every learned technique has its own button: Todesstoß on the technique slot (action 1), Donnerfaust on 3, Blutrausch on 4.
+const techOf=i=>i===1?0:i===5?1:i===6?2:-1,techAction=t=>[1,5,6][t],knows=t=>t>=0&&!!tal[t],anyTech=()=>[0,1,2].some(knows)
 let order=standard.slice(),hoverAction='',focusAction='',draft=[],pending=-1,pick=-1,notice='',expiry=0
-const keyOf=(i,list=order)=>slotsKeys[list.indexOf(i)]
-const moveName=(i,t=skill)=>['Faustschlag',titles[t]||'Technik','Konter','Schulterstoß','Wutschlag'][i]
-const moveIcon=(i,t=skill)=>[0,abilityIcons[t]??11,1,4,7][i]
+const keyOf=(i,list=order)=>i===5?'3':i===6?'4':slotsKeys[list.indexOf(i)]
+const moveName=(i,t=techOf(i))=>t>=0?(i===1&&!anyTech()?'Technik':titles[t]):['Faustschlag','','Konter','Schulterstoß','Wutschlag'][i]
+const moveIcon=(i,t=techOf(i))=>t>=0?(i===1&&!anyTech()?11:abilityIcons[t]):[0,0,1,4,7][i]
 function applyOrder(list){
  if(Array.isArray(list)&&list.length===5&&standard.every(i=>list.includes(i)))order=list.slice()
  const nav=$('actions')
  if(nav.append)for(const i of order)nav.append($(actionIDs[i]))
+ // Donnerfaust and Blutrausch follow the technique slot, wherever it sits.
+ if($('two').after)$('two').after($('three'),$('four'))
 }
 function showNote(str){
  notice=str;expiry=clock+1.45;inspectAction()
 }
 function reason(i){
- if(i===1&&skill<0)return 'Ab Stufe 2'
- if(i===1&&rage<3)return 'Wut '+rage+' / 3'
+ if(techOf(i)>=0&&!knows(techOf(i)))return anyTech()?'Ungelernt':'Ab Stufe 2'
+ if(techOf(i)>=0&&rage<3)return 'Wut '+rage+' / 3'
  if(i===4&&!rage)return 'Keine Wut'
  const turns=i===2?counterCD:i===3?shoulderCD:0
  if(turns)return turns+(turns===1?' Zug':' Züge')
@@ -1001,11 +1005,13 @@ function reason(i){
 }
 function actionBar(){
  for(const [i,id] of actionIDs.entries()){
- const b=$(id),why=reason(i),using=act?.id===i,ready=!why&&unlocked(),next=queued?.i===i
+ const b=$(id),t=techOf(i),why=reason(i),using=t>=0?act?.id===1&&act.tech===t:act?.id===i,ready=!why&&unlocked(),next=queued?.i===i
+ if(i>4)b.hidden=!knows(t)
+ if(i===1)b.hidden=anyTech()&&!knows(0)
  const cd=i===2?counterCD:i===3?shoulderCD:0
- const info=using?'Im Einsatz':cd?'Noch '+why:why||['+1 Wut','3 Wut fix',hasTalent(6)?'+3 Wut':'+2 Wut','−'+guardLoss(3)+' Deckung','−'+rageSpend()+' Wut'][i]
+ const info=using?'Im Einsatz':cd?'Noch '+why:why||(t>=0?'3 Wut fix':['+1 Wut','',hasTalent(6)?'+3 Wut':'+2 Wut','−'+guardLoss(3)+' Deckung','−'+rageSpend()+' Wut'][i])
  b.disabled=!ready
- for(const [cls,yes] of [['fresh',(i===2&&fresh.has('parry'))||(i===4&&fresh.has('boost'))],['queued',next],['pressed',using&&!next],['cooling',cd>0],['available',!why],['primed',i===1&&ready]])b.classList.toggle(cls,!!yes)
+ for(const [cls,yes] of [['fresh',(i===2&&fresh.has('parry'))||(i===4&&fresh.has('boost'))],['queued',next],['pressed',using&&!next],['cooling',cd>0],['available',!why],['primed',t>=0&&ready]])b.classList.toggle(cls,!!yes)
  b.innerHTML='<span class="face"><span class="state">'+(next?'Als Nächstes':(i===2&&fresh.has('parry'))||(i===4&&fresh.has('boost'))?'Neu':using?'Aktiv':ready?i===4?rageSpend()+' Wut':'Bereit':'')+'</span>'+glyph(moveIcon(i))+'<kbd>'+keyOf(i)+'</kbd></span><span class="label">'+moveName(i)+'</span><span class="sub">'+info+'</span>'
  b.setAttribute?.('aria-label',keyOf(i)+' · '+moveName(i)+' · '+(next?'Als Nächstes · ':ready?'Bereit · ':'')+info)
  }
@@ -1015,7 +1021,7 @@ function combatTip(){
  const key=i=>'['+keyOf(i)+'] '+moveName(i)
  if(broken)return 'Betäubt · Dein nächster Treffer macht +'+(100+bonus(3)+(hasTalent(10)?40:0))+' % Schaden.'
  if(!turn&&w===1&&!cycle)return key(0)+' gibt 1 Wut. '+key(3)+' bricht die Deckung.'
- if(plan==='smash')return 'Nicht blockbar, nicht konterbar · '+(skill===1&&rage>=3?key(1)+' '+titles[1]+' halbiert ihn.':'Brich '+guard+' Deckung, um ihn zu stoppen.')
+ if(plan==='smash')return 'Nicht blockbar, nicht konterbar · '+(knows(1)&&rage>=3?key(5)+' halbiert ihn.':'Brich '+guard+' Deckung, um ihn zu stoppen.')
  if(plan==='heal')return 'Heilung · Brich die Deckung, um die Heilung zu stoppen.'
  for(const k of fresh)if(intros[k])return intros[k]
  if(plan==='block'&&guard<=guardLoss(3)&&!shoulderCD)return key(3)+' bricht den Block. Nächster Treffer ×2.'
@@ -1038,11 +1044,12 @@ function inspectAction(){
 
  return
  }
- const why=reason(i)
+ const why=reason(i),t=techOf(i)
  if(why){
- hint.textContent=moveName(i)+'   ·   '+(i===1&&skill<0?'Wähle beim ersten Aufstieg eine Technik.':i===2&&counterCD||i===3&&shoulderCD?'Noch '+why+' bis zum nächsten Einsatz.':i===2?'Nur ein einzelnes Schwert lässt sich kontern.':i===1?'Du brauchst 3 Wut. Faustschlag und Konter bauen Wut auf.':'Sammle Wut mit Faustschlag oder Konter.')
+ hint.textContent=moveName(i)+'   ·   '+(t>=0&&!knows(t)&&anyTech()?'Beim Stufenaufstieg erlernbar.':t>=0&&!knows(t)?'Wähle beim ersten Aufstieg eine Technik.':i===2&&counterCD||i===3&&shoulderCD?'Noch '+why+' bis zum nächsten Einsatz.':i===2?'Nur ein einzelnes Schwert lässt sich kontern.':t>=0?'Du brauchst 3 Wut. Faustschlag und Konter bauen Wut auf.':'Sammle Wut mit Faustschlag oder Konter.')
  return
  }
+ const held=skill;if(t>=0){skill=t;i=1}
  const n=stats[0]+4+ring+(hasTalent(9)?3:0),loss=guardLoss(i),smash=!broken&&guard<=loss
  const f=mult(i)*(broken?2+(bonus(3)+(hasTalent(10)?40:0))/100:plan==='block'&&!smash?.5:1)
  const min=round(n*f),max=round((n+5)*f)
@@ -1050,10 +1057,11 @@ function inspectAction(){
  ghost.style.width=Math.min(min,eh)/mx*100+'%'
  const effect=i===2?'Wehrt den Angriff ab':smash?'Bricht die Deckung':i===1&&skill===1&&risk?'Stoppt den Gegenangriff':i===1&&skill===2?'Heilt dich':broken?'Schadensbonus aktiv':'−'+loss+' Deckung'
  hint.textContent=min+'–'+max+' Schaden   ·   '+effect+(i===2?'   ·   '+(hasTalent(16)?'1 Zug':'2 Züge')+' Pause':i===3?'   ·   '+(hasTalent(15)?2:3)+' Züge Pause':'')
+ skill=held
 }
 function editor(){
  if(!unlocked())return
- mode='layout';bookTab=0;bookFilter=0;bookRole='';reading=skill<0?0:skill;pending=skill;draft=order.slice();pick=-1;hoverAction=focusAction='';hud();drawEditor()
+ mode='layout';bookTab=0;bookFilter=0;bookRole='';reading=Math.max(0,[0,1,2].find(knows)??0);pending=-1;draft=order.slice();pick=-1;hoverAction=focusAction='';hud();drawEditor()
 }
 function chooseSlot(n){
  if(mode!=='layout')return
@@ -1073,35 +1081,34 @@ function pages(){
 function filterBook(f){
  bookFilter=f
  const ids=pages()
- if(!ids.includes(reading))reading=ids.includes(pending)?pending:ids[0]
+ if(!ids.includes(reading))reading=ids[0]
  drawEditor()
 }
 function inspectPage(i){
  if(!pages().includes(i))return
  reading=i
- if(tal[i])pending=i
  drawEditor()
 }
 function library(){
  const ids=pages(),learned=titles.filter((_,i)=>tal[i]).length
  const categories='<select data-book="role" aria-label="Kategorie" onchange="bookRole=this.value;filterBook(bookFilter)"><option value="">Alle Kategorien</option>'+[...new Set(titles.map((_,i)=>disciplines[i]||'Technik'))].map(r=>'<option '+(bookRole===r?'selected':'')+'>'+r+'</option>').join('')+'</select>'
  const filters=['Alle','Gelernt','Ungelernt'].map((name,i)=>'<button data-book="filter'+i+'" aria-pressed="'+(bookFilter===i)+'" onclick="filterBook('+i+')">'+name+'</button>').join('')
- const rows=ids.map(i=>'<button data-book="page'+i+'" class="entry" aria-pressed="'+(reading===i)+'" onclick="inspectPage('+i+')">'+glyph(abilityIcons[i])+'<span><b>'+titles[i]+'</b><em>'+(disciplines[i]||'Technik')+'</em></span><span class="rank">'+(i===pending&&i!==skill?'Gewählt':i===skill?'✓ Aktiv':tal[i]?'Rang '+tal[i]:'Ungelernt')+'</span></button>').join('')
+ const rows=ids.map(i=>'<button data-book="page'+i+'" class="entry" aria-pressed="'+(reading===i)+'" onclick="inspectPage('+i+')">'+glyph(abilityIcons[i])+'<span><b>'+titles[i]+'</b><em>'+(disciplines[i]||'Technik')+'</em></span><span class="rank">'+(tal[i]?'Rang '+tal[i]+' · Taste '+keyOf(techAction(i)):'Ungelernt')+'</span></button>').join('')
  const i=reading
  const details=i==null?'<div class="emptyPage">'+(learned?'Keine passenden Techniken.':'Wähle ab Stufe 2 deine erste Technik.')+'</div>':
- '<div class="page">'+glyph(abilityIcons[i])+'<small>'+ (disciplines[i]||'Technik')+'</small><h2>'+titles[i]+'</h2><div class="facts"><span>'+(tal[i]?'Rang '+tal[i]:'Nicht gelernt')+'</span><span>3 Wut</span></div><p>'+abilities[i]+'</p><div class="pageState">'+(!tal[i]?'Beim Stufenaufstieg erlernbar':skill===i?'✓ Ausgerüstet auf <kbd>'+keyOf(1)+'</kbd>':pending===i?'Ausgewählt für <kbd>'+keyOf(1,draft)+'</kbd>':'<button class="minor" onclick="inspectPage('+i+')">Auswählen</button>')+'</div></div>'
+ '<div class="page">'+glyph(abilityIcons[i])+'<small>'+ (disciplines[i]||'Technik')+'</small><h2>'+titles[i]+'</h2><div class="facts"><span>'+(tal[i]?'Rang '+tal[i]:'Nicht gelernt')+'</span><span>3 Wut</span></div><p>'+abilities[i]+'</p><div class="pageState">'+(!tal[i]?'Beim Stufenaufstieg erlernbar':'✓ Einsatzbereit auf <kbd>'+keyOf(techAction(i))+'</kbd>')+'</div></div>'
  return '<div class="bookGrid"><div class="index">'+categories+'<div class="filters">'+filters+'</div><div class="entries">'+rows+'</div></div>'+details+'</div>'
 }
 function bindingsPage(){
- const rows=draft.map((i,n)=>'<button data-book="key'+n+'" aria-pressed="'+(pick===n)+'" class="bind '+(pick===n?'chosen':'')+'" onclick="chooseSlot('+n+')"><kbd>'+slotsKeys[n]+'</kbd>'+glyph(moveIcon(i,pending))+'<b>'+moveName(i,pending)+'</b><small>'+(!actionOpen(i)?'Ab Welle '+(i===2?UNLOCK.parry:UNLOCK.boost):pick===n?'Ausgewählt':pick>=0?'Hier tauschen':order[n]!==i?'Getauscht':i===1?'Technik':'')+'</small></button>').join('')
- return '<div class="keypage"><h3>'+(pick<0?'Welche Plätze möchtest du tauschen?':'Wohin soll '+moveName(draft[pick],pending)+'?')+'</h3><div class="bindings">'+rows+'</div><div class="guide">Zwei Plätze anklicken oder die jeweiligen Tasten drücken. Die Leertaste bleibt beim Faustschlag.</div><button class="minor" data-book="reset" onclick="draft=standard.slice();pick=-1;drawEditor()">Standardbelegung</button></div>'
+ const rows=draft.map((i,n)=>'<button data-book="key'+n+'" aria-pressed="'+(pick===n)+'" class="bind '+(pick===n?'chosen':'')+'" onclick="chooseSlot('+n+')"><kbd>'+slotsKeys[n]+'</kbd>'+glyph(moveIcon(i))+'<b>'+moveName(i)+'</b><small>'+(!actionOpen(i)?'Ab Welle '+(i===2?UNLOCK.parry:UNLOCK.boost):pick===n?'Ausgewählt':pick>=0?'Hier tauschen':order[n]!==i?'Getauscht':i===1?'Technik':'')+'</small></button>').join('')
+ return '<div class="keypage"><h3>'+(pick<0?'Welche Plätze möchtest du tauschen?':'Wohin soll '+moveName(draft[pick])+'?')+'</h3><div class="bindings">'+rows+'</div><div class="guide">Zwei Plätze anklicken oder die jeweiligen Tasten drücken. Die Leertaste bleibt beim Faustschlag.</div><button class="minor" data-book="reset" onclick="draft=standard.slice();pick=-1;drawEditor()">Standardbelegung</button></div>'
 }
 function drawEditor(){
- const changed=draft.some((v,i)=>v!==order[i])||pending!==skill
+ const changed=draft.some((v,i)=>v!==order[i])
  const root=$('panel'),keep=document.activeElement?.dataset?.book
  const top=keep?.startsWith('page')?root.querySelector?.('.entries')?.scrollTop||0:0
  const tabs=['Techniken','Tastenbelegung'].map((t,i)=>'<button data-book="tab'+i+'" aria-pressed="'+(bookTab===i)+'" onclick="openBookTab('+i+')">'+t+'</button>').join('')
- const note=changed?(pending!==skill?titles[pending]+' auf '+keyOf(1,draft)+' gewählt':'Tasten geändert'):(bookTab?'Technikplatz · '+keyOf(1):titles.filter((_,i)=>tal[i]).length+' von '+titles.length+' Techniken gelernt')
+ const note=changed?('Tasten geändert'):(bookTab?'Techniken · '+[0,1,2].map(t=>titles[t]+' '+keyOf(techAction(t))).join(' · '):titles.filter((_,i)=>tal[i]).length+' von '+titles.length+' Techniken gelernt')
  panel('<div class="folio"><div class="bookHeader"><h2>Fähigkeiten</h2><small>Barbar · Stufe '+lv+'</small></div><div class="bookTabs">'+tabs+'</div>'+(bookTab?bindingsPage():library())+'<div class="bookEnd"><span role="status">'+note+'</span>'+(changed||pick>=0?'<button class="minor" onclick="closeEditor(false)">Abbrechen</button>':'')+'<button class="primary" data-book="save" '+(pick>=0?'disabled':'')+' onclick="closeEditor('+changed+')">'+(pick>=0?'Ziel wählen':changed?(pending!==skill?titles[pending]+' ausrüsten':'Übernehmen'):'Zurück')+'</button></div></div>')
  const list=root.querySelector?.('.entries')
  if(list){list.scrollTop=top;list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
@@ -1114,10 +1121,10 @@ function drawEditor(){
 
 function closeEditor(save){
  if(mode!=='layout')return
- if(save&&(pick>=0||pending>=0&&!tal[pending]))return
- if(save){applyOrder(draft);skill=pending;try{localStorage.setItem('outlevel-god-layout',JSON.stringify(order))}catch{}}
+ if(save&&pick>=0)return
+ if(save){applyOrder(draft);try{localStorage.setItem('outlevel-god-layout',JSON.stringify(order))}catch{}}
  mode='ready';$('panel').hidden=true;hud()
- if(save){showNote('Belegung gespeichert'+(skill<0?'':'   ·   '+titles[skill]+' auf '+keyOf(1)));pulse('skills')}
+ if(save){showNote('Belegung gespeichert');pulse('skills')}
 }
 $('skills').onclick=editor
 
@@ -1168,7 +1175,7 @@ function panel(s){
 }
 
 function arts(){
- return '<button class="minor manage" onclick="openBag();editor()">'+glyph(moveIcon(1))+'<span>'+(skill<0?'Technik ab Stufe 2':titles[skill]+' · Rang '+tal[skill]+' · Taste '+keyOf(1))+'</span><b>Fähigkeiten verwalten →</b></button>'
+ return '<button class="minor manage" onclick="openBag();editor()">'+glyph(moveIcon(1))+'<span>'+(anyTech()?[0,1,2].filter(knows).map(t=>titles[t]+' '+keyOf(techAction(t))).join(' · '):'Technik ab Stufe 2')+'</span><b>Fähigkeiten verwalten →</b></button>'
 }
 const forgeCost=g=>[20,35,50][g.rank||0]
 const improved=g=>({...g,rank:(g.rank||0)+1,value:g.value+[1,2,3,4,2,1][g.effect]})
@@ -1217,7 +1224,7 @@ $('help').onclick=()=>{
  opened('parry')&&[1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
  [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
  opened('boost')&&[7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster.'],
- [2,keyOf(1)+' · Technik','Kostet immer 3 Wut. Jedes Talent im Baum stärkt die Technik.'],
+ [2,'2 · 3 · 4 · Techniken','Jede gelernte Technik hat ihre eigene Taste: '+titles.map((t,i)=>t+' '+keyOf(techAction(i))).join(', ')+'. Jede kostet 3 Wut, jedes Talent im Baum stärkt ihre Technik.'],
  ].filter(Boolean).map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
 function paperDoll(selected=-1){
@@ -1319,7 +1326,7 @@ function level(){
  persist()
  const ok=canLearn(choice)
  if(choice===-2){panel(heading('Stufe '+lv+' · Aufstieg','Werte steigern')+boons());return}
- panel(heading('Stufe '+lv+' · '+statNames[statPick]+' +5 · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?(skill>=0&&skill!==choice?titles[choice]+' ersetzt '+titles[skill]+' (Rang '+tal[skill]+') · '+titles[choice]+' beginnt bei Rang 1':'Neue Technik auf Taste '+keyOf(1)+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
+ panel(heading('Stufe '+lv+' · '+statNames[statPick]+' +5 · 1 Talentpunkt',w===10?'Siegprämie · Wähle ein Talent':'Wähle ein Talent')+forest(false)+'<div class="row rule"><span>'+(ok?choice<3?('Neue Technik auf Taste '+keyOf(techAction(choice))+' · kostet 3 Wut'):'Passiv · +18 % für '+titles[treeOf(choice)]+'':'Lerne eine Technik oder vertiefe einen Pfad.')+'</span><button class="primary" '+(ok?'':'disabled')+' onclick="accept()">'+(ok?talents[choice][0]+' lernen':'Talent wählen')+' →</button></div>')
 }
 function finish(won,restoring=false){
  mode='end';wonRun=won;act=null
@@ -1383,7 +1390,6 @@ function restore(snapshot){
  gear=slots.map((_,i)=>gear[i]||null);kind=sequence[w-1];ring=bonus(0);volume()
  charge=plan==='attack'?1:0;lastMove=0;beat=phase===2?['attack','block','smash'].indexOf(plan)+1:0
  if(!omens[plan])plan=broken?'stun':risk?'attack':'block'
- if(skill>=0)$('two').innerHTML='<kbd>'+keyOf(1)+'</kbd> '+titles[skill]
  try{const r=JSON.parse(localStorage.getItem(saveKey+'-road'));if(r&&Array.isArray(r.doors)){checkRoad=r.check||'';delete r.check;road=Object.assign(freshRoad(),r)}}catch{}
  if(mode==='loot')showLoot()
  if(mode==='level')level()
@@ -1521,13 +1527,14 @@ function baseMult(i){
  return i===3?.64:i===2?.72:i===4?1+rageSpend()*(rageBonus()/100):i===1?(1+.18*tal[skill])*(skill===1?1.35:skill===0?(eh<=mx/2?3:1.6):1.2):1
 }
 function strike(i){
+ if(techOf(i)>=0){if(!knows(techOf(i))||!unlocked())return;skill=techOf(i);i=1}
  if(!unlocked()||i===1&&(skill<0||rage<3)||i===3&&shoulderCD>0||i===2&&!canCounter()||i===4&&!rage)return
  flyAnimation?.cancel();chargeTime=-10;notice='';initAudio();inputs++;mode='run'
  if(i===2)fresh.delete('parry');if(i===4)fresh.delete('boost')
  const blockAt=plan==='smash'?215:165
  const style=motion[i===1?4+skill:i===2?1:i===3?2:i===4?3:0]
  const delay=i===2?blockAt+303:style.start
- act={blockAt,style,move:plan,contact:0,age:0,id:i,delay,hit:false,risk,boost:i===4?rageSpend():0,element:0,tone:['#ffce87',['#ffac49','#bd97ff','#ff5068'][skill],'#91faff','#ffdfbb','#ff8348'][i]}
+ act={blockAt,style,move:plan,contact:0,age:0,id:i,tech:i===1?skill:-1,delay,hit:false,risk,boost:i===4?rageSpend():0,element:0,tone:['#ffce87',['#ffac49','#bd97ff','#ff5068'][skill],'#91faff','#ffdfbb','#ff8348'][i]}
  if(i===2)sound('Schwung',1.72,.26);else{sound('Schwung',style.pitch,.43);if(i===1||i===4)sound('Sog',2.45,.23)}
  hud();pulse(['one','two','parry','elem','boost'][i])
 }
@@ -2003,7 +2010,7 @@ function accept(){
  sound('Aufstieg',1.25,.34);crossroad()
  const boon=statNames[statPick]+' +5 · '
  if(w===6){showNote(boon+talents[choice][0]+' gelernt · Rückkehrpunkt Welle 6 gespeichert');return}
- showNote(boon+(choice<3?titles[skill]+' ausgerüstet · Taste '+keyOf(1):talents[choice][0]+' aktiv · '+talents[choice][2]))
+ showNote(boon+(choice<3?titles[choice]+' gelernt · Taste '+keyOf(techAction(choice)):talents[choice][0]+' aktiv · '+talents[choice][2]))
 }
 // Split elapsed time at each gameplay event. Never discard leftover time at hitstop.
 function tick(dt){
@@ -2251,7 +2258,7 @@ for(const id of actionIDs){
  button.onblur=()=>{focusAction='';inspectAction()}
 }
 const held=new Set();let spaceAt=-9
-for(const [i,id] of ['one','two','parry','elem','boost'].entries()){
+for(const [i,id] of actionIDs.entries()){
  let b=$(id)
  b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();request(i)}}
  b.onclick=e=>{if(e.detail===0&&!e.pointerType&&!held.has('Space')&&clock-spaceAt>.5)request(i)}
@@ -2261,7 +2268,7 @@ $('loudness').onchange=()=>{if(!act)persist()}
 $('loudness').onpointerup=()=>$('loudness').blur()
 $('sound').onclick=()=>{if(!levelPct)setVolume(50);else audio=!audio;volume();if(!act)persist();$('sound').blur()}
 $('heal').onclick=()=>{if(!unlocked()||potionWave===w||gold<15||hp>=maxhp())return;potionWave=w;gold-=15;hp=Math.min(maxhp(),hp+(hasTalent(19)?42:30));sound('Frostring',.85);hud();$('heal').blur()}
-const keys={KeyE:3,KeyB:4,Digit1:0,Numpad1:0,Space:0,Digit2:1,Numpad2:1,KeyQ:2}
+const keys={KeyE:3,KeyB:4,Digit1:0,Numpad1:0,Space:0,Digit2:1,Numpad2:1,KeyQ:2,Digit3:5,Numpad3:5,Digit4:6,Numpad4:6}
 onkeydown=e=>{
  if(!loaded||e.target===$('loudness')||e.target===$('sound')&&e.code==='Space')return
  if(active()&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.code==='KeyR'||e.key==='+'||e.key==='-'||e.code==='NumpadAdd'||e.code==='NumpadSubtract')){
@@ -2270,7 +2277,7 @@ onkeydown=e=>{
 
  if(mode==='layout'&&e.target?.tagName==='SELECT'&&e.code!=='Tab')return
  if(mode==='layout'&&bookTab===1&&e.code in keys&&e.code!=='Space'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
- e.preventDefault();if(!e.repeat&&!held.has(e.code)){held.add(e.code);chooseSlot(keys[e.code])}return
+ e.preventDefault();if(!e.repeat&&!held.has(e.code)){held.add(e.code);if(keys[e.code]<5)chooseSlot(keys[e.code])}return
  }
  if(mode==='bag'&&e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){openBag();editor();return}
  if(mode==='layout'&&(e.code==='Escape'||e.code==='KeyF')){if(!e.repeat)closeEditor(false);e.preventDefault();return}
@@ -2299,7 +2306,7 @@ onkeydown=e=>{
  e.preventDefault()
  if(e.repeat||held.has(e.code)||e.altKey||e.ctrlKey)return
  held.add(e.code);if(e.code==='Space')spaceAt=clock
- const i=e.code==='Space'?0:order[standard.indexOf(keys[e.code])]
+ const i=e.code==='Space'?0:keys[e.code]>4?keys[e.code]:order[standard.indexOf(keys[e.code])]
  if(!actionOpen(i))return
  if(unlocked()&&reason(i)){showNote(moveName(i)+' · '+reason(i));pulse(actionIDs[i]);return}
  request(i)

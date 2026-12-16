@@ -34,7 +34,7 @@ if(technique===-1){
  assert.strictEqual($('one').disabled,false,'Faustschlag Welle '+w)
  assert.strictEqual($('elem').disabled,shoulderCD>0,'Schulterstoß Welle '+w)
  if(hp<=maxhp()-30&&gold>=15)$('heal').onclick()
- const code=risk&&!shoulderCD&&guard===2?'KeyE':risk&&guard===3&&rage>=3?'KeyB':canCounter()&&guard>1?'KeyQ':skill>=0&&rage>=3?'Digit2':'Digit1'
+ const code=risk&&!shoulderCD&&guard===2?'KeyE':risk&&guard===3&&rage>=3?'KeyB':canCounter()&&guard>1?'KeyQ':skill>=0&&rage>=3?'Digit'+(2+skill):'Digit1'
  if(code==='KeyB'){adjustRage(1);adjustRage(1)}
  const start=inputs
  if(!turn&&technique===1)$('one').onpointerdown({isPrimary:true,button:0,preventDefault(){}})
@@ -88,9 +88,9 @@ console.log("Save upgrade, 8 slots, healing, interrupt, block, heavy hit OK")
 
 
 store.clear()
-load("tal=[1,0,1];skill=0;editor();pending=2;closeEditor(false);assert.equal(skill,0);editor();pending=2;closeEditor(true);assert.equal(skill,2);assert.equal(turn,0)")
-load("assert.equal(skill,2);plan='attack';risk=14;guard=2;strike(2);for(let n=0;n<145;n++)tick(10);assert(peak>=10&&peak<=14);assert.equal(hp,100);assert.equal(rage,2);assert.equal(combo,turn);Math.random=()=>0;reward();assert.equal(profit,11)")
-console.log("Technique swap, counter range, flawless bonus OK")
+load("tal=[1,0,1];skill=0;rage=3;actionBar();assert.equal($('three').hidden,true);assert.equal($('four').hidden,false);onkeydown({code:'Digit3',preventDefault(){}});assert.equal(act,null);onkeydown({code:'Digit4',preventDefault(){}});assert.equal(act.id,1);assert.equal(act.tech,2);assert.equal(skill,2)")
+load("tal=[1,0,1];skill=2;plan='attack';risk=14;guard=2;strike(2);for(let n=0;n<145;n++)tick(10);assert(peak>=10&&peak<=14);assert.equal(hp,100);assert.equal(rage,2);assert.equal(combo,turn);Math.random=()=>0;reward();assert.equal(profit,11)")
+console.log("All learned techniques on own keys, counter range, flawless bonus OK")
 
 for(const hz of [30,60,120,144])for(const move of ['attack'])for(const noise of [0,100]){
  vm.runInNewContext(src+`
@@ -120,12 +120,12 @@ console.log("Shoulder CD, potion limit and wave persistence OK")
 
 
 store.clear()
-load("tal=[1,0,1];skill=0;editor();chooseSlot(1);chooseSlot(3);pending=2;assert.equal(keyOf(1),'2');closeEditor(false);assert.equal(skill,0);assert.equal(keyOf(1),'2');editor();chooseSlot(1);chooseSlot(3);pending=2;closeEditor(true);assert.equal(skill,2);assert.equal(keyOf(1),'E');assert.equal(turn,0)")
-load("assert.equal(skill,2);assert.equal(keyOf(1),'E');rage=3;onkeydown({code:'KeyE',preventDefault(){}});assert.equal(act.id,1);tick(1500);assert.equal(hits,1);assert.equal(rage,0)")
+load("tal=[1,0,1];skill=0;editor();chooseSlot(1);chooseSlot(3);assert.equal(keyOf(1),'2');closeEditor(false);assert.equal(keyOf(1),'2');editor();chooseSlot(1);chooseSlot(3);closeEditor(true);assert.equal(keyOf(1),'E');assert.equal(keyOf(6),'4');assert.equal(turn,0)")
+load("tal=[1,0,1];assert.equal(keyOf(1),'E');rage=3;onkeydown({code:'KeyE',preventDefault(){}});assert.equal(act.id,1);assert.equal(act.tech,0);tick(1500);assert.equal(hits,1);assert.equal(rage,0)")
 console.log("Slot swap, cancel, save, restore, hotkey OK")
 
 store.clear()
-load("tal=[1,0,1];skill=0;editor();filterBook(2);assert.equal(pages().join(), '1');inspectPage(1);assert.equal(pending,0);filterBook(1);assert.equal(pages().join(), '0,2');inspectPage(2);assert.equal(pending,2);openBookTab(1);chooseSlot(1);chooseSlot(4);openBookTab(0);assert.equal(keyOf(1,draft),'B');closeEditor(true);assert.equal(skill,2);assert.equal(keyOf(1),'B');assert.equal(turn,0)")
+load("tal=[1,0,1];skill=0;editor();filterBook(2);assert.equal(pages().join(), '1');inspectPage(1);assert.equal(reading,1);filterBook(1);assert.equal(pages().join(), '0,2');inspectPage(2);assert.equal(reading,2);openBookTab(1);chooseSlot(1);chooseSlot(4);openBookTab(0);assert.equal(keyOf(1,draft),'B');closeEditor(true);assert.equal(keyOf(1),'B');assert.equal(turn,0)")
 console.log("Filters, locked preview, tabs and assignment OK")
 
 store.clear()
