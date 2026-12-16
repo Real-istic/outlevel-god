@@ -190,8 +190,8 @@ button:focus-visible{outline-offset:3px}
 #hint{letter-spacing:.015em;font-size:1.06cqw}
 .action:disabled.pressed{background:radial-gradient(ellipse at 50% 30%,#974527,#2c1722);border-color:#ffbc67}
 .action:disabled.pressed .face,.action:disabled.pressed .label{opacity:1;filter:none}
-#two.primed{border-color:#ffb868;background:radial-gradient(ellipse at 50% 5%,#8c341b,#241322);box-shadow:inset 0 2px #ffc18b,0 0 1.15cqw #f469324d}
-#two.primed .sub{color:#ffca81}
+#actions .action.primed{border-color:#ffb868;background:radial-gradient(ellipse at 50% 5%,#8c341b,#241322);box-shadow:inset 0 2px #ffc18b,0 0 1.15cqw #f469324d}
+#actions .action.primed .sub{color:#ffca81}
 .tip{border-top:2px solid #deb779;border-radius:.2cqw;line-height:1.55;text-align:left}
 .action:disabled .label,.action:disabled .sub{color:#cdc3cc}
 #track .boss{border-color:#ff9076;background:#7f2233;box-shadow:0 0 .45cqw #ec523977}
@@ -219,7 +219,7 @@ footer .tools kbd,.dialog kbd{font:bold 1cqw Consolas;color:#ffda90;border:1px s
 #actions .action:disabled:not(.available):not(.pressed) .face{filter:grayscale(.52);opacity:.5}
 #actions .action:disabled:not(.available):not(.pressed) .label{opacity:.85}
 #actions .cooling .sub{color:#ffc081}
-#actions #two.primed:not(:hover){border-color:#ffc47e;background:radial-gradient(ellipse at top,#a34525,#281723);box-shadow:0 0 1.1cqw #ed611d77,inset 0 2px #ffe4aa}
+#actions .action.primed:not(:hover){border-color:#ffc47e;background:radial-gradient(ellipse at top,#a34525,#281723);box-shadow:0 0 1.1cqw #ed611d77,inset 0 2px #ffe4aa}
 #hint{font:500 1.11cqw/2.1cqw "Segoe UI";bottom:10.94cqw;background:linear-gradient(90deg,transparent 5%,#080613ec 30% 70%,transparent 95%)}
 #forecast{position:absolute;top:2px;bottom:2px;background:repeating-linear-gradient(115deg,#ffd793 0 2px,#ba653f 2px 4px);pointer-events:none}
 #panel .dialog:has(.bindings){width:71cqw;gap:1cqw;padding:1.9cqw 2.4cqw}
@@ -1047,7 +1047,7 @@ function inspectAction(){
  if(!active()||!eh){hint.textContent='';return}
  if(act){hint.textContent=moveName(act.id)+'  ·  '+(act.answered?'Gegenzug':act.id===2&&!act.hit?'Abwehr':act.hit?'Treffer':'Ausführung');return}
  if(notice&&clock<expiry){hint.textContent=notice;return}
- const i=actionIDs.indexOf(focusAction||hoverAction)
+ let i=actionIDs.indexOf(focusAction||hoverAction)
  if(i<0){
  const tip=combatTip()
  hint.innerHTML=tip.replace(/\[([A-Z0-9])\]/g,'<kbd>$1</kbd>')
@@ -1235,7 +1235,7 @@ $('help').onclick=()=>{
  opened('parry')&&[1,keyOf(2)+' · Konter','Nur bei einem Schwert. Gibt '+(hasTalent(6)?3:2)+' Wut. Danach '+(hasTalent(16)?'eine andere Aktion':'zwei andere Aktionen')+', auch über Wellen hinweg.'],
  [4,keyOf(3)+' · Schulterstoß','Nimmt '+(hasTalent(5)?3:2)+' Deckung. Bei 0 Deckung fällt der Gegenangriff aus. Der nächste Treffer zählt doppelt. Nach jedem Stoß '+(hasTalent(15)?2:3)+' andere Züge, auch über Wellen hinweg.'],
  opened('boost')&&[7,keyOf(4)+' · Wutschlag','R erhöht den Einsatz, Umschalt + R senkt ihn. 1 bis 5 Wut, je +'+rageBonus()+' % Schaden. Nimmt 2 bis 4 Deckung. Mehr Wutplätze gibt es nach einem Sieg im Beute-Fenster.'],
- [2,'2 · 3 · 4 · Techniken','Jede gelernte Technik hat ihre eigene Taste: '+titles.map((t,i)=>t+' '+keyOf(techAction(i))).join(', ')+'. Jede kostet 3 Wut, jedes Talent im Baum stärkt ihre Technik.'],
+ [2,[0,1,2].map(t=>keyOf(techAction(t))).join(' · ')+' · Techniken','Jede gelernte Technik hat ihre eigene Taste: '+titles.map((t,i)=>t+' '+keyOf(techAction(i))).join(', ')+'. Jede kostet 3 Wut, jedes Talent im Baum stärkt ihre Technik.'],
  ].filter(Boolean).map(([i,t,d])=>'<div class="flex">'+glyph(i)+'<div><b>'+t+'</b><p>'+d+'</p></div></div>').join('')+'</div><button class="primary" onclick="openBag()">Zurück zum Kampf</button>')
 }
 function paperDoll(selected=-1){
@@ -1538,6 +1538,7 @@ function baseMult(i){
  return i===3?.64:i===2?.72:i===4?1+rageSpend()*(rageBonus()/100):i===1?(1+.18*tal[skill])*(skill===1?1.35:skill===0?(eh<=mx/2?3:1.6):1.2):1
 }
 function strike(i){
+ const button=actionIDs[i]
  if(techOf(i)>=0){if(!knows(techOf(i))||!unlocked())return;skill=techOf(i);i=1}
  if(!unlocked()||i===1&&(skill<0||rage<3)||i===3&&shoulderCD>0||i===2&&!canCounter()||i===4&&!rage)return
  flyAnimation?.cancel();chargeTime=-10;notice='';initAudio();inputs++;mode='run'
@@ -1547,7 +1548,7 @@ function strike(i){
  const delay=i===2?blockAt+303:style.start
  act={blockAt,style,move:plan,contact:0,age:0,id:i,tech:i===1?skill:-1,delay,hit:false,risk,boost:i===4?rageSpend():0,element:0,tone:['#ffce87',['#ffac49','#bd97ff','#ff5068'][skill],'#91faff','#ffdfbb','#ff8348'][i]}
  if(i===2)sound('Schwung',1.72,.26);else{sound('Schwung',style.pitch,.43);if(i===1||i===4)sound('Sog',2.45,.23)}
- hud();pulse(['one','two','parry','elem','boost'][i])
+ hud();pulse(button)
 }
 function thump(weight){
  if(!ac||!audio||!ac.createOscillator)return

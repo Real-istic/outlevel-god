@@ -88,7 +88,7 @@ console.log("Save upgrade, 8 slots, healing, interrupt, block, heavy hit OK")
 
 
 store.clear()
-load("tal=[1,0,1];skill=0;rage=3;actionBar();assert.equal($('three').hidden,true);assert.equal($('four').hidden,false);onkeydown({code:'Digit3',preventDefault(){}});assert.equal(act,null);onkeydown({code:'Digit4',preventDefault(){}});assert.equal(act.id,1);assert.equal(act.tech,2);assert.equal(skill,2)")
+load("tal=[1,0,1];skill=0;rage=3;actionBar();assert.equal($('three').hidden,true);assert.equal($('four').hidden,false);onkeydown({code:'Digit3',preventDefault(){}});assert.equal(act,null);onkeydown({code:'Digit4',preventDefault(){}});assert.equal(act.id,1);assert.equal(act.tech,2);assert.equal(skill,2);tick(1500);rage=3;skill=0;hoverAction='four';inspectAction();assert.equal(skill,0);assert(/Schaden/.test($('hint').textContent))")
 load("tal=[1,0,1];skill=2;plan='attack';risk=14;guard=2;strike(2);for(let n=0;n<145;n++)tick(10);assert(peak>=10&&peak<=14);assert.equal(hp,100);assert.equal(rage,2);assert.equal(combo,turn);Math.random=()=>0;reward();assert.equal(profit,11)")
 console.log("All learned techniques on own keys, counter range, flawless bonus OK")
 
