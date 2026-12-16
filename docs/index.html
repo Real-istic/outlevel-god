@@ -497,14 +497,13 @@ footer .tools .flex:has(#coins){gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 .metal+.metal b{color:#7eeac9}
 #track .camp{outline:1px solid #a6ebdf;outline-offset:.14cqw}
 .pair{display:flex;gap:.6cqw}
-/* Guard diamonds float over the enemy (above the intent sign), rage diamonds over the hero; the bars above show numbers only (user pick 16.12.). */
-.headPips{position:absolute;top:21.9%;translate:-50% 0;pointer-events:none;filter:drop-shadow(0 .12cqw .2cqw #050214) drop-shadow(0 0 .3cqw #050214)}
-#headGuard{left:60.5%}#headRage{left:39.7%;top:30.5%}
-.headPips .pips{gap:.5cqw}
-.headPips .pip{width:1.15cqw;height:1.15cqw;border:2px solid #8a7c91;background:#0d0b18d9}
-.headPips .pip.lit{background:linear-gradient(135deg,#fff0c4,#ffbf62 45%,#d9781c);border-color:#fff2cf;box-shadow:0 0 .5cqw #ffb34ccc}
-.headPips .pip.fury{background:linear-gradient(135deg,#ffe0a8,#ff7436 45%,#c4310c);border-color:#ffe2a5;box-shadow:0 0 .5cqw #ff6a2acc}
-#guard .pips,#rage .pips{display:none}
+#guard{display:flex;align-items:center;gap:.7cqw}
+#guard .pips{gap:.62cqw;padding:0 .3cqw}
+#guard .pip{width:1.3cqw;height:1.3cqw;border:2px solid #6f6277;background:#0d0b18;box-shadow:inset 0 0 .3cqw #000}
+#guard .pip.lit{background:linear-gradient(135deg,#fff0c4,#ffbf62 45%,#d9781c);border-color:#fff2cf;box-shadow:0 0 .5cqw #ffb34ccc,0 0 1.3cqw #fe781488}
+#rage .pips{gap:.62cqw;padding:0 .3cqw}
+#rage .pip{width:1.3cqw;height:1.3cqw;border:2px solid #6f6277;background:#0d0b18;box-shadow:inset 0 0 .3cqw #000}
+#rage .pip.fury{background:linear-gradient(135deg,#ffe0a8,#ff7436 45%,#c4310c);border-color:#ffe2a5;box-shadow:0 0 .5cqw #ff6a2acc,0 0 1.3cqw #ff501888}
 .hasPip{position:relative}
 .smithItem:has(.updot) b{right:1.25cqw}
 #bag .updot{right:-.02cqw}
@@ -528,7 +527,7 @@ footer .tools:first-child .mixer #sound{min-height:1.9cqw;border:0;border-right:
 <div class="place"><small id="wave" class="orn"></small><h1 id="area"></h1><div id="track"></div></div>
 <div id="enemy" class="side"><div class="vitals"><div class="row"><h3 id="name"></h3><span id="ehp" class="num"></span></div><div class="bar"><span class="trail" id="ehTrail"></span><i id="eh"></i><span id="forecast"></span></div><div class="row"><span class="flex" id="guard"></span><span class="weak" id="weak"></span></div><div id="trait" class="trait"></div></div><div class="portrait"><div id="foepic"></div></div></div>
 </header>
-<div id="intent" role="img" aria-live="polite"></div><div id="headGuard" class="headPips" aria-hidden="true"></div><div id="headRage" class="headPips" aria-hidden="true"></div>
+<div id="intent" role="img" aria-live="polite"></div>
 <div id="hint" role="status"></div>
 <div id="chargeHalo" hidden><div id="chargeLabel"></div><div id="chargeBars"></div></div><div id="rageFly"   aria-hidden="true"></div>
 <footer><div class="tools">
@@ -1169,7 +1168,6 @@ function hud(){
  $('enemy').hidden=!eh;$('intent').hidden=!eh
  bar('eh',eh/mx);bar('hp',hp/maxhp());bar('xp',lv>=22?1:xp/neededXP())
  $('guard').innerHTML=broken?'<b class="aqua">Betäubt</b>':'Deckung '+pips(guard,cap)
- $('headGuard').innerHTML=broken||!eh?'':pips(guard,cap)
  traitLine()
  txt('weak',broken?broken+(broken===1?' freier Treffer':' freie Treffer'):guard+' / '+cap)
  showSign()
@@ -1547,10 +1545,8 @@ function drawRage(){
  $('boostTitle').textContent=keyOf(4)+' · Wutschlag'
  const amount=act?.id===4?act.boost:rageSpend(),canRaise=amount<Math.min(maxStrike,rage)
  $('rage').innerHTML='Wut '+rage+'/'+rageMax+' '+pips(rage,rageMax,'fury')
- $('headRage').innerHTML=pips(rage,rageMax,'fury')
  txt('stake',amount?amount+' Wut':'0 Wut')
  $('chargeHalo').hidden=!amount||!unlocked()||!opened('boost')
- $('headRage').style.visibility=$('chargeHalo').hidden?'':'hidden'
  $('chargeHalo').classList.toggle('full',amount===maxStrike)
  txt('chargeLabel','Wutschlag +'+amount*rageBonus()+' %')
  $('chargeBars').innerHTML=Array.from({length:maxStrike},(_,i)=>i+1).map(n=>'<i class="'+(n>rageMax?'sealed':n<=amount?'lit':n===amount+1&&canRaise&&unlocked()?'next':'')+'"></i>').join('')
