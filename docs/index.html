@@ -497,6 +497,10 @@ footer .tools .flex:has(#coins){gap:.26cqw;white-space:nowrap;font-size:.95cqw}
 .metal+.metal b{color:#7eeac9}
 #track .camp{outline:1px solid #a6ebdf;outline-offset:.14cqw}
 .pair{display:flex;gap:.6cqw}
+.hasPip{position:relative}
+.smithItem:has(.pip) b{right:1.25cqw}
+#bag .pip{right:-.02cqw}
+.pip{position:absolute;top:-.32cqw;right:-.32cqw;width:.78cqw;height:.78cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#e8231c 60%,#a5100f);box-shadow:0 0 0 .14cqw #140d16,0 0 .55cqw #ff2b1f88;pointer-events:none}
 .refuge{display:grid;gap:1cqw;padding:1.55cqw;border:1px solid #558780;background:radial-gradient(ellipse at top,#234446,#101523)}
 .refuge small{color:#8ff0d9}
 .refuge h3{font:bold 2cqw Georgia}
@@ -1162,7 +1166,7 @@ function hud(){
  showSign()
  actionBar()
  $('coins').innerHTML=glyph(10)
- $('bag').innerHTML=glyph(8)+' Inventar <kbd>I</kbd>'
+ {const fresh=upgrades().some(k=>!seenUpgrades.includes(k));$('bag').innerHTML=glyph(8)+' Inventar <kbd>I</kbd>'+(fresh?pip:'');$('bag').classList.add('hasPip');$('bag').setAttribute('aria-label','Inventar'+(fresh?' · Verbesserung möglich':''))}
  $('parry').hidden=!opened('parry');$('boost').hidden=$('wager').hidden=!opened('boost')
  $('bag').disabled=!unlocked();$('help').disabled=!unlocked()
  $('heal').innerHTML=glyph(9)+(potionWave===w?' Verbraucht':' Trank · 15 G')+' <kbd>H</kbd>'
@@ -1201,7 +1205,7 @@ function openForge(i=gear.findIndex(Boolean),result=''){
  const g=gear[i],price=g&&forgeCost(g),up=g&&price?improved(g):null
  const list=slots.map((name,j)=>{
  const item=gear[j]
- return '<button class="smithItem '+(i===j?'selected':'')+'" '+(item?'onclick="openForge('+j+')"':'disabled')+' aria-pressed="'+(j===i)+'">'+gearIcon(j)+'<span>'+name+'</span><b>'+(item?'+'+(item.rank||0):'Frei')+'</b></button>'
+ return '<button class="smithItem '+(i===j?'selected':'')+'" '+(item?'onclick="openForge('+j+')"':'disabled')+' aria-pressed="'+(j===i)+'">'+gearIcon(j)+'<span>'+name+'</span><b>'+(item?'+'+(item.rank||0):'Frei')+'</b>'+(forgeable(j)?pip:'')+'</button>'
  }).join('')
  const preview=g?'<div style="color:'+tones[g.tier]+'">'+gearIcon(i)+'<h3>'+itemName(g)+'</h3></div><div class="metal"><span>Jetzt</span><b>'+stat(g)+'</b></div>'+(up?'<div class="metal"><span>Nach dem Schmieden</span><b>'+stat(up)+'</b></div>':'<b class="aqua">Maximum erreicht</b>')+'<p>'+(result||'Ersetzt du das Teil, verlierst du auch seine Verbesserung.')+'</p>'+(up?'<button class="primary" '+(gold<price?'disabled':'')+' onclick="smith('+i+')">'+(gold>=price?'Verbessern · '+price+' Gold':'Noch '+(price-gold)+' Gold nötig')+'</button>':''):'<h3>Noch keine Ausrüstung</h3><p>Lege nach einem Sieg einen Fund an. Hier kannst du seinen Bonus dreimal verbessern.</p>'
  panel(heading('Ausrüstung verbessern · '+gold+' Gold','Schmiede')+'<div class="smith"><div class="smithList">'+list+'</div><div class="anvil">'+preview+'</div></div><div class="row rule"><span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="backToLoot()">'+(forgeFrom==='bag'?'Zurück zum Inventar':'Zurück zur Beute')+'</button></div>')
@@ -1221,8 +1225,8 @@ function openBag(){
  forgeSlot=-1
  if(mode==='bag'||mode==='help'){mode='ready';$('panel').hidden=true;hud();return}
  if(!unlocked())return
- mode='bag';hud()
- panel(heading('Barbar · Stufe '+lv,'Inventar')+arts()+'<div class="dress">'+paperDoll()+'<div class="gearList">'+gear.map((g,i)=>'<div class="row" tabindex="0" '+gearLink(i)+(g?' style="--tone:'+tones[g.tier]+'"':'')+'><b style="color:'+(g?tones[g.tier]:'#b5acbd')+'">'+(g?itemName(g):slots[i])+'</b><span>'+(g?stat(g):'Frei')+'</span></div>').join('')+'</div></div><div class="row rule"><span class="pair"><button class="minor" onclick="viewTrees()">Talentbäume</button><button class="minor" onclick="openForge()" '+(gear.some(Boolean)?'':'disabled')+'>Schmiede</button>'+rageButton()+'</span><span>Schaden <b>'+(stats[0]+4+ring+(hasTalent(9)?3:0))+'–'+(stats[0]+9+ring+(hasTalent(9)?3:0))+'</b></span><span>Kritisch <b>'+critChance()+' %</b></span><span>Vermächtnis <b>+'+renown+' Stärke</b></span></div><div class="row"><button class="minor" onclick="abandon()">Lauf aufgeben</button><span class="dim">'+saveStatus+'</span><button class="primary" onclick="openBag()">Zurück</button></div>')
+ mode='bag';seenUpgrades=upgrades();hud()
+ panel(heading('Barbar · Stufe '+lv,'Inventar')+arts()+'<div class="dress">'+paperDoll()+'<div class="gearList">'+gear.map((g,i)=>'<div class="row" tabindex="0" '+gearLink(i)+(g?' style="--tone:'+tones[g.tier]+'"':'')+'><b style="color:'+(g?tones[g.tier]:'#b5acbd')+'">'+(g?itemName(g):slots[i])+'</b><span>'+(g?stat(g):'Frei')+'</span></div>').join('')+'</div></div><div class="row rule"><span class="pair"><button class="minor" onclick="viewTrees()">Talentbäume</button>'+forgeButton()+''+rageButton()+'</span><span>Schaden <b>'+(stats[0]+4+ring+(hasTalent(9)?3:0))+'–'+(stats[0]+9+ring+(hasTalent(9)?3:0))+'</b></span><span>Kritisch <b>'+critChance()+' %</b></span><span>Vermächtnis <b>+'+renown+' Stärke</b></span></div><div class="row"><button class="minor" onclick="abandon()">Lauf aufgeben</button><span class="dim">'+saveStatus+'</span><button class="primary" onclick="openBag()">Zurück</button></div>')
 }
 function abandon(){
  panel(heading('Outlevel God','Lauf aufgeben?')+'<p>Du verlierst deine Beute und den Fortschritt dieses Laufs. Dein bisheriges Vermächtnis bleibt erhalten.</p><div class="row"><button class="minor" onclick="restart()">Lauf aufgeben</button><button class="primary" onclick="openBag()">Weiterspielen</button></div>')
@@ -1266,7 +1270,8 @@ function reviewLoot(i){
  $('panel').querySelector?.('.minor')?.focus()
 }
 function showLoot(){
- panel(heading('Welle '+w+' geschafft · +25 EP · +'+profit+' Gold'+(combo===turn?' (inkl. 5 für Makellos)':''),'Wähle deine Beute') +'<div class="dress">'+paperDoll()+'<div class="offers"><b>Wähle einen Fund. Jeder Platz fasst nur ein Teil.</b>'+offers.map(lootCard).join('')+'</div></div><div class="row rule"><button class="minor" onclick="reroll()" '+(gold<10||rolls?'disabled':'')+'>'+(rolls?'Neu gewürfelt':'Neu würfeln · 10 G')+'</button><button class="minor" onclick="openForge()" '+(gear.some(Boolean)?'':'disabled')+'>Schmiede</button>'+rageButton()+'<span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="equip(-1)">Beute verkaufen · +12 G</button></div>')
+ seenUpgrades=upgrades()
+ panel(heading('Welle '+w+' geschafft · +25 EP · +'+profit+' Gold'+(combo===turn?' (inkl. 5 für Makellos)':''),'Wähle deine Beute') +'<div class="dress">'+paperDoll()+'<div class="offers"><b>Wähle einen Fund. Jeder Platz fasst nur ein Teil.</b>'+offers.map(lootCard).join('')+'</div></div><div class="row rule"><button class="minor" onclick="reroll()" '+(gold<10||rolls?'disabled':'')+'>'+(rolls?'Neu gewürfelt':'Neu würfeln · 10 G')+'</button>'+forgeButton()+''+rageButton()+'<span class="gold">'+glyph(10)+' '+gold+' Gold</span><button class="minor" onclick="equip(-1)">Beute verkaufen · +12 G</button></div>')
  persist()
 }
 const paths=['Berserker','Sturmbrecher','Blutpakt']
@@ -1510,8 +1515,16 @@ const capacityPrice=()=>20+(rageMax-3)*10
 // Rage slots are bought on the loot screen and in the inventory; once all 6 are bought the button stays, greyed out.
 function rageButton(){
  if(!opened('boost'))return ''
- return rageMax>=6?'<button class="minor" disabled>Wutplätze 6 / 6</button>':'<button class="minor" onclick="expandRage()" '+(gold<capacityPrice()?'disabled':'')+'>+1 Wutplatz · '+capacityPrice()+' G</button>'
+ return rageMax>=6?'<button class="minor" disabled>Wutplätze 6 / 6</button>':'<button class="minor hasPip" onclick="expandRage()" '+(gold<capacityPrice()?'disabled':'')+'>+1 Wutplatz · '+capacityPrice()+' G'+(canExpand()?pip:'')+'</button>'
 }
+// Red dots mark upgrades the player can afford right now (actionable, not just new). The inventory
+// button gathers them and goes dark once the inventory or loot screen has shown the current set.
+const pip='<i class="pip" aria-hidden="true"></i>'
+const forgeable=i=>{const g=gear[i];return !!g&&!!forgeCost(g)&&gold>=forgeCost(g)}
+const canExpand=()=>opened('boost')&&rageMax<6&&gold>=capacityPrice()
+const upgrades=()=>slots.map((_,i)=>forgeable(i)?'f'+i+'.'+(gear[i].rank||0):'').filter(Boolean).concat(canExpand()?['r'+rageMax]:[])
+let seenUpgrades=[]
+function forgeButton(){return '<button class="minor hasPip" onclick="openForge()" '+(gear.some(Boolean)?'':'disabled')+'>Schmiede'+(slots.some((_,i)=>forgeable(i))?pip:'')+'</button>'}
 function expandRage(){
  const price=capacityPrice()
  if(mode!=='loot'&&mode!=='bag'||rageMax>=6||gold<price)return
